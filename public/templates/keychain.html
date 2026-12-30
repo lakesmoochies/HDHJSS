@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OUR LITTLE keychain!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Pacifico&family=Quicksand:wght@500;600;700&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --surface: #FFFFFF;
+            --blush: #FF9EBB;
+            --blush-soft: #FBCFE8;
+            --baby-blue: #BDD5FF;
+            --hot-pink: #E05286;
+            --metal: #4A4A52;
+            --cocoa: #4A3F3F;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            color: var(--cocoa);
+            background-color: #FFF6F9;
+            background-image: repeating-radial-gradient(
+                circle at 50% 30%,
+                rgba(255, 158, 187, 0.22) 0px,
+                rgba(255, 158, 187, 0.22) 18px,
+                rgba(255, 255, 255, 0.92) 18px,
+                rgba(255, 255, 255, 0.92) 38px
+            );
+            background-attachment: fixed;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        .font-display { font-family: 'Outfit', sans-serif; }
+        .font-script { font-family: 'Pacifico', cursive; }
+        .font-ticket { font-family: 'VT323', monospace; }
+        .backing-card {
+            background: var(--surface);
+            border: 2px solid var(--hot-pink);
+            border-radius: 28px;
+            box-shadow: 0 18px 38px rgba(224, 82, 134, 0.16), 0 4px 12px rgba(74, 63, 63, 0.08);
+            position: relative;
+        }
+        .bento-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #F3D1DE;
+            border-radius: 24px;
+            box-shadow: 0 10px 26px rgba(224, 82, 134, 0.10);
+            backdrop-filter: blur(6px);
+        }
+        .coquette-btn {
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+            box-shadow: 0 4px 0 rgba(224, 82, 134, 0.25);
+        }
+        .coquette-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(224, 82, 134, 0.28); }
+        .coquette-btn:active { transform: translateY(1px); box-shadow: 0 2px 0 rgba(224, 82, 134, 0.22); }
+        .keyring-outer {
+            width: 82px; height: 82px; border-radius: 9999px; border: 7px solid var(--metal);
+            box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.45), 0 6px 10px rgba(0, 0, 0, 0.18);
+            position: relative;
+        }
+        .keyring-outer::after {
+            content: ''; position: absolute; inset: 2px; border-radius: 9999px;
+            border: 1.5px solid rgba(255, 255, 255, 0.35); pointer-events: none;
+        }
+        .chain-link {
+            width: 14px; height: 22px; border-radius: 9999px; border: 3.5px solid var(--metal);
+            margin-top: -6px; background: transparent; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+        .pendulum-left {
+            transform-origin: 50% 0%;
+            animation: swayLeft 4.4s ease-in-out infinite;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .pendulum-right {
+            transform-origin: 50% 0%;
+            animation: swayRight 4.8s ease-in-out infinite;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes swayLeft { 0%, 100% { transform: rotate(-2.4deg); } 50% { transform: rotate(1.6deg); } }
+        @keyframes swayRight { 0%, 100% { transform: rotate(2.4deg); } 50% { transform: rotate(-1.6deg); } }
+        .keychain-stage.snapped .pendulum-left { animation: none; transform: translateX(30px) rotate(0deg); }
+        .keychain-stage.snapped .pendulum-right { animation: none; transform: translateX(-30px) rotate(0deg); }
+        @media (min-width: 640px) {
+            .keychain-stage.snapped .pendulum-left { transform: translateX(38px) rotate(0deg); }
+            .keychain-stage.snapped .pendulum-right { transform: translateX(-38px) rotate(0deg); }
+        }
+        .acrylic-gloss { filter: drop-shadow(0 12px 18px rgba(74, 63, 63, 0.18)); }
+        .coupon-stub { position: relative; border: 2px dashed #E9A6C0; border-radius: 18px; background: #FFFBFD; }
+        .coupon-stub.redeemed { background: #F4F7FF; border-color: #9EB9F5; opacity: 0.85; }
+        .charm-spin { animation: spinSlow 6s linear infinite; animation-play-state: paused; }
+        .charm-spin.playing { animation-play-state: running; }
+        @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .float-slow { animation: floatY 5s ease-in-out infinite; }
+        .float-delay { animation: floatY 5.8s ease-in-out 1.2s infinite; }
+        @keyframes floatY { 0%, 100% { transform: translateY(0px) rotate(-6deg); } 50% { transform: translateY(-9px) rotate(5deg); } }
+        .pixel-burst { position: fixed; pointer-events: none; z-index: 9999; animation: burstOut 1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        @keyframes burstOut {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot)); }
+        }
+    </style>
+</head>
+<body class="pb-20">
+    <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
+        <defs>
+            <clipPath id="heartLeftClip" clipPathUnits="objectBoundingBox">
+                <path d="M 0.96 0.16 C 0.80 0.02, 0.42 0.02, 0.22 0.20 C 0.02 0.38, 0.04 0.66, 0.32 0.84 C 0.56 0.96, 0.84 0.99, 0.98 0.99 L 0.98 0.66 C 0.86 0.64, 0.86 0.46, 0.98 0.44 Z"/>
+            </clipPath>
+            <clipPath id="heartRightClip" clipPathUnits="objectBoundingBox">
+                <path d="M 0.04 0.16 C 0.20 0.02, 0.58 0.02, 0.78 0.20 C 0.98 0.38, 0.96 0.66, 0.68 0.84 C 0.44 0.96, 0.16 0.99, 0.02 0.99 L 0.02 0.66 C 0.14 0.64, 0.14 0.46, 0.02 0.44 Z"/>
+            </clipPath>
+        </defs>
+    </svg>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 space-y-12">
+        <header class="flex flex-col items-center text-center gap-4">
+            <div class="inline-flex items-center gap-2 bg-white border border-[#FBCFE8] rounded-full px-4 py-1 shadow-sm">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 12 12" fill="#E05286" aria-hidden="true"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4V0z"/></svg>
+                <span class="font-ticket text-base tracking-wider text-[#E05286]">EDITION 02 // MATCHING ACRYLIC SET</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 12 12" fill="#BDD5FF" aria-hidden="true"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4V0z"/></svg>
+            </div>
+            <h1 class="font-display font-black text-4xl sm:text-6xl tracking-tight text-[#4A3F3F] leading-none">
+                OUR LITTLE <span class="font-script font-normal text-[#E05286] inline-block -rotate-2">keychain!</span>
+            </h1>
+            <div class="inline-flex items-center gap-3 bg-white/95 border-2 border-[#FBCFE8] rounded-full pl-2 pr-4 py-1.5 shadow-[0_6px_18px_rgba(224,82,134,0.12)]">
+                <button type="button" id="playPauseBtn" aria-label="Play or pause music box melody" class="w-9 h-9 rounded-full bg-[#FF9EBB] hover:bg-[#E05286] text-white flex items-center justify-center transition cursor-pointer shrink-0">
+                    <svg id="playIcon" class="w-4 h-4 ml-0.5" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5l7 4.5-7 4.5V1.5z"/></svg>
+                    <svg id="pauseIcon" class="w-4 h-4 hidden" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 2h2.5v8H2.5V2zm4.5 0h2.5v8H7V2z"/></svg>
+                </button>
+                <div id="musicCharm" class="charm-spin w-6 h-6 rounded-full bg-[#BDD5FF] border border-[#4A4A52]/20 flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 12 12" fill="#FFFFFF" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+                </div>
+                <div class="text-left leading-tight">
+                    <div class="font-display font-bold text-xs text-[#4A3F3F]">our favorite daydream.mp3</div>
+                    <div id="audioStatus" class="font-ticket text-sm text-[#E05286] tracking-wide">TAP PLAY FOR MUSIC BOX</div>
+                </div>
+            </div>
+        </header>
+
+        <section class="relative flex flex-col items-center">
+            <div class="backing-card w-full max-w-[460px] pt-10 pb-8 px-5 sm:px-8 -rotate-1 relative overflow-visible">
+                <div class="float-slow absolute -left-5 sm:-left-8 bottom-16 z-20 pointer-events-none">
+                    <svg class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md" viewBox="0 0 64 64" fill="#BDD5FF" aria-hidden="true"><path d="M32 4l8.4 17 18.8 2.7-13.6 13.3 3.2 18.7L32 46.8 15.2 55.7l3.2-18.7L4.8 23.7l18.8-2.7L32 4z" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="float-delay absolute -right-5 sm:-right-8 bottom-20 z-20 pointer-events-none">
+                    <svg class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md" viewBox="0 0 64 64" fill="#FF9EBB" aria-hidden="true"><path d="M32 4l8.4 17 18.8 2.7-13.6 13.3 3.2 18.7L32 46.8 15.2 55.7l3.2-18.7L4.8 23.7l18.8-2.7L32 4z" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="absolute -top-6 -right-4 z-10 pointer-events-none rotate-12">
+                    <svg class="w-14 h-14 drop-shadow-sm" viewBox="0 0 60 60" fill="#FBCFE8" aria-hidden="true">
+                        <circle cx="30" cy="14" r="10"/><circle cx="44" cy="24" r="10"/><circle cx="39" cy="40" r="10"/>
+                        <circle cx="21" cy="40" r="10"/><circle cx="16" cy="24" r="10"/><circle cx="30" cy="30" r="8" fill="#FFFFFF"/>
+                    </svg>
+                </div>
+                <div class="flex items-center justify-between text-[#E05286] mb-1">
+                    <svg class="w-5 h-5" viewBox="0 0 12 12" fill="#FF9EBB" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+                    <span class="font-ticket text-base tracking-widest text-[#4A3F3F]/60">ACRYLIC CHARM // 02 PCS</span>
+                    <svg class="w-5 h-5" viewBox="0 0 12 12" fill="#BDD5FF" aria-hidden="true"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4V0z"/></svg>
+                </div>
+
+                <div id="keychainStage" class="keychain-stage relative flex items-start justify-center pt-1 pb-6 min-h-[290px] sm:min-h-[330px] select-none">
+                    <button type="button" id="keychainLeft" aria-label="Left half of split-heart keychain" class="pendulum-left flex flex-col items-center cursor-pointer focus:outline-none -mr-2 sm:-mr-3">
+                        <div class="keyring-outer -mb-2 z-10"></div>
+                        <div class="chain-link"></div>
+                        <div class="chain-link"></div>
+                        <div class="acrylic-gloss relative -mt-2">
+                            <div class="w-[140px] h-[170px] sm:w-[172px] sm:h-[208px] bg-white p-1.5" style="clip-path: url(#heartLeftClip); -webkit-clip-path: url(#heartLeftClip);">
+                                <div class="relative w-full h-full overflow-hidden bg-[#EBF2FF]" style="clip-path: url(#heartLeftClip); -webkit-clip-path: url(#heartLeftClip);">
+                                    <img src="https://placehold.co/340x420/e6eeff/4a3f3f?text=YOUR+PHOTO" alt="Left heart keychain portrait" class="w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-white/40 pointer-events-none"></div>
+                                    <svg class="absolute top-5 left-6 w-5 h-5 opacity-90" viewBox="0 0 12 12" fill="#FFFFFF" aria-hidden="true"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4V0z"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </button>
+
+                    <button type="button" id="keychainRight" aria-label="Right half of split-heart keychain" class="pendulum-right flex flex-col items-center cursor-pointer focus:outline-none -ml-2 sm:-ml-3">
+                        <div class="keyring-outer -mb-2 z-10"></div>
+                        <div class="chain-link"></div>
+                        <div class="chain-link"></div>
+                        <div class="acrylic-gloss relative -mt-2">
+                            <div class="w-[140px] h-[170px] sm:w-[172px] sm:h-[208px] bg-white p-1.5" style="clip-path: url(#heartRightClip); -webkit-clip-path: url(#heartRightClip);">
+                                <div class="relative w-full h-full overflow-hidden bg-[#FFE8F0]" style="clip-path: url(#heartRightClip); -webkit-clip-path: url(#heartRightClip);">
+                                    <img src="https://i.pinimg.com/736x/d4/a5/81/d4a5813cb0aecaacb0b4931e96b489b8.jpg" onerror="this.src='https://placehold.co/340x420/ffe8f0/e05286?text=MY+LOVE'" alt="Right heart keychain portrait" class="w-full h-full object-cover object-top">
+                                    <div class="absolute inset-0 bg-gradient-to-tl from-transparent via-white/15 to-white/40 pointer-events-none"></div>
+                                    <svg class="absolute top-6 right-7 w-4 h-4 opacity-90" viewBox="0 0 12 12" fill="#FFFFFF" aria-hidden="true"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4V0z"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="flex items-end justify-between gap-4 border-t border-dashed border-[#F3C6D7] pt-4">
+                    <div class="text-left">
+                        <div class="font-display font-black text-2xl sm:text-3xl tracking-tight text-[#FF9EBB] leading-none">LOVE YOU</div>
+                        <div class="text-[11px] font-semibold text-[#4A3F3F]/75 tracking-wide mt-0.5">love you more love you more</div>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <svg class="w-24 h-8" viewBox="0 0 96 28" fill="#4A4A52" aria-hidden="true">
+                            <rect x="0" y="0" width="3" height="28"/><rect x="5" y="0" width="1.5" height="28"/><rect x="9" y="0" width="4" height="28"/>
+                            <rect x="16" y="0" width="2" height="28"/><rect x="20" y="0" width="1.5" height="28"/><rect x="24" y="0" width="5" height="28"/>
+                            <rect x="32" y="0" width="2" height="28"/><rect x="37" y="0" width="1.5" height="28"/><rect x="41" y="0" width="3.5" height="28"/>
+                            <rect x="48" y="0" width="2" height="28"/><rect x="53" y="0" width="4" height="28"/><rect x="60" y="0" width="1.5" height="28"/>
+                            <rect x="64" y="0" width="3" height="28"/><rect x="70" y="0" width="2" height="28"/><rect x="75" y="0" width="5" height="28"/>
+                            <rect x="83" y="0" width="2" height="28"/><rect x="88" y="0" width="1.5" height="28"/><rect x="92" y="0" width="4" height="28"/>
+                        </svg>
+                        <span class="font-ticket text-xs text-[#4A4A52]/70 tracking-[0.2em]">14022026-001</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-7 flex flex-col items-center gap-2">
+                <button type="button" id="snapToggleBtn" class="coquette-btn bg-[#E05286] hover:bg-[#cc4174] text-white font-display font-extrabold text-sm sm:text-base tracking-wide rounded-full px-7 py-3 inline-flex items-center gap-2.5 cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 12 12" fill="#FFFFFF" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+                    <span id="snapBtnLabel">SNAP TOGETHER</span>
+                    <svg class="w-4 h-4" viewBox="0 0 12 12" fill="#BDD5FF" aria-hidden="true"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4V0z"/></svg>
+                </button>
+                <p id="snapHint" class="text-xs font-semibold text-[#4A3F3F]/70">Click either charm half or the button above</p>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <article class="bento-card p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display font-extrabold text-xl text-[#4A3F3F] flex items-center gap-2">
+                        <svg class="w-5 h-5" viewBox="0 0 12 12" fill="#E05286" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+                        Mood Check-In
+                    </h2>
+                    <span class="font-ticket text-sm bg-[#FBCFE8]/60 text-[#E05286] px-2.5 py-0.5 rounded-full">TODAY</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" data-mood="hug" class="mood-pill coquette-btn bg-[#FFE8F0] hover:bg-[#FF9EBB] hover:text-white text-[#4A3F3F] font-bold text-xs rounded-full px-4 py-2 cursor-pointer">Need a hug</button>
+                    <button type="button" data-mood="matcha" class="mood-pill coquette-btn bg-[#EBF2FF] hover:bg-[#BDD5FF] text-[#4A3F3F] font-bold text-xs rounded-full px-4 py-2 cursor-pointer">Craving matcha</button>
+                    <button type="button" data-mood="sleepy" class="mood-pill coquette-btn bg-[#FFF4CC] hover:bg-[#FFE699] text-[#4A3F3F] font-bold text-xs rounded-full px-4 py-2 cursor-pointer">Sleepyhead</button>
+                    <button type="button" data-mood="miss" class="mood-pill coquette-btn bg-[#FBCFE8] hover:bg-[#E05286] hover:text-white text-[#4A3F3F] font-bold text-xs rounded-full px-4 py-2 cursor-pointer">Miss u already</button>
+                </div>
+                <div id="moodReplyBox" class="bg-[#FFF6F9] border border-[#FBCFE8] rounded-2xl p-4 text-sm font-semibold text-[#4A3F3F] min-h-[72px] flex items-center">
+                    Pick a pastel pill above to unlock a sweet little note just for you.
+                </div>
+            </article>
+
+            <article class="bento-card p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display font-extrabold text-xl text-[#4A3F3F] flex items-center gap-2">
+                        <svg class="w-5 h-5" viewBox="0 0 12 12" fill="#BDD5FF" aria-hidden="true"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4V0z"/></svg>
+                        Bucket List
+                    </h2>
+                    <span id="bucketCount" class="font-ticket text-base text-[#E05286]">0 / 4 DONE</span>
+                </div>
+                <div class="w-full h-3 bg-[#FFF0F5] rounded-full overflow-hidden border border-[#FBCFE8]">
+                    <div id="bucketProgress" class="h-full bg-gradient-to-r from-[#FF9EBB] to-[#E05286] w-0 transition-all duration-300"></div>
+                </div>
+                <ul id="bucketList" class="space-y-2.5">
+                    <li><label class="flex items-center gap-3 bg-[#FFFBFD] border border-[#F3D1DE] rounded-xl px-3.5 py-2.5 cursor-pointer hover:border-[#FF9EBB] transition"><input type="checkbox" class="bucket-check w-4 h-4 accent-[#E05286] cursor-pointer"><span class="text-sm font-bold text-[#4A3F3F]">Go cafe hopping</span></label></li>
+                    <li><label class="flex items-center gap-3 bg-[#FFFBFD] border border-[#F3D1DE] rounded-xl px-3.5 py-2.5 cursor-pointer hover:border-[#FF9EBB] transition"><input type="checkbox" class="bucket-check w-4 h-4 accent-[#E05286] cursor-pointer"><span class="text-sm font-bold text-[#4A3F3F]">Watch sunset together</span></label></li>
+                    <li><label class="flex items-center gap-3 bg-[#FFFBFD] border border-[#F3D1DE] rounded-xl px-3.5 py-2.5 cursor-pointer hover:border-[#FF9EBB] transition"><input type="checkbox" class="bucket-check w-4 h-4 accent-[#E05286] cursor-pointer"><span class="text-sm font-bold text-[#4A3F3F]">Matching keychains IRL</span></label></li>
+                    <li><label class="flex items-center gap-3 bg-[#FFFBFD] border border-[#F3D1DE] rounded-xl px-3.5 py-2.5 cursor-pointer hover:border-[#FF9EBB] transition"><input type="checkbox" class="bucket-check w-4 h-4 accent-[#E05286] cursor-pointer"><span class="text-sm font-bold text-[#4A3F3F]">Late night drive</span></label></li>
+                </ul>
+            </article>
+
+            <article class="bento-card p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display font-extrabold text-xl text-[#4A3F3F] flex items-center gap-2">
+                        <svg class="w-5 h-5" viewBox="0 0 12 12" fill="#FF9EBB" aria-hidden="true"><path d="M1 3h10v2a1 1 0 000 2v2H1V7a1 1 0 000-2V3zm4 1v4h2V4H5z"/></svg>
+                        Love Coupons
+                    </h2>
+                    <span class="font-ticket text-sm bg-[#EBF2FF] text-[#4A3F3F] px-2.5 py-0.5 rounded-full">NO EXPIRY</span>
+                </div>
+                <div class="space-y-3">
+                    <div class="coupon-stub p-3.5 flex items-center justify-between gap-3">
+                        <div><div class="font-display font-bold text-sm text-[#4A3F3F]">Free Iced Matcha Date</div><div class="font-ticket text-xs text-[#E05286] tracking-wider">CODE: MATCHA-FOR-2</div></div>
+                        <button type="button" class="redeem-btn coquette-btn bg-[#FF9EBB] text-white font-display font-bold text-xs rounded-full px-4 py-1.5 cursor-pointer shrink-0">REDEEM</button>
+                    </div>
+                    <div class="coupon-stub p-3.5 flex items-center justify-between gap-3">
+                        <div><div class="font-display font-bold text-sm text-[#4A3F3F]">1x Movie Night Pick</div><div class="font-ticket text-xs text-[#E05286] tracking-wider">CODE: COZY-CINEMA</div></div>
+                        <button type="button" class="redeem-btn coquette-btn bg-[#FF9EBB] text-white font-display font-bold text-xs rounded-full px-4 py-1.5 cursor-pointer shrink-0">REDEEM</button>
+                    </div>
+                    <div class="coupon-stub p-3.5 flex items-center justify-between gap-3">
+                        <div><div class="font-display font-bold text-sm text-[#4A3F3F]">Unlimited Tight Hugs</div><div class="font-ticket text-xs text-[#E05286] tracking-wider">CODE: FOREVER-HUG</div></div>
+                        <button type="button" class="redeem-btn coquette-btn bg-[#FF9EBB] text-white font-display font-bold text-xs rounded-full px-4 py-1.5 cursor-pointer shrink-0">REDEEM</button>
+                    </div>
+                </div>
+            </article>
+
+            <article class="bento-card p-6 space-y-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display font-extrabold text-xl text-[#4A3F3F] flex items-center gap-2">
+                        <svg class="w-5 h-5" viewBox="0 0 12 12" fill="#E05286" aria-hidden="true"><path d="M6 0l1.8 4H12L8.6 6.8 9.8 11 6 8.5 2.2 11l1.2-4.2L0 4h4.2L6 0z"/></svg>
+                        How Well Do You Know Us?
+                    </h2>
+                    <span id="quizStepBadge" class="font-ticket text-sm bg-[#FFF4CC] text-[#4A3F3F] px-2.5 py-0.5 rounded-full">1 / 3</span>
+                </div>
+                <div id="quizBody" class="space-y-3">
+                    <p id="quizQuestion" class="font-display font-bold text-base text-[#4A3F3F]"></p>
+                    <div id="quizOptions" class="grid grid-cols-1 gap-2"></div>
+                    <div id="quizFeedback" class="text-xs font-bold text-[#E05286] min-h-[18px]"></div>
+                </div>
+                <div id="quizResult" class="hidden text-center space-y-3 py-4">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#FFE8F0] mx-auto">
+                        <svg class="w-6 h-6" viewBox="0 0 12 12" fill="#E05286" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+                    </div>
+                    <div id="quizScoreText" class="font-display font-extrabold text-xl text-[#4A3F3F]"></div>
+                    <p class="text-xs font-semibold text-[#4A3F3F]/75">No matter the score, we are always a 10/10 match.</p>
+                    <button type="button" id="quizRestartBtn" class="coquette-btn bg-[#BDD5FF] text-[#4A3F3F] font-display font-bold text-xs rounded-full px-5 py-2 cursor-pointer">PLAY AGAIN</button>
+                </div>
+            </article>
+        </section>
+
+        <footer class="text-center pt-4">
+            <p class="font-ticket text-base tracking-widest text-[#4A3F3F]/65 inline-flex items-center gap-2">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 12 12" fill="#E05286" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+                MADE WITH LOVE // OUR LITTLE KEYCHAIN
+                <svg class="w-3.5 h-3.5" viewBox="0 0 12 12" fill="#BDD5FF" aria-hidden="true"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4V0z"/></svg>
+            </p>
+        </footer>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            'use strict';
+            function playChime(freq, duration) {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (duration || 0.45));
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + (duration || 0.45));
+                } catch (err) {}
+            }
+            function spawnBurst(originX, originY, count) {
+                const total = count || 16;
+                const colors = ['#FF9EBB', '#E05286', '#BDD5FF', '#FFFFFF'];
+                for (let i = 0; i < total; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'pixel-burst';
+                    el.style.left = originX + 'px';
+                    el.style.top = originY + 'px';
+                    const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.3;
+                    const dist = 50 + Math.random() * 115;
+                    el.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
+                    el.style.setProperty('--dy', Math.round(Math.sin(angle) * dist - 35) + 'px');
+                    el.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 140) + 'deg');
+                    const size = 12 + Math.floor(Math.random() * 10);
+                    const color = colors[i % colors.length];
+                    const isHeart = i % 2 === 0;
+                    el.innerHTML = isHeart
+                        ? '<svg width="' + size + '" height="' + size + '" viewBox="0 0 12 12" fill="' + color + '"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>'
+                        : '<svg width="' + size + '" height="' + size + '" viewBox="0 0 12 12" fill="' + color + '"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4V0z"/></svg>';
+                    document.body.appendChild(el);
+                    window.setTimeout(function () { el.remove(); }, 1050);
+                }
+            }
+            const keychainStage = document.getElementById('keychainStage');
+            const keychainLeft = document.getElementById('keychainLeft');
+            const keychainRight = document.getElementById('keychainRight');
+            const snapToggleBtn = document.getElementById('snapToggleBtn');
+            const snapBtnLabel = document.getElementById('snapBtnLabel');
+            const snapHint = document.getElementById('snapHint');
+            let isSnapped = false;
+            function toggleSnap(e) {
+                if (!keychainStage) return;
+                isSnapped = !isSnapped;
+                keychainStage.classList.toggle('snapped', isSnapped);
+                if (snapBtnLabel) snapBtnLabel.textContent = isSnapped ? 'SEPARATE CHARMS' : 'SNAP TOGETHER';
+                if (snapHint) snapHint.textContent = isSnapped ? 'Snapped into one whole heart!' : 'Click either charm half or the button above';
+                if (isSnapped) {
+                    playChime(523.25, 0.35);
+                    window.setTimeout(function () { playChime(659.25, 0.4); }, 110);
+                    window.setTimeout(function () { playChime(783.99, 0.55); }, 220);
+                    const rect = keychainStage.getBoundingClientRect();
+                    spawnBurst(e && e.clientX ? e.clientX : rect.left + rect.width / 2, e && e.clientY ? e.clientY : rect.top + rect.height / 2, 20);
+                } else { playChime(440, 0.25); }
+            }
+            if (snapToggleBtn) snapToggleBtn.addEventListener('click', toggleSnap);
+            if (keychainLeft) keychainLeft.addEventListener('click', toggleSnap);
+            if (keychainRight) keychainRight.addEventListener('click', toggleSnap);
+
+            const playPauseBtn = document.getElementById('playPauseBtn');
+            const playIcon = document.getElementById('playIcon');
+            const pauseIcon = document.getElementById('pauseIcon');
+            const musicCharm = document.getElementById('musicCharm');
+            const audioStatus = document.getElementById('audioStatus');
+            let isPlaying = false, melodyTimer = null, noteIdx = 0;
+            const melodyNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25, 392.00];
+            function startMelody() {
+                if (melodyTimer) return;
+                playChime(melodyNotes[noteIdx % melodyNotes.length], 0.65); noteIdx += 1;
+                melodyTimer = window.setInterval(function () { playChime(melodyNotes[noteIdx % melodyNotes.length], 0.65); noteIdx += 1; }, 550);
+            }
+            function stopMelody() { if (melodyTimer) { window.clearInterval(melodyTimer); melodyTimer = null; } }
+            if (playPauseBtn) {
+                playPauseBtn.addEventListener('click', function () {
+                    isPlaying = !isPlaying;
+                    if (playIcon) playIcon.classList.toggle('hidden', isPlaying);
+                    if (pauseIcon) pauseIcon.classList.toggle('hidden', !isPlaying);
+                    if (musicCharm) musicCharm.classList.toggle('playing', isPlaying);
+                    if (audioStatus) audioStatus.textContent = isPlaying ? 'NOW PLAYING // LOOP' : 'PAUSED // TAP TO PLAY';
+                    if (isPlaying) startMelody(); else stopMelody();
+                });
+            }
+
+            const moodMessages = {
+                hug: 'Sending you the tightest, warmest virtual hug right now. You are always safe with me.',
+                matcha: 'Consider this your official sign: iced matcha date is officially on my treat list!',
+                sleepy: 'Get cozy, drink some water, and rest well tonight. Sweetest dreams, my favorite person.',
+                miss: 'I miss you even more! Counting down the moments until I get to see your smile again.'
+            };
+            const moodReplyBox = document.getElementById('moodReplyBox');
+            document.querySelectorAll('.mood-pill').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    const key = btn.getAttribute('data-mood');
+                    if (moodReplyBox && moodMessages[key]) moodReplyBox.textContent = moodMessages[key];
+                    playChime(659.25, 0.3);
+                    spawnBurst(e.clientX, e.clientY, 8);
+                });
+            });
+
+            const checkboxes = document.querySelectorAll('.bucket-check');
+            const bucketProgress = document.getElementById('bucketProgress');
+            const bucketCount = document.getElementById('bucketCount');
+            function updateBucket() {
+                let done = 0;
+                checkboxes.forEach(function (cb) { if (cb.checked) done += 1; });
+                const pct = checkboxes.length > 0 ? Math.round((done / checkboxes.length) * 100) : 0;
+                if (bucketProgress) bucketProgress.style.width = pct + '%';
+                if (bucketCount) bucketCount.textContent = done + ' / ' + checkboxes.length + ' DONE';
+            }
+            checkboxes.forEach(function (cb) { cb.addEventListener('change', function () { playChime(cb.checked ? 783.99 : 440, 0.25); updateBucket(); }); });
+
+            document.querySelectorAll('.redeem-btn').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    const stub = btn.closest('.coupon-stub');
+                    if (!stub) return;
+                    const redeemed = stub.classList.toggle('redeemed');
+                    btn.textContent = redeemed ? 'REDEEMED' : 'REDEEM';
+                    btn.classList.toggle('bg-[#BDD5FF]', redeemed);
+                    btn.classList.toggle('text-[#4A3F3F]', redeemed);
+                    btn.classList.toggle('bg-[#FF9EBB]', !redeemed);
+                    btn.classList.toggle('text-white', !redeemed);
+                    playChime(redeemed ? 880 : 523.25, 0.3);
+                    if (redeemed) spawnBurst(e.clientX, e.clientY, 10);
+                });
+            });
+
+            const quizData = [
+                { q: 'What is our absolute favorite vibe for a date?', opts: ['Cozy cafe hopping & matching drinks', 'Running a marathon at 5 AM', 'Silent library stare-down'], answer: 0 },
+                { q: 'What happens when both keychain halves snap together?', opts: ['Nothing at all', 'One complete sparkling heart', 'A loud alarm clock'], answer: 1 },
+                { q: 'Who is my favorite person in the whole universe?', opts: ['You, obviously!', 'Still you!', '100% you!'], answer: -1 }
+            ];
+            let currentQ = 0, score = 0;
+            const quizQuestion = document.getElementById('quizQuestion'), quizOptions = document.getElementById('quizOptions'), quizFeedback = document.getElementById('quizFeedback');
+            const quizStepBadge = document.getElementById('quizStepBadge'), quizBody = document.getElementById('quizBody'), quizResult = document.getElementById('quizResult');
+            const quizScoreText = document.getElementById('quizScoreText'), quizRestartBtn = document.getElementById('quizRestartBtn');
+            function renderQuiz() {
+                if (!quizQuestion || !quizOptions || !quizStepBadge) return;
+                if (currentQ >= quizData.length) {
+                    if (quizBody) quizBody.classList.add('hidden');
+                    if (quizResult) quizResult.classList.remove('hidden');
+                    if (quizScoreText) quizScoreText.textContent = 'You scored ' + score + ' / ' + quizData.length + '!';
+                    return;
+                }
+                if (quizBody) quizBody.classList.remove('hidden');
+                if (quizResult) quizResult.classList.add('hidden');
+                quizStepBadge.textContent = (currentQ + 1) + ' / ' + quizData.length;
+                quizQuestion.textContent = quizData[currentQ].q;
+                if (quizFeedback) quizFeedback.textContent = '';
+                quizOptions.innerHTML = '';
+                quizData[currentQ].opts.forEach(function (optText, idx) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'coquette-btn text-left bg-[#FFF6F9] hover:bg-[#FBCFE8] border border-[#F3D1DE] rounded-xl px-4 py-2.5 text-sm font-bold text-[#4A3F3F] cursor-pointer';
+                    btn.textContent = optText;
+                    btn.addEventListener('click', function () {
+                        const correctIdx = quizData[currentQ].answer;
+                        if (correctIdx === -1 || idx === correctIdx) {
+                            score += 1; if (quizFeedback) quizFeedback.textContent = 'Correct! So cute!'; playChime(783.99, 0.35);
+                        } else {
+                            if (quizFeedback) quizFeedback.textContent = 'Close enough, still love you!'; playChime(440, 0.25);
+                        }
+                        currentQ += 1; window.setTimeout(renderQuiz, 650);
+                    });
+                    quizOptions.appendChild(btn);
+                });
+            }
+            if (quizRestartBtn) quizRestartBtn.addEventListener('click', function () { currentQ = 0; score = 0; playChime(659.25, 0.3); renderQuiz(); });
+            window.__SET_QUIZ_DATA__ = function (newQuiz) {
+                if (!Array.isArray(newQuiz) || !newQuiz.length) return;
+                quizData.splice(0, quizData.length, ...newQuiz.map(function (item) {
+                    return { q: item.q, opts: item.opts || [], answer: typeof item.answer === 'number' ? item.answer : 0 };
+                }));
+                currentQ = 0; score = 0; renderQuiz();
+            };
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

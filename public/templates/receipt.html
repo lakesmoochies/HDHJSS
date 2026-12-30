@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bujajg — Picnic Receipt Price List</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Bungee (retro display), Permanent Marker (handwritten), JetBrains Mono (receipt mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=JetBrains+Mono:wght@400;600;700;800&family=Permanent+Marker&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --grass-dark: #1f4214;
+      --grass-mid: #2f5e1e;
+      --grass-light: #447c2a;
+      --crimson: #8f1616;
+      --mustard: #f0b429;
+      --ink: #1a1a1a;
+      --paper: #fcfcf9;
+      --tg-blue: #2AABEE;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      color: var(--ink);
+      background-color: var(--grass-dark);
+      background-image:
+        radial-gradient(rgba(116, 178, 66, 0.24) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(18, 42, 10, 0.42) 2px, transparent 2px),
+        repeating-linear-gradient(115deg, rgba(78, 134, 42, 0.14) 0px, rgba(78, 134, 42, 0.14) 2px, transparent 2px, transparent 9px),
+        repeating-linear-gradient(68deg, rgba(26, 62, 14, 0.18) 0px, rgba(26, 62, 14, 0.18) 2px, transparent 2px, transparent 11px),
+        radial-gradient(circle at 22% 18%, rgba(92, 148, 52, 0.52) 0%, transparent 48%),
+        radial-gradient(circle at 80% 78%, rgba(74, 128, 38, 0.45) 0%, transparent 50%),
+        linear-gradient(160deg, #2b581b 0%, #1f4214 52%, #193610 100%);
+      background-size: 26px 26px, 34px 34px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      background-position: 0 0, 12px 16px, 0 0, 0 0, 0 0, 0 0, 0 0;
+      background-attachment: fixed;
+    }
+
+    .gingham-corner {
+      position: fixed;
+      bottom: -48px;
+      right: -48px;
+      width: 260px;
+      height: 260px;
+      transform: rotate(-18deg);
+      pointer-events: none;
+      z-index: 1;
+      border-top: 6px solid rgba(255, 255, 255, 0.85);
+      border-left: 6px solid rgba(255, 255, 255, 0.85);
+      box-shadow: -8px -8px 28px rgba(0, 0, 0, 0.35);
+      background-color: #ffffff;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(196, 36, 36, 0.52) 0px, rgba(196, 36, 36, 0.52) 22px, transparent 22px, transparent 44px),
+        repeating-linear-gradient(90deg, rgba(196, 36, 36, 0.52) 0px, rgba(196, 36, 36, 0.52) 22px, transparent 22px, transparent 44px);
+      opacity: 0.92;
+    }
+
+    @media (max-width: 640px) {
+      .gingham-corner { width: 170px; height: 170px; bottom: -40px; right: -40px; }
+    }
+
+    #bubbleLayer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .soap-bubble {
+      position: absolute;
+      bottom: -140px;
+      border-radius: 50%;
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      background: radial-gradient(
+        circle at 30% 28%,
+        rgba(255, 255, 255, 0.85) 0%,
+        rgba(255, 255, 255, 0.14) 30%,
+        rgba(176, 232, 255, 0.22) 60%,
+        rgba(255, 198, 224, 0.26) 84%,
+        rgba(255, 255, 255, 0.68) 100%
+      );
+      box-shadow:
+        inset -5px -7px 16px rgba(155, 220, 255, 0.44),
+        inset 5px 5px 12px rgba(255, 255, 255, 0.88),
+        0 8px 22px rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      animation: driftUp linear forwards;
+    }
+
+    .soap-bubble::before {
+      content: '';
+      position: absolute;
+      top: 15%;
+      left: 20%;
+      width: 26%;
+      height: 15%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      transform: rotate(-32deg);
+    }
+
+    .soap-bubble.popping {
+      animation: bubblePop 0.24s ease-out forwards !important;
+      pointer-events: none;
+    }
+
+    @keyframes driftUp {
+      0% { transform: translateY(0) translateX(0) scale(0.92); opacity: 0; }
+      8% { opacity: 0.9; }
+      50% { transform: translateY(-60vh) translateX(var(--sway, 22px)) scale(1.03); }
+      90% { opacity: 0.82; }
+      100% { transform: translateY(-124vh) translateX(calc(var(--sway, 22px) * -0.6)) scale(1.08); opacity: 0; }
+    }
+
+    @keyframes bubblePop {
+      0% { transform: scale(1); opacity: 0.95; }
+      55% { transform: scale(1.36); opacity: 0.7; }
+      100% { transform: scale(1.62); opacity: 0; }
+    }
+
+    .pop-particle {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 60;
+      animation: burstParticle 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes burstParticle {
+      0% { transform: translate(0, 0) scale(1); opacity: 0.95; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+    }
+
+    .pop-ring {
+      position: fixed;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      pointer-events: none;
+      z-index: 59;
+      transform: translate(-50%, -50%) scale(0.5);
+      animation: ringExpand 0.36s ease-out forwards;
+    }
+
+    @keyframes ringExpand {
+      0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(1.75); opacity: 0; }
+    }
+
+    .font-retro { font-family: 'Bungee', sans-serif; }
+    .font-marker { font-family: 'Permanent Marker', cursive; }
+
+    .retro-wordmark {
+      color: #ffd83d;
+      text-shadow:
+        -2px -2px 0 #8f1616,
+         2px -2px 0 #8f1616,
+        -2px  2px 0 #8f1616,
+         2px  2px 0 #8f1616,
+         4px  5px 0 #660d0d,
+         0px 10px 22px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.03em;
+    }
+
+    .receipt-wrapper {
+      filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.42)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+      transition: transform 0.25s ease;
+    }
+
+    @media (min-width: 768px) {
+      .receipt-wrapper { transform: rotate(-0.5deg); }
+      .receipt-wrapper:hover { transform: rotate(0deg); }
+    }
+
+    .receipt-edge-top {
+      height: 16px;
+      width: 100%;
+      background:
+        linear-gradient(135deg, transparent 50%, var(--paper) 50%) 0 0 / 20px 16px repeat-x,
+        linear-gradient(225deg, transparent 50%, var(--paper) 50%) 0 0 / 20px 16px repeat-x;
+    }
+
+    .receipt-edge-bottom {
+      height: 16px;
+      width: 100%;
+      background:
+        linear-gradient(45deg, transparent 50%, var(--paper) 50%) 0 0 / 20px 16px repeat-x,
+        linear-gradient(315deg, transparent 50%, var(--paper) 50%) 0 0 / 20px 16px repeat-x;
+    }
+
+    .receipt-body {
+      background-color: var(--paper);
+      background-image: linear-gradient(180deg, #ffffff 0%, #faf9f4 60%, #f5f3ec 100%);
+    }
+
+    .receipt-row {
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      gap: 0.65rem;
+      align-items: start;
+      width: 100%;
+      text-align: left;
+      padding: 0.6rem 0.55rem;
+      border-radius: 6px;
+      border-bottom: 1px dashed rgba(26, 26, 26, 0.16);
+      background: transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .receipt-row:last-child { border-bottom: none; }
+    .receipt-row:hover { background-color: rgba(240, 180, 41, 0.22); transform: translateX(2px); }
+    .receipt-row:active { transform: scale(0.99); }
+
+    .filter-pill {
+      border: 1.5px solid #222;
+      background: #ffffff;
+      color: #222;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover { background: #fff3cc; }
+    .filter-pill.active { background: #8f1616; border-color: #8f1616; color: #ffffff; }
+
+    .tg-fab-glow { animation: tgPulse 2.8s ease-in-out infinite; }
+    @keyframes tgPulse {
+      0%, 100% { box-shadow: 0 10px 26px rgba(42, 171, 238, 0.48), 0 0 0 0 rgba(42, 171, 238, 0.4); }
+      50% { box-shadow: 0 12px 30px rgba(42, 171, 238, 0.6), 0 0 0 12px rgba(42, 171, 238, 0); }
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-[#f0b429] selection:text-[#1a1a1a]">
+
+  <!-- Subtle Red-and-White Gingham Corner Accent -->
+  <div class="gingham-corner" aria-hidden="true"></div>
+
+  <!-- Interactive Poppable Soap Bubbles Layer -->
+  <div id="bubbleLayer" aria-hidden="true"></div>
+
+  <!-- Main Poster Container -->
+  <div class="relative z-10 max-w-2xl mx-auto px-3 sm:px-6 pt-8 pb-24">
+
+    <!-- Top Playful Stickers / Badges Above Receipt -->
+    <header class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4 px-1">
+      <div class="transform -rotate-3 select-none">
+        <span id="rcWordmark" class="font-retro retro-wordmark text-4xl sm:text-5xl md:text-6xl leading-none block">
+          bujajg
+        </span>
+      </div>
+
+      <div class="flex flex-col items-center sm:items-end gap-1.5 select-none">
+        <span id="rcBadgeTop" class="inline-block bg-[#8f1616] text-white text-xs sm:text-sm font-extrabold tracking-widest uppercase px-4 py-1.5 rounded-sm shadow-lg transform rotate-2 border border-white/25">
+          Hanya Uji Coba
+        </span>
+        <span id="rcBadgeSub" class="inline-block bg-[#f0b429] text-[#1a3310] text-[11px] font-extrabold tracking-wider uppercase px-3.5 py-1 rounded-sm shadow-md transform -rotate-2">
+          Premium Price List
+        </span>
+      </div>
+    </header>
+
+    <!-- Centerpiece: Serrated White Paper RECEIPT -->
+    <div class="receipt-wrapper mx-auto w-full">
+      <div class="receipt-edge-top" aria-hidden="true"></div>
+
+      <main class="receipt-body px-4 sm:px-8 pt-6 pb-8">
+
+        <!-- Receipt Header -->
+        <div class="text-center mb-5">
+          <h1 id="rcMainTitle" class="font-marker text-4xl sm:text-5xl text-[#1a1a1a] tracking-wide leading-tight">
+            Price List
+          </h1>
+          <p id="rcSubHandle" class="text-sm sm:text-base font-bold text-[#333] tracking-wider mt-1">
+            @bujajg
+          </p>
+        </div>
+
+        <div class="border-t-2 border-b border-dashed border-[#222] h-1.5 mb-5"></div>
+
+        <!-- Search Bar & Category Filter Pills -->
+        <div class="mb-5 space-y-3">
+          <div class="relative">
+            <svg class="w-4 h-4 text-[#555] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Cari aplikasi (cth: Netflix, Canva, Spotify)..."
+              class="w-full rounded-full border-2 border-[#222] bg-white py-2 pl-10 pr-4 text-xs sm:text-sm font-bold text-[#1a1a1a] placeholder-[#777] focus:outline-none focus:ring-2 focus:ring-[#f0b429]"
+            />
+          </div>
+
+          <div id="filterPills" class="flex flex-wrap items-center justify-center gap-1.5">
+            <button type="button" data-filter="all" class="filter-pill active">Semua (19)</button>
+            <button type="button" data-filter="streaming" class="filter-pill">Streaming</button>
+            <button type="button" data-filter="edit" class="filter-pill">Edit &amp; Desain</button>
+            <button type="button" data-filter="tools" class="filter-pill">Musik &amp; Tools</button>
+            <button id="quickAddCatBtn" type="button" class="filter-pill" style="background:#fff3cc;">+ Kategori</button>
+          </div>
+
+          <div class="text-center">
+            <button id="openRcManagerBtn" type="button" class="filter-pill" style="background:#f0b429;border-color:#1a1a1a;">
+              ✎ Kelola Struk (Tambah / Edit / Hapus)
+            </button>
+          </div>
+        </div>
+
+        <!-- Table Column Headers -->
+        <div class="grid grid-cols-[32px_1fr_auto] gap-2.5 px-2 pb-2 border-b-2 border-[#1a1a1a] text-[11px] sm:text-xs font-extrabold tracking-widest uppercase">
+          <span>NO</span>
+          <span>ITEM</span>
+          <span class="text-right">PRICE</span>
+        </div>
+
+        <!-- List of Apps -->
+        <div id="receiptList" class="divide-y divide-dashed divide-[#1a1a1a]/15 mt-1">
+
+          <!-- 01 Canva -->
+          <button type="button" class="receipt-row" data-category="edit" data-name="canva" data-copy="01 Canva | Bulanan: 1 bulan 9k | Lifetime: 1 tahun 15k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">01</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Canva</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Bulanan: 1 bulan • Lifetime: 1 tahun</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">9k</span>
+              <span class="rc-p2 block text-[11px] text-[#8f1616]">15k</span>
+            </span>
+          </button>
+
+          <!-- 02 Capcut -->
+          <button type="button" class="receipt-row" data-category="edit" data-name="capcut" data-copy="02 Capcut | Sharing: 1 bulan 11k | Private: 1 bulan 15k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">02</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Capcut</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Sharing: 1 bulan • Private: 1 bulan</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">11k</span>
+              <span class="rc-p2 block text-[11px] text-[#8f1616]">15k</span>
+            </span>
+          </button>
+
+          <!-- 03 Vidio -->
+          <button type="button" class="receipt-row" data-category="streaming" data-name="vidio" data-copy="03 Vidio | 1p 2u: 1 bulan 19k | Private: 1 bulan 31k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">03</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Vidio</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">1p 2u: 1 bulan • Private: 1 bulan</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">19k</span>
+              <span class="rc-p2 block text-[11px] text-[#8f1616]">31k</span>
+            </span>
+          </button>
+
+          <!-- 04 BStation -->
+          <button type="button" class="receipt-row" data-category="streaming" data-name="bstation" data-copy="04 BStation | Sharing: 1 bulan 9k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">04</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">BStation</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Sharing: 1 bulan</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">9k</span>
+              <span class="rc-p2 hidden text-[11px] text-[#8f1616]"></span>
+            </span>
+          </button>
+
+          <!-- 05 Chatgpt -->
+          <button type="button" class="receipt-row" data-category="tools" data-name="chatgpt ai" data-copy="05 Chatgpt | Sharing: 1 bulan 30k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">05</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Chatgpt</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Sharing: 1 bulan</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">30k</span>
+              <span class="rc-p2 hidden text-[11px] text-[#8f1616]"></span>
+            </span>
+          </button>
+
+          <!-- 06 Viu -->
+          <button type="button" class="receipt-row" data-category="streaming" data-name="viu" data-copy="06 Viu | Antilimit: 2 abad 15k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">06</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Viu</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Antilimit: 2 abad</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">15k</span>
+              <span class="rc-p2 hidden text-[11px] text-[#8f1616]"></span>
+            </span>
+          </button>
+
+          <!-- 07 HBO -->
+          <button type="button" class="receipt-row" data-category="streaming" data-name="hbo max" data-copy="07 HBO | Sharing: 1 bulan 20k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">07</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">HBO</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Sharing: 1 bulan</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">20k</span>
+              <span class="rc-p2 hidden text-[11px] text-[#8f1616]"></span>
+            </span>
+          </button>
+
+          <!-- 08 Scribd -->
+          <button type="button" class="receipt-row" data-category="tools" data-name="scribd" data-copy="08 Scribd | Sharing: 1 bulan 10k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">08</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Scribd</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Sharing: 1 bulan</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">10k</span>
+              <span class="rc-p2 hidden text-[11px] text-[#8f1616]"></span>
+            </span>
+          </button>
+
+          <!-- 09 Vision+ -->
+          <button type="button" class="receipt-row" data-category="streaming" data-name="vision+" data-copy="09 Vision+ | Private: 1 bulan 20k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">09</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Vision+</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Private: 1 bulan</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">20k</span>
+              <span class="rc-p2 hidden text-[11px] text-[#8f1616]"></span>
+            </span>
+          </button>
+
+          <!-- 10 Prime Video -->
+          <button type="button" class="receipt-row" data-category="streaming" data-name="prime video" data-copy="10 Prime Video | Private: 1 bulan 15k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">10</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Prime Video</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Private: 1 bulan</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">15k</span>
+              <span class="rc-p2 hidden text-[11px] text-[#8f1616]"></span>
+            </span>
+          </button>
+
+          <!-- 11 Fizzo Novel -->
+          <button type="button" class="receipt-row" data-category="tools" data-name="fizzo novel" data-copy="11 Fizzo Novel | Sharing: 1 bulan 9k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">11</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Fizzo Novel</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Sharing: 1 bulan</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">9k</span>
+              <span class="rc-p2 hidden text-[11px] text-[#8f1616]"></span>
+            </span>
+          </button>
+
+          <!-- 12 Alight Motion -->
+          <button type="button" class="receipt-row" data-category="edit" data-name="alight motion" data-copy="12 Alight Motion | Private: 1 tahun 9k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">12</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Alight Motion</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Private: 1 tahun</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">9k</span>
+              <span class="rc-p2 hidden text-[11px] text-[#8f1616]"></span>
+            </span>
+          </button>
+
+          <!-- 13 Getcontact -->
+          <button type="button" class="receipt-row" data-category="tools" data-name="getcontact" data-copy="13 Getcontact | Private: 1 bulan 20k, 1 tahun 60k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">13</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Getcontact</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Private: 1 bulan • 1 tahun</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">20k</span>
+              <span class="rc-p2 block text-[11px] text-[#8f1616]">60k</span>
+            </span>
+          </button>
+
+          <!-- 14 Spotify -->
+          <button type="button" class="receipt-row" data-category="tools" data-name="spotify musik music" data-copy="14 Spotify | Bulanan: 1 bulan 16k, 2 bulan 22k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">14</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Spotify</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Bulanan: 1 bulan • 2 bulan</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">16k</span>
+              <span class="rc-p2 block text-[11px] text-[#8f1616]">22k</span>
+            </span>
+          </button>
+
+          <!-- 15 Dramabox -->
+          <button type="button" class="receipt-row" data-category="streaming" data-name="dramabox" data-copy="15 Dramabox | Sharing: 1 bulan 20k, 3 bulan 30k, 1 tahun 65k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">15</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Dramabox</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Sharing: 1 bln • 3 bln • 1 thn</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">20k / 30k</span>
+              <span class="rc-p2 block text-[11px] text-[#8f1616]">65k</span>
+            </span>
+          </button>
+
+          <!-- 16 Iqiyi -->
+          <button type="button" class="receipt-row" data-category="streaming" data-name="iqiyi" data-copy="16 Iqiyi | Shar Standar: 1 bulan 7k | Shar Platinum: 1 tahun 60k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">16</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Iqiyi</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Shar Standar: 1 bln • Platinum: 1 thn</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">7k</span>
+              <span class="rc-p2 block text-[11px] text-[#8f1616]">60k</span>
+            </span>
+          </button>
+
+          <!-- 17 Wetv -->
+          <button type="button" class="receipt-row" data-category="streaming" data-name="wetv" data-copy="17 Wetv | 1p 8u: 1 bulan 8k | 1p 5u: 1 bulan 11k | 1p 2u: 1 bulan 25k | Private: 1 bulan 32k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">17</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Wetv</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">1p8u: 8k • 1p5u: 11k • 1p2u: 25k • Priv: 32k</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">8k–25k</span>
+              <span class="rc-p2 block text-[11px] text-[#8f1616]">32k</span>
+            </span>
+          </button>
+
+          <!-- 18 Youtube -->
+          <button type="button" class="receipt-row" data-category="streaming" data-name="youtube yt" data-copy="18 Youtube | Famplan: 1 bulan 9k | Indplan: 1 bulan 11k, 2 bulan 14k, 3 bulan 17k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">18</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Youtube</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">Fam: 1bln 9k • Ind: 1bln 11k / 2bln 14k / 3bln 17k</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">9k–14k</span>
+              <span class="rc-p2 block text-[11px] text-[#8f1616]">17k</span>
+            </span>
+          </button>
+
+          <!-- 19 Netflix -->
+          <button type="button" class="receipt-row" data-category="streaming" data-name="netflix" data-copy="19 Netflix | 1p 1u: 7 hari 11k, 1 bulan 31k | 1p 2u: 1 bulan 17k | Semi Private: 1 bulan 42k | Private: 1 bulan 120k">
+            <span class="rc-no text-xs font-bold text-[#555] pt-0.5">19</span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">
+              <span class="rc-title">Netflix</span>
+              <span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">1p1u: 7hr 11k, 1bln 31k • 1p2u: 17k • Semi: 42k • Priv: 120k</span>
+            </span>
+            <span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">
+              <span class="rc-p1 block">11k–42k</span>
+              <span class="rc-p2 block text-[11px] text-[#8f1616]">120k</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="emptyState" class="hidden text-center py-8">
+          <p class="text-xs font-bold text-[#555]">Oops, aplikasi tidak ditemukan.</p>
+        </div>
+
+        <!-- Bottom Divider -->
+        <div class="mt-7 mb-5 text-center">
+          <div class="border-t-2 border-dashed border-[#222] pt-3 pb-2">
+            <p class="text-xs sm:text-sm font-extrabold tracking-widest text-[#1a1a1a]">
+              ★ ★ ★ ORDER VIA TELEGRAM ★ ★ ★
+            </p>
+          </div>
+          <div class="border-b-2 border-[#222]"></div>
+        </div>
+
+        <!-- Note & Telegram Links -->
+        <div class="text-xs sm:text-[13px] leading-relaxed text-[#222]">
+          <p class="font-extrabold uppercase tracking-wider mb-1">Note :</p>
+          <p id="rcNoteText" class="text-[#444] mb-4">
+            Thanks 4 visiting! Klik baris harga untuk menyalin format, lalu kirim ke Telegram kami.
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <a
+              id="channelLink"
+              href="https://t.me/kurapzka"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 border-[#1a1a1a] bg-[#f0b429] text-[#1a1a1a] font-extrabold text-xs sm:text-sm shadow-sm hover:-translate-y-0.5 transition-transform"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+              </svg>
+              <span id="rcChannelLabel">Channel @kurapzka</span>
+            </a>
+
+            <a
+              id="orderLink"
+              href="https://t.me/bujajg"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 border-[#1a1a1a] bg-[#2AABEE] text-white font-extrabold text-xs sm:text-sm shadow-sm hover:-translate-y-0.5 transition-transform"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+              </svg>
+              <span id="rcOrderLabel">Order @bujajg</span>
+            </a>
+          </div>
+        </div>
+      </main>
+
+      <div class="receipt-edge-bottom" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- Floating Glowing Telegram Button -->
+  <div class="fixed bottom-5 right-5 z-40 group flex items-center gap-2.5">
+    <span id="fabTooltipText" class="pointer-events-none opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 bg-white text-[#1a1a1a] text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-lg border-2 border-[#1a1a1a] whitespace-nowrap">
+      Order via @bujajg
+    </span>
+    <a
+      id="fabTelegramLink"
+      href="https://t.me/bujajg"
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Order via Telegram"
+      aria-label="Order via Telegram"
+      class="tg-fab-glow w-14 h-14 rounded-full bg-gradient-to-br from-[#52c4ff] via-[#2AABEE] to-[#1d92d0] border-2 border-white text-white flex items-center justify-center hover:scale-110 active:scale-95 transition-transform"
+    >
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 -translate-y-3 transition-all duration-200">
+    <div id="toastMsg" class="px-5 py-2.5 rounded-full bg-[#1a1a1a] text-[#ffd83d] text-xs font-extrabold shadow-xl border border-[#ffd83d]/40 whitespace-nowrap">
+      Tersalin!
+    </div>
+  </div>
+
+  <!-- KELOLA STRUK MODAL (Hidden on /s/:slug & Preview) -->
+  <div id="rcManagerModal" class="hidden fixed inset-0 z-[80] bg-black/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white text-[#18181b] w-full max-w-2xl max-h-[88vh] rounded-2xl shadow-2xl border-2 border-[#1a1a1a] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 bg-[#faf9f4]">
+        <div>
+          <h2 class="text-base font-black text-[#1a1a1a]">Kelola Struk Price List</h2>
+          <p class="text-[11px] text-zinc-500">Tambah kategori, tambah/edit/hapus baris item &amp; harga.</p>
+        </div>
+        <button id="closeRcManagerBtn" type="button" class="w-8 h-8 rounded-full bg-zinc-200 hover:bg-zinc-300 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-5 text-xs">
+        <!-- 0. Link Telegram & Channel -->
+        <div class="border border-zinc-200 rounded-xl p-3.5 bg-zinc-50/70">
+          <h3 class="font-black text-sm mb-2">0. Link Telegram &amp; Channel</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-600 mb-1">Channel (@username atau https://t.me/...)</label>
+              <input id="mgrChannelInput" type="text" placeholder="@kurapzka atau https://t.me/..." class="w-full px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-600 mb-1">Order (@username atau https://t.me/...)</label>
+              <input id="mgrOrderInput" type="text" placeholder="@bujajg atau https://t.me/..." class="w-full px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-semibold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Kategori Filter -->
+        <div class="border border-zinc-200 rounded-xl p-3.5 bg-zinc-50/70">
+          <h3 class="font-black text-sm mb-2">1. Kategori Filter</h3>
+          <div id="mgrCategoriesList" class="flex flex-wrap gap-2 mb-3"></div>
+          <div class="flex gap-2">
+            <input id="mgrNewCatInput" type="text" placeholder="Nama kategori baru (cth: Game, AI)..." class="flex-1 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-semibold" />
+            <button id="mgrAddCatBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#8f1616] text-white font-bold cursor-pointer">+ Tambah Kategori</button>
+          </div>
+        </div>
+
+        <!-- 2. Tambah Baris Item Baru -->
+        <div class="border border-zinc-200 rounded-xl p-3.5 bg-zinc-50/70">
+          <h3 class="font-black text-sm mb-2">2. Tambah Baris Item Baru</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+            <input id="mgrNewName" type="text" placeholder="Nama App (cth: SPOTIFY)" class="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-bold" />
+            <select id="mgrNewCat" class="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-semibold"></select>
+          </div>
+          <input id="mgrNewDesc" type="text" placeholder="Deskripsi paket (cth: Bulanan: 1 bulan • 2 bulan)" class="w-full px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-semibold mb-2" />
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <input id="mgrNewP1" type="text" placeholder="Harga 1 (cth: 16k)" class="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-bold" />
+            <input id="mgrNewP2" type="text" placeholder="Harga 2 opsional (cth: 22k)" class="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-bold" />
+          </div>
+          <button id="mgrAddRowBtn" type="button" class="px-4 py-1.5 rounded-lg bg-[#1a1a1a] text-[#ffd83d] font-bold cursor-pointer">+ Tambah Item Struk</button>
+        </div>
+
+        <!-- 3. Edit / Hapus Item Struk -->
+        <div class="border border-zinc-200 rounded-xl p-3.5 bg-zinc-50/70">
+          <h3 class="font-black text-sm mb-2">3. Edit / Hapus Item Struk</h3>
+          <div id="mgrRowsList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function isViewOnlyMode() {
+        if (window.location.pathname.indexOf('/s/') === 0) return true;
+        try {
+          if (window.parent && window.parent !== window && window.parent.__VIEW_ONLY__) return true;
+        } catch (_) {}
+        return document.body.getAttribute('data-view-only') === '1';
+      }
+
+      var openMgrBtn = document.getElementById('openRcManagerBtn');
+      var quickAddCatBtn = document.getElementById('quickAddCatBtn');
+      function syncManagerVisibility() {
+        var hide = isViewOnlyMode();
+        if (openMgrBtn) openMgrBtn.classList.toggle('hidden', hide);
+        if (quickAddCatBtn) quickAddCatBtn.classList.toggle('hidden', hide);
+      }
+      syncManagerVisibility();
+
+      window.addEventListener('message', function (ev) {
+        if (ev.data && ev.data.type === 'DUO_VIEW_MODE') {
+          document.body.setAttribute('data-view-only', ev.data.viewOnly ? '1' : '0');
+          syncManagerVisibility();
+        }
+      });
+
+      function notifyParentSave() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'DUO_SAVE_CUSTOM_HTML' }, '*');
+          }
+        } catch (_) {}
+      }
+
+      var toast = document.getElementById('toast');
+      var toastMsg = document.getElementById('toastMsg');
+      var toastTimer = null;
+
+      function showToast(message) {
+        toastMsg.textContent = message;
+        toast.classList.remove('opacity-0', '-translate-y-3');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', '-translate-y-3');
+        }, 2100);
+      }
+
+      function copyText(text) {
+        var temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('Disalin: ' + text);
+        } catch (err) {
+          showToast('Gagal menyalin teks');
+        }
+        document.body.removeChild(temp);
+      }
+
+      var receiptList = document.getElementById('receiptList');
+      var emptyState = document.getElementById('emptyState');
+      var searchInput = document.getElementById('searchInput');
+      var filterPills = document.getElementById('filterPills');
+
+      var activeFilter = 'all';
+      var searchQuery = '';
+
+      function updateAllPillCount() {
+        var allBtn = filterPills.querySelector('button[data-filter="all"]');
+        var rows = receiptList.querySelectorAll('.receipt-row');
+        if (allBtn) allBtn.textContent = 'Semua (' + rows.length + ')';
+        rows.forEach(function (r, i) {
+          var noEl = r.querySelector('.rc-no');
+          if (noEl) noEl.textContent = String(i + 1).padStart(2, '0');
+        });
+      }
+
+      receiptList.addEventListener('click', function (e) {
+        if (e.target.closest('[contenteditable="true"]')) return;
+        var row = e.target.closest('.receipt-row');
+        if (!row) return;
+        var no = row.querySelector('.rc-no')?.textContent.trim() || '';
+        var title = row.querySelector('.rc-title')?.textContent.trim() || '';
+        var desc = row.querySelector('.rc-desc')?.textContent.trim() || '';
+        var p1 = row.querySelector('.rc-p1')?.textContent.trim() || '';
+        var p2 = row.querySelector('.rc-p2')?.textContent.trim() || '';
+        var text = no + ' ' + title + (desc ? ' | ' + desc : '') + (p1 ? ' | ' + p1 : '') + (p2 ? ' / ' + p2 : '');
+        copyText(text || row.getAttribute('data-copy') || '');
+      });
+
+      function filterRows() {
+        var q = searchQuery.trim().toLowerCase();
+        var rows = receiptList.querySelectorAll('.receipt-row');
+        var visible = 0;
+
+        for (var i = 0; i < rows.length; i++) {
+          var row = rows[i];
+          var cat = row.getAttribute('data-category') || '';
+          var name = row.getAttribute('data-name') || '';
+          var content = row.textContent.toLowerCase();
+          var matchCat = activeFilter === 'all' || cat === activeFilter;
+          var matchSearch = !q || name.indexOf(q) !== -1 || content.indexOf(q) !== -1;
+
+          if (matchCat && matchSearch) {
+            row.style.display = 'grid';
+            visible++;
+          } else {
+            row.style.display = 'none';
+          }
+        }
+
+        if (visible === 0) emptyState.classList.remove('hidden');
+        else emptyState.classList.add('hidden');
+      }
+
+      searchInput.addEventListener('input', function (e) {
+        searchQuery = e.target.value;
+        filterRows();
+      });
+
+      filterPills.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-filter]');
+        if (!btn) return;
+        activeFilter = btn.getAttribute('data-filter');
+        var allBtns = filterPills.querySelectorAll('button[data-filter]');
+        for (var i = 0; i < allBtns.length; i++) allBtns[i].classList.remove('active');
+        btn.classList.add('active');
+        filterRows();
+      });
+
+      // =========================================================
+      // MANAGER MODAL
+      // =========================================================
+      var rcModal = document.getElementById('rcManagerModal');
+      var closeMgrBtn = document.getElementById('closeRcManagerBtn');
+      var mgrCategoriesList = document.getElementById('mgrCategoriesList');
+      var mgrNewCatInput = document.getElementById('mgrNewCatInput');
+      var mgrAddCatBtn = document.getElementById('mgrAddCatBtn');
+      var mgrNewName = document.getElementById('mgrNewName');
+      var mgrNewCat = document.getElementById('mgrNewCat');
+      var mgrNewDesc = document.getElementById('mgrNewDesc');
+      var mgrNewP1 = document.getElementById('mgrNewP1');
+      var mgrNewP2 = document.getElementById('mgrNewP2');
+      var mgrAddRowBtn = document.getElementById('mgrAddRowBtn');
+      var mgrRowsList = document.getElementById('mgrRowsList');
+      var mgrChannelInput = document.getElementById('mgrChannelInput');
+      var mgrOrderInput = document.getElementById('mgrOrderInput');
+
+      function normalizeTg(val) {
+        var v = String(val || '').trim();
+        if (!v) return null;
+        if (/^https?:\/\//i.test(v)) {
+          var tail = v.split('/').filter(Boolean).pop() || 'link';
+          return { url: v, handle: '@' + tail.replace(/^@/, '') };
+        }
+        var clean = v.replace(/^@/, '');
+        return { url: 'https://t.me/' + clean, handle: '@' + clean };
+      }
+
+      if (mgrChannelInput) {
+        mgrChannelInput.addEventListener('input', function () {
+          var info = normalizeTg(mgrChannelInput.value);
+          if (!info) return;
+          var a = document.getElementById('channelLink');
+          var lbl = document.getElementById('rcChannelLabel');
+          if (a) a.href = info.url;
+          if (lbl) lbl.textContent = 'Channel ' + info.handle;
+          notifyParentSave();
+        });
+      }
+
+      if (mgrOrderInput) {
+        mgrOrderInput.addEventListener('input', function () {
+          var info = normalizeTg(mgrOrderInput.value);
+          if (!info) return;
+          ['orderLink', 'fabTelegramLink'].forEach(function (id) {
+            var a = document.getElementById(id);
+            if (a) a.href = info.url;
+          });
+          var lbl = document.getElementById('rcOrderLabel');
+          var ft = document.getElementById('fabTooltipText');
+          if (lbl) lbl.textContent = 'Order ' + info.handle;
+          if (ft) ft.textContent = 'Order via ' + info.handle;
+          notifyParentSave();
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function getCategories() {
+        var arr = [];
+        filterPills.querySelectorAll('button[data-filter]').forEach(function (btn) {
+          var slug = btn.getAttribute('data-filter');
+          if (slug && slug !== 'all') arr.push({ slug: slug, label: btn.textContent.trim(), btn: btn });
+        });
+        return arr;
+      }
+
+      function renderManager() {
+        if (mgrChannelInput) mgrChannelInput.value = document.getElementById('channelLink')?.getAttribute('href') || '';
+        if (mgrOrderInput) mgrOrderInput.value = document.getElementById('orderLink')?.getAttribute('href') || '';
+        var cats = getCategories();
+        mgrCategoriesList.innerHTML = '';
+        mgrNewCat.innerHTML = '';
+
+        cats.forEach(function (c) {
+          var pill = document.createElement('div');
+          pill.className = 'inline-flex items-center gap-1.5 bg-white border border-zinc-300 rounded-full px-3 py-1';
+          pill.innerHTML =
+            '<span class="font-bold">' + escapeHtml(c.label) + '</span>' +
+            '<button type="button" class="text-blue-600 font-bold ml-1 cursor-pointer" title="Edit">✎</button>' +
+            '<button type="button" class="text-red-600 font-bold cursor-pointer" title="Hapus">✕</button>';
+
+          pill.children[1].addEventListener('click', function () {
+            var nextName = prompt('Ubah nama kategori:', c.label);
+            if (nextName && nextName.trim()) {
+              c.btn.textContent = nextName.trim();
+              renderManager();
+              notifyParentSave();
+            }
+          });
+          pill.children[2].addEventListener('click', function () {
+            if (!confirm('Hapus kategori "' + c.label + '"?')) return;
+            c.btn.remove();
+            if (activeFilter === c.slug) {
+              activeFilter = 'all';
+              filterPills.querySelector('button[data-filter="all"]')?.classList.add('active');
+            }
+            filterRows();
+            renderManager();
+            notifyParentSave();
+          });
+          mgrCategoriesList.appendChild(pill);
+
+          var opt = document.createElement('option');
+          opt.value = c.slug;
+          opt.textContent = c.label;
+          mgrNewCat.appendChild(opt);
+        });
+
+        mgrRowsList.innerHTML = '';
+        receiptList.querySelectorAll('.receipt-row').forEach(function (row) {
+          var titleEl = row.querySelector('.rc-title');
+          var descEl = row.querySelector('.rc-desc');
+          var p1El = row.querySelector('.rc-p1');
+          var p2El = row.querySelector('.rc-p2');
+          var curTitle = titleEl ? titleEl.textContent.trim() : '';
+          var curDesc = descEl ? descEl.textContent.trim() : '';
+          var curP1 = p1El ? p1El.textContent.trim() : '';
+          var curP2 = p2El ? p2El.textContent.trim() : '';
+          var curCat = row.getAttribute('data-category') || (cats[0] ? cats[0].slug : '');
+
+          var card = document.createElement('div');
+          card.className = 'bg-white border border-zinc-300 rounded-xl p-2.5 space-y-1.5';
+
+          var top = document.createElement('div');
+          top.className = 'flex flex-wrap items-center gap-1.5';
+
+          var tInp = document.createElement('input');
+          tInp.type = 'text';
+          tInp.value = curTitle;
+          tInp.className = 'flex-1 min-w-[110px] px-2 py-1 rounded border border-zinc-300 font-bold';
+
+          var cSel = document.createElement('select');
+          cSel.className = 'px-2 py-1 rounded border border-zinc-300 font-semibold';
+          cats.forEach(function (c) {
+            var o = document.createElement('option');
+            o.value = c.slug;
+            o.textContent = c.label;
+            if (c.slug === curCat) o.selected = true;
+            cSel.appendChild(o);
+          });
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'px-2 py-1 rounded bg-red-50 text-red-600 border border-red-200 font-bold cursor-pointer';
+          delBtn.textContent = 'Hapus';
+
+          top.appendChild(tInp);
+          top.appendChild(cSel);
+          top.appendChild(delBtn);
+
+          var bot = document.createElement('div');
+          bot.className = 'flex flex-wrap items-center gap-1.5';
+
+          var dInp = document.createElement('input');
+          dInp.type = 'text';
+          dInp.value = curDesc;
+          dInp.placeholder = 'Deskripsi paket';
+          dInp.className = 'flex-1 min-w-[140px] px-2 py-1 rounded border border-zinc-200';
+
+          var p1Inp = document.createElement('input');
+          p1Inp.type = 'text';
+          p1Inp.value = curP1;
+          p1Inp.placeholder = 'Harga 1';
+          p1Inp.className = 'w-16 px-2 py-1 rounded border border-zinc-200 font-bold text-right';
+
+          var p2Inp = document.createElement('input');
+          p2Inp.type = 'text';
+          p2Inp.value = curP2;
+          p2Inp.placeholder = 'Harga 2';
+          p2Inp.className = 'w-16 px-2 py-1 rounded border border-zinc-200 font-bold text-right';
+
+          bot.appendChild(dInp);
+          bot.appendChild(p1Inp);
+          bot.appendChild(p2Inp);
+
+          function syncItem() {
+            if (titleEl) titleEl.textContent = tInp.value;
+            row.setAttribute('data-name', tInp.value.toLowerCase());
+            row.setAttribute('data-category', cSel.value);
+            if (descEl) descEl.textContent = dInp.value;
+            if (p1El) p1El.textContent = p1Inp.value;
+            if (p2El) {
+              p2El.textContent = p2Inp.value;
+              p2El.classList.toggle('hidden', !p2Inp.value.trim());
+            }
+            filterRows();
+            notifyParentSave();
+          }
+
+          tInp.addEventListener('input', syncItem);
+          cSel.addEventListener('change', syncItem);
+          dInp.addEventListener('input', syncItem);
+          p1Inp.addEventListener('input', syncItem);
+          p2Inp.addEventListener('input', syncItem);
+
+          delBtn.addEventListener('click', function () {
+            if (!confirm('Hapus item "' + (tInp.value || curTitle) + '"?')) return;
+            row.remove();
+            updateAllPillCount();
+            filterRows();
+            renderManager();
+            notifyParentSave();
+          });
+
+          card.appendChild(top);
+          card.appendChild(bot);
+          mgrRowsList.appendChild(card);
+        });
+      }
+
+      if (quickAddCatBtn) {
+        quickAddCatBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var label = prompt('Nama kategori baru (cth: Game, AI, Sosmed):');
+          if (!label || !label.trim()) return;
+          var clean = label.trim();
+          var slug = clean.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || ('cat-' + Date.now());
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-filter', slug);
+          btn.className = 'filter-pill';
+          btn.textContent = clean;
+          filterPills.insertBefore(btn, quickAddCatBtn);
+          renderManager();
+          notifyParentSave();
+          showToast('Kategori "' + clean + '" ditambahkan');
+        });
+      }
+
+      if (openMgrBtn && rcModal) {
+        openMgrBtn.addEventListener('click', function () {
+          renderManager();
+          rcModal.classList.remove('hidden');
+        });
+      }
+      if (closeMgrBtn && rcModal) {
+        closeMgrBtn.addEventListener('click', function () { rcModal.classList.add('hidden'); });
+      }
+      if (rcModal) {
+        rcModal.addEventListener('click', function (e) { if (e.target === rcModal) rcModal.classList.add('hidden'); });
+      }
+
+      if (mgrAddCatBtn) {
+        mgrAddCatBtn.addEventListener('click', function () {
+          var label = mgrNewCatInput.value.trim();
+          if (!label) return;
+          var slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || ('cat-' + Date.now());
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-filter', slug);
+          btn.className = 'filter-pill';
+          btn.textContent = label;
+          if (quickAddCatBtn && quickAddCatBtn.parentNode === filterPills) {
+            filterPills.insertBefore(btn, quickAddCatBtn);
+          } else {
+            filterPills.appendChild(btn);
+          }
+          mgrNewCatInput.value = '';
+          renderManager();
+          notifyParentSave();
+        });
+      }
+
+      if (mgrAddRowBtn) {
+        mgrAddRowBtn.addEventListener('click', function () {
+          var name = mgrNewName.value.trim();
+          if (!name) return;
+          var cat = mgrNewCat.value || 'streaming';
+          var desc = mgrNewDesc.value.trim();
+          var p1 = mgrNewP1.value.trim() || '10k';
+          var p2 = mgrNewP2.value.trim();
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'receipt-row';
+          btn.setAttribute('data-category', cat);
+          btn.setAttribute('data-name', name.toLowerCase());
+          btn.innerHTML =
+            '<span class="rc-no text-xs font-bold text-[#555] pt-0.5">00</span>' +
+            '<span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111]">' +
+              '<span class="rc-title">' + escapeHtml(name) + '</span>' +
+              '<span class="rc-desc block text-[11px] font-semibold normal-case text-[#555] mt-0.5">' + escapeHtml(desc) + '</span>' +
+            '</span>' +
+            '<span class="text-right text-xs sm:text-sm font-extrabold text-[#111] whitespace-nowrap">' +
+              '<span class="rc-p1 block">' + escapeHtml(p1) + '</span>' +
+              '<span class="rc-p2 ' + (p2 ? 'block' : 'hidden') + ' text-[11px] text-[#8f1616]">' + escapeHtml(p2) + '</span>' +
+            '</span>';
+          receiptList.appendChild(btn);
+
+          mgrNewName.value = '';
+          mgrNewDesc.value = '';
+          mgrNewP1.value = '';
+          mgrNewP2.value = '';
+          updateAllPillCount();
+          filterRows();
+          renderManager();
+          notifyParentSave();
+        });
+      }
+
+      // Soft Web Audio Pop Sound & Soap Bubbles
+      var audioCtx = null;
+      function playPopSound() {
+        try {
+          var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.085);
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.095);
+        } catch (err) {}
+      }
+
+      var bubbleLayer = document.getElementById('bubbleLayer');
+      var dropletColors = [
+        'rgba(255, 255, 255, 0.95)',
+        'rgba(255, 216, 61, 0.9)',
+        'rgba(182, 232, 255, 0.95)',
+        'rgba(255, 198, 224, 0.9)'
+      ];
+
+      function createPopBurst(x, y, size) {
+        var ring = document.createElement('div');
+        ring.className = 'pop-ring';
+        ring.style.left = x + 'px';
+        ring.style.top = y + 'px';
+        ring.style.width = size + 'px';
+        ring.style.height = size + 'px';
+        document.body.appendChild(ring);
+        setTimeout(function () { if (ring.parentNode) ring.parentNode.removeChild(ring); }, 400);
+
+        for (var i = 0; i < 8; i++) {
+          var p = document.createElement('div');
+          p.className = 'pop-particle';
+          var angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
+          var dist = size * (0.65 + Math.random() * 0.55);
+          var pSize = 5 + Math.random() * 5;
+          p.style.width = pSize + 'px';
+          p.style.height = pSize + 'px';
+          p.style.left = (x - pSize / 2) + 'px';
+          p.style.top = (y - pSize / 2) + 'px';
+          p.style.background = dropletColors[Math.floor(Math.random() * dropletColors.length)];
+          p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+          p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+          document.body.appendChild(p);
+          setTimeout((function (el) {
+            return function () { if (el.parentNode) el.parentNode.removeChild(el); };
+          })(p), 520);
+        }
+      }
+
+      function spawnBubble(randomStart) {
+        if (!bubbleLayer) return;
+        var b = document.createElement('div');
+        b.className = 'soap-bubble';
+        var size = 34 + Math.random() * 56;
+        var left = 2 + Math.random() * 94;
+        var duration = 12 + Math.random() * 11;
+        var sway = (Math.random() > 0.5 ? 1 : -1) * (18 + Math.random() * 34);
+
+        b.style.width = size + 'px';
+        b.style.height = size + 'px';
+        b.style.left = left + 'vw';
+        b.style.setProperty('--sway', sway + 'px');
+        b.style.animationDuration = duration + 's';
+        if (randomStart) b.style.animationDelay = (-Math.random() * duration) + 's';
+
+        b.addEventListener('pointerdown', function (ev) {
+          if (b.classList.contains('popping')) return;
+          ev.stopPropagation();
+          var rect = b.getBoundingClientRect();
+          b.classList.add('popping');
+          playPopSound();
+          createPopBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, size);
+          setTimeout(function () {
+            if (b.parentNode) b.parentNode.removeChild(b);
+            spawnBubble(false);
+          }, 230);
+        });
+
+        b.addEventListener('animationend', function () {
+          if (b.parentNode) {
+            b.parentNode.removeChild(b);
+            spawnBubble(false);
+          }
+        });
+
+        bubbleLayer.appendChild(b);
+      }
+
+      for (var k = 0; k < 14; k++) spawnBubble(true);
+    })();
+  </script>
+</body>
+</html>

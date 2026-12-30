@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "duo-space",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "bujajg.my.id",
+      "custom_domain": true
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "DUO_PAGES",
+      "id": "6ebe357467664d5d8cd046c4294a1818"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DUO_DB",
+      "database_name": "lovepage-db",
+      "database_id": "887d45e1-9b70-487f-ab56-615c641c75ec"
+    }
+  ]
+}

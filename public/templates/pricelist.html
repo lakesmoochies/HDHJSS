@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bujajg — Price List</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Great Vibes, Cormorant Garamond, Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --sage-dark: #3f4b2f;
+      --sage-mid: #5a6a42;
+      --olive-heading: #4a5733;
+      --charcoal-text: #3d3730;
+      --tg-blue: #2AABEE;
+      --tg-blue-dark: #1d92d0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--charcoal-text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(255, 218, 228, 0.92) 0%, transparent 44%),
+        radial-gradient(circle at 88% 12%, rgba(182, 222, 245, 0.92) 0%, transparent 46%),
+        radial-gradient(circle at 50% 48%, rgba(212, 230, 192, 0.72) 0%, transparent 56%),
+        radial-gradient(circle at 84% 86%, rgba(246, 198, 210, 0.85) 0%, transparent 46%),
+        radial-gradient(circle at 14% 88%, rgba(168, 202, 182, 0.82) 0%, transparent 46%),
+        linear-gradient(135deg, #c6dff2 0%, #dbe8d4 48%, #f0d7e0 100%);
+      background-attachment: fixed;
+    }
+
+    .deco-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    #bubbleLayer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .soap-bubble {
+      position: absolute;
+      bottom: -140px;
+      border-radius: 50%;
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      background: radial-gradient(
+        circle at 30% 28%,
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(255, 255, 255, 0.16) 30%,
+        rgba(182, 228, 255, 0.22) 58%,
+        rgba(255, 196, 224, 0.30) 82%,
+        rgba(255, 255, 255, 0.68) 100%
+      );
+      box-shadow:
+        inset -6px -8px 18px rgba(165, 214, 255, 0.48),
+        inset 6px 6px 14px rgba(255, 255, 255, 0.9),
+        0 8px 24px rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      transition: transform 0.12s ease, opacity 0.18s ease;
+      animation: driftUp linear forwards;
+    }
+
+    .soap-bubble::before {
+      content: '';
+      position: absolute;
+      top: 15%;
+      left: 20%;
+      width: 26%;
+      height: 15%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.95);
+      transform: rotate(-32deg);
+    }
+
+    .soap-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: 16%;
+      right: 18%;
+      width: 12%;
+      height: 9%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.65);
+      transform: rotate(-20deg);
+    }
+
+    .soap-bubble:hover { filter: brightness(1.08); }
+
+    .soap-bubble.popping {
+      animation: bubblePop 0.26s ease-out forwards !important;
+      pointer-events: none;
+    }
+
+    @keyframes driftUp {
+      0% { transform: translateY(0) translateX(0) scale(0.95); opacity: 0; }
+      8% { opacity: 0.92; }
+      50% { transform: translateY(-60vh) translateX(var(--sway, 24px)) scale(1.03); }
+      90% { opacity: 0.85; }
+      100% { transform: translateY(-125vh) translateX(calc(var(--sway, 24px) * -0.6)) scale(1.08); opacity: 0; }
+    }
+
+    @keyframes bubblePop {
+      0% { transform: scale(1); opacity: 0.95; }
+      55% { transform: scale(1.38); opacity: 0.7; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    .pop-particle {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 60;
+      animation: burstParticle 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes burstParticle {
+      0% { transform: translate(0, 0) scale(1); opacity: 0.95; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+    }
+
+    .pop-ring {
+      position: fixed;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      pointer-events: none;
+      z-index: 59;
+      transform: translate(-50%, -50%) scale(0.5);
+      animation: ringExpand 0.38s ease-out forwards;
+    }
+
+    @keyframes ringExpand {
+      0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(1.75); opacity: 0; }
+    }
+
+    .sparkle {
+      position: absolute;
+      pointer-events: none;
+      animation: twinkle 3.6s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.9) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.16) rotate(12deg); }
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+      text-shadow: 0 4px 18px rgba(255, 255, 255, 0.95), 0 2px 8px rgba(70, 88, 52, 0.35);
+    }
+
+    .font-editorial {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .stamp-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      display: inline-block;
+      width: 100%;
+      margin-bottom: 1.15rem;
+      background-color: #ffffff;
+      border: 5px dotted rgba(162, 178, 134, 0.58);
+      border-radius: 10px;
+      padding: 0.85rem 0.75rem;
+      box-shadow:
+        0 10px 24px rgba(68, 82, 54, 0.14),
+        0 2px 6px rgba(68, 82, 54, 0.08),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+    }
+
+    .stamp-card:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        0 16px 30px rgba(68, 82, 54, 0.2),
+        0 4px 10px rgba(68, 82, 54, 0.1);
+    }
+
+    .stamp-inner {
+      background: linear-gradient(180deg, #ffffff 0%, #faf8f3 100%);
+      border: 1px dashed rgba(138, 152, 108, 0.42);
+      border-radius: 6px;
+      padding: 0.75rem 0.65rem;
+    }
+
+    .masonry-grid {
+      column-count: 1;
+      column-gap: 1.05rem;
+    }
+
+    @media (min-width: 520px) { .masonry-grid { column-count: 2; } }
+    @media (min-width: 820px) { .masonry-grid { column-count: 3; } }
+    @media (min-width: 1120px) { .masonry-grid { column-count: 5; } }
+
+    .price-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      text-align: left;
+      padding: 0.3rem 0.45rem;
+      margin: 1px 0;
+      border-radius: 7px;
+      font-size: 12.5px;
+      line-height: 1.3;
+      color: var(--charcoal-text);
+      font-weight: 700;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .price-row:hover {
+      background-color: rgba(154, 174, 122, 0.22);
+      transform: translateX(2px);
+    }
+
+    .price-row:active { transform: scale(0.98); }
+
+    .price-val {
+      color: #3f4b2f;
+      font-weight: 900;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .copy-hint {
+      opacity: 0;
+      font-size: 10px;
+      color: #6e7d52;
+      transition: opacity 0.15s ease;
+    }
+
+    .price-row:hover .copy-hint { opacity: 1; }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #6b7947;
+      margin-top: 0.7rem;
+      margin-bottom: 0.25rem;
+      padding-bottom: 2px;
+      border-bottom: 1px solid rgba(155, 170, 125, 0.28);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 4px 14px rgba(80, 96, 68, 0.12);
+    }
+
+    .glass-pill.active {
+      background: linear-gradient(135deg, #5f6f44, #7a8b5c);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .tg-btn {
+      background: linear-gradient(135deg, #38b6f7 0%, #2AABEE 55%, #1d92d0 100%);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 22px rgba(42, 171, 238, 0.35);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .tg-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 28px rgba(42, 171, 238, 0.45);
+      filter: brightness(1.04);
+    }
+
+    .tg-channel-btn {
+      background: rgba(255, 255, 255, 0.88);
+      color: #217eb2;
+      border: 1.5px solid rgba(42, 171, 238, 0.4);
+      box-shadow: 0 6px 18px rgba(72, 118, 145, 0.14);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+
+    .tg-channel-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      background: #ffffff;
+    }
+
+    .tg-fab-glow {
+      animation: tgPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes tgPulse {
+      0%, 100% { box-shadow: 0 10px 26px rgba(42, 171, 238, 0.42), 0 0 0 0 rgba(42, 171, 238, 0.38); }
+      50% { box-shadow: 0 12px 30px rgba(42, 171, 238, 0.55), 0 0 0 12px rgba(42, 171, 238, 0); }
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-[#d8e3c5] selection:text-[#3d482b]">
+
+  <!-- Static Background Decorations -->
+  <div class="deco-bg" aria-hidden="true">
+    <svg class="sparkle w-5 h-5 top-[12%] left-[34%]" viewBox="0 0 24 24" fill="white"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/></svg>
+    <svg class="sparkle w-4 h-4 top-[8%] right-[30%]" style="animation-delay: 1.2s;" viewBox="0 0 24 24" fill="#fff4c4"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/></svg>
+    <svg class="sparkle w-5 h-5 top-[34%] left-[12%]" style="animation-delay: 2.1s;" viewBox="0 0 24 24" fill="white"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/></svg>
+    <svg class="sparkle w-4 h-4 bottom-[22%] right-[18%]" style="animation-delay: 0.7s;" viewBox="0 0 24 24" fill="white"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/></svg>
+  </div>
+
+  <!-- Interactive Poppable Soap Bubbles Layer -->
+  <div id="bubbleLayer" aria-hidden="true"></div>
+
+  <!-- Main Content Wrapper -->
+  <div class="relative z-10 max-w-[1400px] mx-auto px-3 sm:px-6 pb-24 pt-6 sm:pt-8">
+
+    <!-- Hero Title & Telegram Banner -->
+    <section class="text-center mb-6 sm:mb-8">
+      <div class="inline-block relative">
+        <h1 id="plMainHeading" class="font-script text-white text-6xl sm:text-7xl md:text-8xl leading-[0.92] select-none">
+          bujajg
+        </h1>
+
+        <div class="flex items-center justify-center gap-2 -mt-2 sm:-mt-3">
+          <span id="plSubLeft" class="font-editorial italic font-bold text-white text-3xl sm:text-4xl md:text-5xl tracking-wide drop-shadow-[0_2px_8px_rgba(60,75,45,0.4)]">
+            price
+          </span>
+          <span id="plSubRight" class="font-editorial italic font-bold text-white text-3xl sm:text-4xl md:text-5xl tracking-wide drop-shadow-[0_2px_8px_rgba(60,75,45,0.4)]">
+            list
+          </span>
+        </div>
+      </div>
+
+      <!-- Telegram Channel & Order Banner -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+        <a
+          id="heroChannelLink"
+          href="https://t.me/kurapzka"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tg-channel-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold tracking-wide"
+        >
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#2AABEE] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+          <span id="heroChannelLabel">Channel @kurapzka</span>
+        </a>
+
+        <a
+          id="heroOrderLink"
+          href="https://t.me/bujajg"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tg-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold tracking-wide"
+        >
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+          <span id="heroOrderLabel">Order @bujajg</span>
+        </a>
+      </div>
+
+      <!-- Search Bar & Filter Pills -->
+      <div class="mt-5 flex flex-col items-center gap-3">
+        <div class="relative w-full max-w-md">
+          <svg class="w-4 h-4 text-[#5f6e46] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Cari aplikasi (cth: Netflix, Canva, Viu)..."
+            class="glass-pill w-full rounded-full py-2.5 pl-11 pr-4 text-sm font-bold text-[#3d482b] placeholder-[#73805e] focus:outline-none focus:ring-2 focus:ring-white"
+          />
+        </div>
+
+        <div id="filterPills" class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" data-filter="all" class="glass-pill active px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wide text-[#3d482b]">Semua (14)</button>
+          <button type="button" data-filter="streaming" class="glass-pill px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wide text-[#3d482b]">Streaming</button>
+          <button type="button" data-filter="design" class="glass-pill px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wide text-[#3d482b]">Desain &amp; Edit</button>
+          <button type="button" data-filter="music" class="glass-pill px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wide text-[#3d482b]">Musik</button>
+          <button id="quickAddCatBtn" type="button" class="glass-pill px-3 py-1.5 rounded-full text-xs font-black tracking-wide text-[#4a5733] hover:bg-white cursor-pointer">+ Kategori</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <p id="plNoticeBadge" class="text-[11px] sm:text-xs font-extrabold text-[#3f4b2f] bg-white/60 px-3.5 py-1 rounded-full shadow-sm">
+            Hanya Uji Coba • Klik harga untuk menyalin
+          </p>
+          <button id="openPlManagerBtn" type="button" class="glass-pill px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-black text-[#3f4b2f] hover:bg-white cursor-pointer">
+            ✎ Kelola PL (Tambah / Edit / Hapus)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL 14 STAMP CARDS -->
+    <main id="priceGrid" class="masonry-grid">
+
+      <!-- 1. NETFLIX -->
+      <article class="stamp-card" data-name="netflix" data-category="streaming">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">NETFLIX</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <div class="section-label">DAILY 1P1U</div>
+          <button type="button" class="price-row" data-copy="NETFLIX Daily 1P1U - 1 hari (9k)"><span>1 hari</span><span class="price-val"><span class="copy-hint">salin</span> 9k</span></button>
+          <button type="button" class="price-row" data-copy="NETFLIX Daily 1P1U - 3 hari (13k)"><span>3 hari</span><span class="price-val"><span class="copy-hint">salin</span> 13k</span></button>
+          <button type="button" class="price-row" data-copy="NETFLIX Daily 1P1U - 7 hari (19k)"><span>7 hari</span><span class="price-val"><span class="copy-hint">salin</span> 19k</span></button>
+          <button type="button" class="price-row" data-copy="NETFLIX Daily 1P1U - 14 hari (25k)"><span>14 hari</span><span class="price-val"><span class="copy-hint">salin</span> 25k</span></button>
+
+          <div class="section-label">1P1U</div>
+          <button type="button" class="price-row" data-copy="NETFLIX 1P1U - 1 bulan (40k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 40k</span></button>
+          <button type="button" class="price-row" data-copy="NETFLIX 1P1U - 2 bulan (75k)"><span>2 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 75k</span></button>
+          <button type="button" class="price-row" data-copy="NETFLIX 1P1U - 3 bulan (105k)"><span>3 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 105k</span></button>
+
+          <div class="section-label">1P2U</div>
+          <button type="button" class="price-row" data-copy="NETFLIX 1P2U - 1 bulan (27k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 27k</span></button>
+          <button type="button" class="price-row" data-copy="NETFLIX 1P2U - 2 bulan (43k)"><span>2 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 43k</span></button>
+          <button type="button" class="price-row" data-copy="NETFLIX 1P2U - 3 bulan (61k)"><span>3 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 61k</span></button>
+
+          <div class="section-label">SEMIPRIVATE 2U</div>
+          <button type="button" class="price-row" data-copy="NETFLIX Semiprivate 2U - 1 bulan (45k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 45k</span></button>
+          <button type="button" class="price-row" data-copy="NETFLIX Semiprivate 2U - 2 bulan (82k)"><span>2 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 82k</span></button>
+          <button type="button" class="price-row" data-copy="NETFLIX Semiprivate 2U - 3 bulan (119k)"><span>3 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 119k</span></button>
+
+          <div class="section-label">SEMIPRIVATE 1U</div>
+          <button type="button" class="price-row" data-copy="NETFLIX Semiprivate 1U - 1 bulan (69k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 69k</span></button>
+          <button type="button" class="price-row" data-copy="NETFLIX Semiprivate 1U - 2 bulan (133k)"><span>2 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 133k</span></button>
+          <button type="button" class="price-row" data-copy="NETFLIX Semiprivate 1U - 3 bulan (199k)"><span>3 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 199k</span></button>
+
+          <div class="section-label">PRIVATE</div>
+          <button type="button" class="price-row" data-copy="NETFLIX Private - 1 bulan (157k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 157k</span></button>
+        </div>
+      </article>
+
+      <!-- 2. IQIYI -->
+      <article class="stamp-card" data-name="iqiyi" data-category="streaming">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">IQIYI</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <div class="section-label">SHARING</div>
+          <button type="button" class="price-row" data-copy="IQIYI Sharing - 1 bulan prm (15k)"><span>1 bulan prm</span><span class="price-val"><span class="copy-hint">salin</span> 15k</span></button>
+          <button type="button" class="price-row" data-copy="IQIYI Sharing - 1 bulan std (14k)"><span>1 bulan std</span><span class="price-val"><span class="copy-hint">salin</span> 14k</span></button>
+
+          <div class="section-label">ANTILIMIT</div>
+          <button type="button" class="price-row" data-copy="IQIYI Antilimit - 1 bulan (20k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 20k</span></button>
+
+          <div class="section-label">PRIVATE</div>
+          <button type="button" class="price-row" data-copy="IQIYI Private - 1 bulan (40k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 40k</span></button>
+        </div>
+      </article>
+
+      <!-- 3. PRIME -->
+      <article class="stamp-card" data-name="prime video" data-category="streaming">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">PRIME</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <div class="section-label">ANTILIMIT</div>
+          <button type="button" class="price-row" data-copy="PRIME Antilimit - 1 bulan (14k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 14k</span></button>
+
+          <div class="section-label">PRIVATE</div>
+          <button type="button" class="price-row" data-copy="PRIME Private - 1 bulan (24k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 24k</span></button>
+        </div>
+      </article>
+
+      <!-- 4. BSTATION -->
+      <article class="stamp-card" data-name="bstation" data-category="streaming">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">BSTATION</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <div class="section-label">SHARING</div>
+          <button type="button" class="price-row" data-copy="BSTATION Sharing - 1 bulan (15k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 15k</span></button>
+          <button type="button" class="price-row" data-copy="BSTATION Sharing - 3 bulan (16k)"><span>3 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 16k</span></button>
+
+          <div class="section-label">PRIVATE</div>
+          <button type="button" class="price-row" data-copy="BSTATION Private - 1 bulan (39k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 39k</span></button>
+        </div>
+      </article>
+
+      <!-- 5. WETV -->
+      <article class="stamp-card" data-name="wetv" data-category="streaming">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">WETV</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <div class="section-label">SHARING</div>
+          <button type="button" class="price-row" data-copy="WETV Sharing - 7 hari (11k)"><span>7 hari</span><span class="price-val"><span class="copy-hint">salin</span> 11k</span></button>
+          <button type="button" class="price-row" data-copy="WETV Sharing - 1 bulan 8U (15k)"><span>1 bulan 8U</span><span class="price-val"><span class="copy-hint">salin</span> 15k</span></button>
+          <button type="button" class="price-row" data-copy="WETV Sharing - 3 bulan 6U (25k)"><span>3 bulan 6U</span><span class="price-val"><span class="copy-hint">salin</span> 25k</span></button>
+
+          <div class="section-label">ANTILIMIT</div>
+          <button type="button" class="price-row" data-copy="WETV Antilimit - 1 bulan 3U (20k)"><span>1 bulan 3U</span><span class="price-val"><span class="copy-hint">salin</span> 20k</span></button>
+
+          <div class="section-label">PRIVATE</div>
+          <button type="button" class="price-row" data-copy="WETV Private - 1 bulan (37k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 37k</span></button>
+        </div>
+      </article>
+
+      <!-- 6. APPMUS -->
+      <article class="stamp-card" data-name="appmus apple music" data-category="music">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">APPMUS</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <div class="section-label">iMess</div>
+          <button type="button" class="price-row" data-copy="APPMUS iMess - 1 bulan (19k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 19k</span></button>
+          <button type="button" class="price-row" data-copy="APPMUS iMess - 2 bulan (27k)"><span>2 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 27k</span></button>
+        </div>
+      </article>
+
+      <!-- 7. CANVA -->
+      <article class="stamp-card" data-name="canva" data-category="design">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">CANVA</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <button type="button" class="price-row" data-copy="CANVA - 1 day (2k)"><span>1 day</span><span class="price-val"><span class="copy-hint">salin</span> 2k</span></button>
+          <button type="button" class="price-row" data-copy="CANVA - 3 day (5k)"><span>3 day</span><span class="price-val"><span class="copy-hint">salin</span> 5k</span></button>
+          <button type="button" class="price-row" data-copy="CANVA - 7 day (7k)"><span>7 day</span><span class="price-val"><span class="copy-hint">salin</span> 7k</span></button>
+          <button type="button" class="price-row" data-copy="CANVA - 1 bulan (10k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 10k</span></button>
+          <button type="button" class="price-row" data-copy="CANVA - 2 bulan (12k)"><span>2 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 12k</span></button>
+          <button type="button" class="price-row" data-copy="CANVA - 3 bulan (15k)"><span>3 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 15k</span></button>
+          <button type="button" class="price-row" data-copy="CANVA - 5 bulan (22k)"><span>5 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 22k</span></button>
+          <button type="button" class="price-row" data-copy="CANVA - 6 bulan (25k)"><span>6 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 25k</span></button>
+
+          <div class="section-label">ADD-ON</div>
+          <button type="button" class="price-row" data-copy="CANVA Designer (+3k)"><span>Designer</span><span class="price-val"><span class="copy-hint">salin</span> +3k</span></button>
+        </div>
+      </article>
+
+      <!-- 8. VIU -->
+      <article class="stamp-card" data-name="viu" data-category="streaming">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">VIU</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <div class="section-label">SHARING</div>
+          <button type="button" class="price-row" data-copy="VIU Sharing - 1 bulan (9k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 9k</span></button>
+          <button type="button" class="price-row" data-copy="VIU Sharing - 2 bulan (10k)"><span>2 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 10k</span></button>
+          <button type="button" class="price-row" data-copy="VIU Sharing - 3 bulan (11k)"><span>3 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 11k</span></button>
+          <button type="button" class="price-row" data-copy="VIU Sharing - 6 bulan (14k)"><span>6 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 14k</span></button>
+          <button type="button" class="price-row" data-copy="VIU Sharing - 1 tahun (16k)"><span>1 tahun</span><span class="price-val"><span class="copy-hint">salin</span> 16k</span></button>
+
+          <div class="section-label">LESS LIMIT</div>
+          <button type="button" class="price-row" data-copy="VIU Less Limit - 1 bulan (11.5k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 11.5k</span></button>
+          <button type="button" class="price-row" data-copy="VIU Less Limit - 2 bulan (13k)"><span>2 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 13k</span></button>
+          <button type="button" class="price-row" data-copy="VIU Less Limit - 3 bulan (13.5k)"><span>3 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 13.5k</span></button>
+          <button type="button" class="price-row" data-copy="VIU Less Limit - 6 bulan (17k)"><span>6 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 17k</span></button>
+          <button type="button" class="price-row" data-copy="VIU Less Limit - 1 tahun (22k)"><span>1 tahun</span><span class="price-val"><span class="copy-hint">salin</span> 22k</span></button>
+
+          <div class="section-label">ANTILIMIT</div>
+          <button type="button" class="price-row" data-copy="VIU Antilimit - 1 bulan (13k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 13k</span></button>
+          <button type="button" class="price-row" data-copy="VIU Antilimit - 2 bulan (14k)"><span>2 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 14k</span></button>
+          <button type="button" class="price-row" data-copy="VIU Antilimit - 3 bulan (17k)"><span>3 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 17k</span></button>
+          <button type="button" class="price-row" data-copy="VIU Antilimit - 6 bulan (23k)"><span>6 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 23k</span></button>
+          <button type="button" class="price-row" data-copy="VIU Antilimit - 1 tahun (27k)"><span>1 tahun</span><span class="price-val"><span class="copy-hint">salin</span> 27k</span></button>
+        </div>
+      </article>
+
+      <!-- 9. DISNEY -->
+      <article class="stamp-card" data-name="disney" data-category="streaming">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">DISNEY</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <div class="section-label">HARIAN SHARING</div>
+          <button type="button" class="price-row" data-copy="DISNEY Harian Sharing - 1 hari (10k)"><span>1 hari</span><span class="price-val"><span class="copy-hint">salin</span> 10k</span></button>
+          <button type="button" class="price-row" data-copy="DISNEY Harian Sharing - 3 hari (13k)"><span>3 hari</span><span class="price-val"><span class="copy-hint">salin</span> 13k</span></button>
+          <button type="button" class="price-row" data-copy="DISNEY Harian Sharing - 7 hari (17k)"><span>7 hari</span><span class="price-val"><span class="copy-hint">salin</span> 17k</span></button>
+
+          <div class="section-label">ANTILIMIT</div>
+          <button type="button" class="price-row" data-copy="DISNEY Antilimit - 1 hari (12k)"><span>1 hari</span><span class="price-val"><span class="copy-hint">salin</span> 12k</span></button>
+          <button type="button" class="price-row" data-copy="DISNEY Antilimit - 3 hari (17k)"><span>3 hari</span><span class="price-val"><span class="copy-hint">salin</span> 17k</span></button>
+          <button type="button" class="price-row" data-copy="DISNEY Antilimit - 7 hari (27k)"><span>7 hari</span><span class="price-val"><span class="copy-hint">salin</span> 27k</span></button>
+
+          <div class="section-label">SHARING 6U</div>
+          <button type="button" class="price-row" data-copy="DISNEY Sharing 6U - 1 bulan (30k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 30k</span></button>
+          <button type="button" class="price-row" data-copy="DISNEY Sharing 6U - 3 bulan (70k)"><span>3 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 70k</span></button>
+          <button type="button" class="price-row" data-copy="DISNEY Sharing 6U - 6 bulan (97k)"><span>6 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 97k</span></button>
+
+          <div class="section-label">SHARING 4U</div>
+          <button type="button" class="price-row" data-copy="DISNEY Sharing 4U - 1 bulan (41k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 41k</span></button>
+          <button type="button" class="price-row" data-copy="DISNEY Sharing 4U - 3 bulan (102k)"><span>3 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 102k</span></button>
+          <button type="button" class="price-row" data-copy="DISNEY Sharing 4U - 6 bulan (137k)"><span>6 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 137k</span></button>
+
+          <div class="section-label">SHARING 3U</div>
+          <button type="button" class="price-row" data-copy="DISNEY Sharing 3U - 1 bulan (52k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 52k</span></button>
+          <button type="button" class="price-row" data-copy="DISNEY Sharing 3U - 3 bulan (132k)"><span>3 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 132k</span></button>
+
+          <div class="section-label">PRIVATE</div>
+          <button type="button" class="price-row" data-copy="DISNEY Private - Basic (82k)"><span>Basic</span><span class="price-val"><span class="copy-hint">salin</span> 82k</span></button>
+          <button type="button" class="price-row" data-copy="DISNEY Private - Premium (142k)"><span>Premium</span><span class="price-val"><span class="copy-hint">salin</span> 142k</span></button>
+        </div>
+      </article>
+
+      <!-- 10. VIDIO -->
+      <article class="stamp-card" data-name="vidio" data-category="streaming">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">VIDIO</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <div class="section-label">PLATINUM SHARING 2U</div>
+          <button type="button" class="price-row" data-copy="VIDIO Platinum Sharing 2U - 1 bulan mob (22k)"><span>1 bulan mob</span><span class="price-val"><span class="copy-hint">salin</span> 22k</span></button>
+          <button type="button" class="price-row" data-copy="VIDIO Platinum Sharing 2U - 1 bulan all (28k)"><span>1 bulan all</span><span class="price-val"><span class="copy-hint">salin</span> 28k</span></button>
+
+          <div class="section-label">PRIVATE</div>
+          <button type="button" class="price-row" data-copy="VIDIO Private - 1 bulan mob (30k)"><span>1 bulan mob</span><span class="price-val"><span class="copy-hint">salin</span> 30k</span></button>
+          <button type="button" class="price-row" data-copy="VIDIO Private - 1 bulan all (45k)"><span>1 bulan all</span><span class="price-val"><span class="copy-hint">salin</span> 45k</span></button>
+        </div>
+      </article>
+
+      <!-- 11. YOUTUBE -->
+      <article class="stamp-card" data-name="youtube yt" data-category="streaming">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">YOUTUBE</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <div class="section-label">INDPLAN</div>
+          <button type="button" class="price-row" data-copy="YOUTUBE Indplan - 1 bulan (15k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 15k</span></button>
+          <button type="button" class="price-row" data-copy="YOUTUBE Indplan - 3 bulan nogar (38k)"><span>3 bulan nogar</span><span class="price-val"><span class="copy-hint">salin</span> 38k</span></button>
+          <button type="button" class="price-row" data-copy="YOUTUBE Indplan - 3 bulan gar (45k)"><span>3 bulan gar</span><span class="price-val"><span class="copy-hint">salin</span> 45k</span></button>
+
+          <div class="section-label">FAMPLAN</div>
+          <button type="button" class="price-row" data-copy="YOUTUBE Famplan - 1 bulan (10k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 10k</span></button>
+          <button type="button" class="price-row" data-copy="YOUTUBE Famplan - 2 bulan (12k)"><span>2 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 12k</span></button>
+        </div>
+      </article>
+
+      <!-- 12. HBO -->
+      <article class="stamp-card" data-name="hbo max" data-category="streaming">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">HBO</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <div class="section-label">SHARING</div>
+          <button type="button" class="price-row" data-copy="HBO Sharing - 1 bulan 8U (25k)"><span>1 bulan 8U</span><span class="price-val"><span class="copy-hint">salin</span> 25k</span></button>
+
+          <div class="section-label">ANTILIMIT</div>
+          <button type="button" class="price-row" data-copy="HBO Antilimit - 1 bulan (37k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 37k</span></button>
+
+          <div class="section-label">PRIVATE</div>
+          <button type="button" class="price-row" data-copy="HBO Private - 1 bulan (97k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 97k</span></button>
+        </div>
+      </article>
+
+      <!-- 13. CAPCUT -->
+      <article class="stamp-card" data-name="capcut" data-category="design">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">CAPCUT</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <div class="section-label">PRIVATE</div>
+          <button type="button" class="price-row" data-copy="CAPCUT Private - 7 hari (22k)"><span>7 hari</span><span class="price-val"><span class="copy-hint">salin</span> 22k</span></button>
+          <button type="button" class="price-row" data-copy="CAPCUT Private - 1 bulan (45k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 45k</span></button>
+
+          <div class="section-label">SHARING</div>
+          <button type="button" class="price-row" data-copy="CAPCUT Sharing - 7 hari (13k)"><span>7 hari</span><span class="price-val"><span class="copy-hint">salin</span> 13k</span></button>
+          <button type="button" class="price-row" data-copy="CAPCUT Sharing - 1 bulan (23k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 23k</span></button>
+        </div>
+      </article>
+
+      <!-- 14. YOUKU -->
+      <article class="stamp-card" data-name="youku" data-category="streaming">
+        <div class="stamp-inner">
+          <h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">YOUKU</h2>
+          <div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>
+
+          <div class="section-label">SHARING</div>
+          <button type="button" class="price-row" data-copy="YOUKU Sharing - 1 bulan (17k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 17k</span></button>
+
+          <div class="section-label">PRIVATE</div>
+          <button type="button" class="price-row" data-copy="YOUKU Private - 1 bulan (47k)"><span>1 bulan</span><span class="price-val"><span class="copy-hint">salin</span> 47k</span></button>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Empty Search State -->
+    <div id="emptyState" class="hidden text-center py-14">
+      <div class="glass-pill inline-block px-8 py-6 rounded-3xl">
+        <p class="text-base font-extrabold text-[#4a5733]">Oops, aplikasi tidak ditemukan</p>
+        <p class="text-xs text-[#6e7d52] mt-1">Coba kata kunci lain atau pilih filter "Semua".</p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-12 text-center">
+      <div class="inline-flex flex-wrap items-center justify-center gap-3 bg-white/55 backdrop-blur-md px-5 py-2.5 rounded-full border border-white/80 text-[#3f4b2f] font-extrabold text-xs sm:text-sm shadow-sm">
+        <span id="footerBrandText" class="tracking-wide">bujajg</span>
+        <span class="opacity-40">•</span>
+        <a id="footerChannelLink" href="https://t.me/kurapzka" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[#217eb2] hover:underline underline-offset-4">
+          <svg class="w-4 h-4 text-[#2AABEE]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+          <span id="footerChannelLabel">Channel @kurapzka</span>
+        </a>
+        <span class="opacity-40">•</span>
+        <a id="footerContactLink" href="https://t.me/bujajg" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[#217eb2] hover:underline underline-offset-4">
+          <svg class="w-4 h-4 text-[#2AABEE]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+          <span id="footerContactLabel">Contact @bujajg</span>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating Glowing Pastel Telegram Button -->
+  <div class="fixed bottom-5 right-5 z-40 group flex items-center gap-2.5">
+    <span id="fabTooltipText" class="pointer-events-none opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 bg-white/95 text-[#217eb2] text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-lg border border-[#2AABEE]/30 whitespace-nowrap">
+      Order via @bujajg
+    </span>
+    <a
+      id="fabTelegramLink"
+      href="https://t.me/bujajg"
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Order via Telegram"
+      aria-label="Order via Telegram"
+      class="tg-fab-glow w-14 h-14 rounded-full bg-gradient-to-br from-[#52c4ff] via-[#2AABEE] to-[#1d92d0] border-2 border-white/90 text-white flex items-center justify-center hover:scale-110 active:scale-95 transition-transform"
+    >
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 -translate-y-3 transition-all duration-200">
+    <div id="toastMsg" class="px-5 py-2.5 rounded-full bg-[#3f4b2f]/95 text-white text-xs font-extrabold shadow-xl border border-white/40 whitespace-nowrap">
+      Tersalin ✨
+    </div>
+  </div>
+
+  <!-- KELOLA PRICE LIST MODAL (Only visible when editing, hidden on /s/:slug & preview) -->
+  <div id="plManagerModal" class="hidden fixed inset-0 z-[80] bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white text-[#18181b] w-full max-w-2xl max-h-[88vh] rounded-2xl shadow-2xl border-2 border-[#3f4b2f] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 bg-[#faf8f3]">
+        <div>
+          <h2 class="text-base font-black text-[#3f4b2f]">Kelola Price List</h2>
+          <p class="text-[11px] text-zinc-500">Tambah kategori, tambah/edit/hapus kartu aplikasi &amp; daftar harga.</p>
+        </div>
+        <button id="closePlManagerBtn" type="button" class="w-8 h-8 rounded-full bg-zinc-200 hover:bg-zinc-300 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-5 text-xs">
+        <!-- 0. Link Telegram & Channel -->
+        <div class="border border-zinc-200 rounded-xl p-3.5 bg-zinc-50/70">
+          <h3 class="font-black text-sm text-[#3f4b2f] mb-2">0. Link Telegram &amp; Channel</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-600 mb-1">Channel (@username atau https://t.me/...)</label>
+              <input id="mgrChannelInput" type="text" placeholder="@kurapzka atau https://t.me/..." class="w-full px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-600 mb-1">Order (@username atau https://t.me/...)</label>
+              <input id="mgrOrderInput" type="text" placeholder="@bujajg atau https://t.me/..." class="w-full px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-semibold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Kategori Filter Pills -->
+        <div class="border border-zinc-200 rounded-xl p-3.5 bg-zinc-50/70">
+          <h3 class="font-black text-sm text-[#3f4b2f] mb-2">1. Kategori Filter</h3>
+          <div id="mgrCategoriesList" class="flex flex-wrap gap-2 mb-3"></div>
+          <div class="flex gap-2">
+            <input id="mgrNewCatInput" type="text" placeholder="Nama kategori baru (cth: Game, AI)..." class="flex-1 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-semibold" />
+            <button id="mgrAddCatBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#4a5733] text-white font-bold cursor-pointer">+ Tambah Kategori</button>
+          </div>
+        </div>
+
+        <!-- 2. Tambah Kartu Aplikasi Baru -->
+        <div class="border border-zinc-200 rounded-xl p-3.5 bg-zinc-50/70">
+          <h3 class="font-black text-sm text-[#3f4b2f] mb-2">2. Tambah Kartu Aplikasi Baru</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+            <input id="mgrNewAppName" type="text" placeholder="Nama App (cth: SPOTIFY)" class="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-bold" />
+            <select id="mgrNewAppCat" class="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-semibold"></select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2">
+            <input id="mgrNewAppSec" type="text" placeholder="Label Section (cth: INDPLAN)" class="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-semibold" />
+            <input id="mgrNewAppItem" type="text" placeholder="Paket (cth: 1 bulan)" class="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-semibold" />
+            <input id="mgrNewAppPrice" type="text" placeholder="Harga (cth: 15k)" class="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white font-semibold" />
+          </div>
+          <button id="mgrAddAppBtn" type="button" class="px-4 py-1.5 rounded-lg bg-[#4a5733] text-white font-bold cursor-pointer">+ Tambah Aplikasi</button>
+        </div>
+
+        <!-- 3. Edit / Hapus Kartu & Harga -->
+        <div class="border border-zinc-200 rounded-xl p-3.5 bg-zinc-50/70">
+          <h3 class="font-black text-sm text-[#3f4b2f] mb-2">3. Edit / Hapus Kartu &amp; Harga</h3>
+          <div id="mgrAppsList" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function isViewOnlyMode() {
+        if (window.location.pathname.indexOf('/s/') === 0) return true;
+        try {
+          if (window.parent && window.parent !== window && window.parent.__VIEW_ONLY__) return true;
+        } catch (_) {}
+        return document.body.getAttribute('data-view-only') === '1';
+      }
+
+      var openMgrBtn = document.getElementById('openPlManagerBtn');
+      var quickAddCatBtn = document.getElementById('quickAddCatBtn');
+      function syncManagerBtnVisibility() {
+        var hide = isViewOnlyMode();
+        if (openMgrBtn) openMgrBtn.classList.toggle('hidden', hide);
+        if (quickAddCatBtn) quickAddCatBtn.classList.toggle('hidden', hide);
+      }
+      syncManagerBtnVisibility();
+
+      if (quickAddCatBtn) {
+        quickAddCatBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var label = prompt('Nama kategori baru (cth: Game, AI, Sosmed):');
+          if (!label || !label.trim()) return;
+          var clean = label.trim();
+          var slug = clean.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || ('cat-' + Date.now());
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-filter', slug);
+          btn.className = 'glass-pill px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wide text-[#3d482b]';
+          btn.textContent = clean;
+          filterPills.insertBefore(btn, quickAddCatBtn);
+          renderManager();
+          notifyParentSave();
+          showToast('Kategori "' + clean + '" ditambahkan ✨');
+        });
+      }
+
+      window.addEventListener('message', function (ev) {
+        if (ev.data && ev.data.type === 'DUO_VIEW_MODE') {
+          document.body.setAttribute('data-view-only', ev.data.viewOnly ? '1' : '0');
+          syncManagerBtnVisibility();
+        }
+      });
+
+      function notifyParentSave() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'DUO_SAVE_CUSTOM_HTML' }, '*');
+          }
+        } catch (_) {}
+      }
+
+      var toast = document.getElementById('toast');
+      var toastMsg = document.getElementById('toastMsg');
+      var toastTimer = null;
+
+      function showToast(message) {
+        toastMsg.textContent = message;
+        toast.classList.remove('opacity-0', '-translate-y-3');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', '-translate-y-3');
+        }, 2000);
+      }
+
+      function copyText(text) {
+        var temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('Disalin: ' + text + ' ✨');
+        } catch (err) {
+          showToast('Gagal menyalin teks');
+        }
+        document.body.removeChild(temp);
+      }
+
+      var priceGrid = document.getElementById('priceGrid');
+      var emptyState = document.getElementById('emptyState');
+      var searchInput = document.getElementById('searchInput');
+      var filterPills = document.getElementById('filterPills');
+
+      var activeFilter = 'all';
+      var searchQuery = '';
+
+      function updateAllPillCount() {
+        var allBtn = filterPills.querySelector('button[data-filter="all"]');
+        var total = priceGrid.querySelectorAll('.stamp-card').length;
+        if (allBtn) allBtn.textContent = 'Semua (' + total + ')';
+      }
+
+      priceGrid.addEventListener('click', function (e) {
+        if (e.target.closest('[contenteditable="true"]')) return;
+        var row = e.target.closest('.price-row');
+        if (!row) return;
+        var card = row.closest('.stamp-card');
+        var appTitle = card && card.querySelector('h2') ? card.querySelector('h2').textContent.trim() : '';
+        var leftSpan = row.querySelector('span:first-child');
+        var valSpan = row.querySelector('.price-val');
+        var label = leftSpan ? leftSpan.textContent.trim() : '';
+        var val = valSpan ? valSpan.textContent.replace('salin', '').trim() : '';
+        var text = (label && val) ? (appTitle + ' - ' + label + ' (' + val + ')') : (row.getAttribute('data-copy') || '');
+        if (text) copyText(text);
+      });
+
+      function filterCards() {
+        var q = searchQuery.trim().toLowerCase();
+        var cards = priceGrid.querySelectorAll('.stamp-card');
+        var visibleCount = 0;
+
+        for (var i = 0; i < cards.length; i++) {
+          var card = cards[i];
+          var cat = card.getAttribute('data-category') || '';
+          var name = card.getAttribute('data-name') || '';
+          var content = card.textContent.toLowerCase();
+          var matchCat = activeFilter === 'all' || cat === activeFilter;
+          var matchSearch = !q || name.indexOf(q) !== -1 || content.indexOf(q) !== -1;
+
+          if (matchCat && matchSearch) {
+            card.style.display = 'inline-block';
+            visibleCount++;
+          } else {
+            card.style.display = 'none';
+          }
+        }
+
+        if (visibleCount === 0) {
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+        }
+      }
+
+      searchInput.addEventListener('input', function (e) {
+        searchQuery = e.target.value;
+        filterCards();
+      });
+
+      filterPills.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-filter]');
+        if (!btn) return;
+        activeFilter = btn.getAttribute('data-filter');
+        var allBtns = filterPills.querySelectorAll('button');
+        for (var i = 0; i < allBtns.length; i++) {
+          allBtns[i].classList.remove('active');
+        }
+        btn.classList.add('active');
+        filterCards();
+      });
+
+      // =========================================================
+      // PRICE LIST MANAGER (Tambah Kategori, Tambah/Edit/Hapus App & Harga)
+      // =========================================================
+      var plModal = document.getElementById('plManagerModal');
+      var closeMgrBtn = document.getElementById('closePlManagerBtn');
+      var mgrCategoriesList = document.getElementById('mgrCategoriesList');
+      var mgrNewCatInput = document.getElementById('mgrNewCatInput');
+      var mgrAddCatBtn = document.getElementById('mgrAddCatBtn');
+      var mgrNewAppName = document.getElementById('mgrNewAppName');
+      var mgrNewAppCat = document.getElementById('mgrNewAppCat');
+      var mgrNewAppSec = document.getElementById('mgrNewAppSec');
+      var mgrNewAppItem = document.getElementById('mgrNewAppItem');
+      var mgrNewAppPrice = document.getElementById('mgrNewAppPrice');
+      var mgrAddAppBtn = document.getElementById('mgrAddAppBtn');
+      var mgrAppsList = document.getElementById('mgrAppsList');
+      var mgrChannelInput = document.getElementById('mgrChannelInput');
+      var mgrOrderInput = document.getElementById('mgrOrderInput');
+
+      function normalizeTg(val) {
+        var v = String(val || '').trim();
+        if (!v) return null;
+        if (/^https?:\/\//i.test(v)) {
+          var tail = v.split('/').filter(Boolean).pop() || 'link';
+          return { url: v, handle: '@' + tail.replace(/^@/, '') };
+        }
+        var clean = v.replace(/^@/, '');
+        return { url: 'https://t.me/' + clean, handle: '@' + clean };
+      }
+
+      if (mgrChannelInput) {
+        mgrChannelInput.addEventListener('input', function () {
+          var info = normalizeTg(mgrChannelInput.value);
+          if (!info) return;
+          ['heroChannelLink', 'footerChannelLink'].forEach(function (id) {
+            var a = document.getElementById(id);
+            if (a) a.href = info.url;
+          });
+          ['heroChannelLabel', 'footerChannelLabel'].forEach(function (id) {
+            var s = document.getElementById(id);
+            if (s) s.textContent = 'Channel ' + info.handle;
+          });
+          notifyParentSave();
+        });
+      }
+
+      if (mgrOrderInput) {
+        mgrOrderInput.addEventListener('input', function () {
+          var info = normalizeTg(mgrOrderInput.value);
+          if (!info) return;
+          ['heroOrderLink', 'footerContactLink', 'fabTelegramLink'].forEach(function (id) {
+            var a = document.getElementById(id);
+            if (a) a.href = info.url;
+          });
+          var ho = document.getElementById('heroOrderLabel');
+          var fc = document.getElementById('footerContactLabel');
+          var ft = document.getElementById('fabTooltipText');
+          if (ho) ho.textContent = 'Order ' + info.handle;
+          if (fc) fc.textContent = 'Contact ' + info.handle;
+          if (ft) ft.textContent = 'Order via ' + info.handle;
+          notifyParentSave();
+        });
+      }
+
+      function getCategories() {
+        var arr = [];
+        filterPills.querySelectorAll('button[data-filter]').forEach(function (btn) {
+          var slug = btn.getAttribute('data-filter');
+          if (slug && slug !== 'all') {
+            arr.push({ slug: slug, label: btn.textContent.trim(), btn: btn });
+          }
+        });
+        return arr;
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderManager() {
+        if (mgrChannelInput) mgrChannelInput.value = document.getElementById('heroChannelLink')?.getAttribute('href') || '';
+        if (mgrOrderInput) mgrOrderInput.value = document.getElementById('heroOrderLink')?.getAttribute('href') || '';
+        var cats = getCategories();
+
+        // 1. Render categories
+        mgrCategoriesList.innerHTML = '';
+        mgrNewAppCat.innerHTML = '';
+        cats.forEach(function (c) {
+          var pill = document.createElement('div');
+          pill.className = 'inline-flex items-center gap-1.5 bg-white border border-zinc-300 rounded-full px-3 py-1';
+          pill.innerHTML =
+            '<span class="font-bold">' + escapeHtml(c.label) + '</span>' +
+            '<button type="button" class="text-blue-600 font-bold ml-1 cursor-pointer" title="Edit">✎</button>' +
+            '<button type="button" class="text-red-600 font-bold cursor-pointer" title="Hapus">✕</button>';
+
+          pill.children[1].addEventListener('click', function () {
+            var nextName = prompt('Ubah nama kategori:', c.label);
+            if (nextName && nextName.trim()) {
+              c.btn.textContent = nextName.trim();
+              renderManager();
+              notifyParentSave();
+            }
+          });
+          pill.children[2].addEventListener('click', function () {
+            if (!confirm('Hapus kategori "' + c.label + '"?')) return;
+            c.btn.remove();
+            if (activeFilter === c.slug) {
+              activeFilter = 'all';
+              filterPills.querySelector('button[data-filter="all"]')?.classList.add('active');
+            }
+            filterCards();
+            renderManager();
+            notifyParentSave();
+          });
+          mgrCategoriesList.appendChild(pill);
+
+          var opt = document.createElement('option');
+          opt.value = c.slug;
+          opt.textContent = c.label;
+          mgrNewAppCat.appendChild(opt);
+        });
+
+        // 2. Render Apps
+        mgrAppsList.innerHTML = '';
+        var cards = priceGrid.querySelectorAll('.stamp-card');
+        cards.forEach(function (card) {
+          var inner = card.querySelector('.stamp-inner');
+          var titleEl = inner.querySelector('h2');
+          var appTitle = titleEl ? titleEl.textContent.trim() : 'APP';
+          var appCat = card.getAttribute('data-category') || (cats[0] ? cats[0].slug : '');
+
+          var box = document.createElement('div');
+          box.className = 'bg-white border border-zinc-300 rounded-xl p-3 space-y-2';
+
+          var head = document.createElement('div');
+          head.className = 'flex flex-wrap items-center gap-2 justify-between';
+
+          var titleInput = document.createElement('input');
+          titleInput.type = 'text';
+          titleInput.value = appTitle;
+          titleInput.className = 'px-2.5 py-1 rounded-lg border border-zinc-300 font-black text-[#3f4b2f] w-36';
+          titleInput.addEventListener('input', function () {
+            if (titleEl) titleEl.textContent = titleInput.value;
+            card.setAttribute('data-name', titleInput.value.toLowerCase());
+            notifyParentSave();
+          });
+
+          var catSelect = document.createElement('select');
+          catSelect.className = 'px-2 py-1 rounded-lg border border-zinc-300 font-semibold';
+          cats.forEach(function (c) {
+            var o = document.createElement('option');
+            o.value = c.slug;
+            o.textContent = c.label;
+            if (c.slug === appCat) o.selected = true;
+            catSelect.appendChild(o);
+          });
+          catSelect.addEventListener('change', function () {
+            card.setAttribute('data-category', catSelect.value);
+            filterCards();
+            notifyParentSave();
+          });
+
+          var delCardBtn = document.createElement('button');
+          delCardBtn.type = 'button';
+          delCardBtn.className = 'px-2.5 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200 font-bold cursor-pointer';
+          delCardBtn.textContent = 'Hapus App';
+          delCardBtn.addEventListener('click', function () {
+            if (!confirm('Hapus kartu "' + appTitle + '"?')) return;
+            card.remove();
+            updateAllPillCount();
+            filterCards();
+            renderManager();
+            notifyParentSave();
+          });
+
+          head.appendChild(titleInput);
+          head.appendChild(catSelect);
+          head.appendChild(delCardBtn);
+          box.appendChild(head);
+
+          // List price rows inside card
+          var rowsWrap = document.createElement('div');
+          rowsWrap.className = 'space-y-1.5 pt-1';
+
+          Array.from(inner.children).forEach(function (child) {
+            if (child.classList.contains('section-label')) {
+              var secRow = document.createElement('div');
+              secRow.className = 'flex items-center gap-1.5 mt-1';
+              var secInp = document.createElement('input');
+              secInp.type = 'text';
+              secInp.value = child.textContent.trim();
+              secInp.className = 'flex-1 px-2 py-0.5 rounded border border-zinc-200 bg-zinc-50 font-black uppercase text-[11px] text-[#6b7947]';
+              secInp.addEventListener('input', function () {
+                child.textContent = secInp.value;
+                notifyParentSave();
+              });
+              var secDel = document.createElement('button');
+              secDel.type = 'button';
+              secDel.textContent = '✕';
+              secDel.className = 'text-red-500 font-bold px-1.5 cursor-pointer';
+              secDel.addEventListener('click', function () {
+                child.remove();
+                renderManager();
+                notifyParentSave();
+              });
+              secRow.appendChild(secInp);
+              secRow.appendChild(secDel);
+              rowsWrap.appendChild(secRow);
+            } else if (child.classList.contains('price-row')) {
+              var leftSpan = child.querySelector('span:first-child');
+              var valSpan = child.querySelector('.price-val');
+              var curLabel = leftSpan ? leftSpan.textContent.trim() : '';
+              var curVal = valSpan ? valSpan.textContent.replace('salin', '').trim() : '';
+
+              var pRow = document.createElement('div');
+              pRow.className = 'flex items-center gap-1.5';
+
+              var lInp = document.createElement('input');
+              lInp.type = 'text';
+              lInp.value = curLabel;
+              lInp.className = 'flex-1 px-2 py-0.5 rounded border border-zinc-200 font-semibold';
+
+              var vInp = document.createElement('input');
+              vInp.type = 'text';
+              vInp.value = curVal;
+              vInp.className = 'w-20 px-2 py-0.5 rounded border border-zinc-200 font-bold text-right';
+
+              function syncRow() {
+                if (leftSpan) leftSpan.textContent = lInp.value;
+                if (valSpan) valSpan.innerHTML = '<span class="copy-hint">salin</span> ' + escapeHtml(vInp.value);
+                child.setAttribute('data-copy', (titleInput.value || appTitle) + ' - ' + lInp.value + ' (' + vInp.value + ')');
+                notifyParentSave();
+              }
+              lInp.addEventListener('input', syncRow);
+              vInp.addEventListener('input', syncRow);
+
+              var pDel = document.createElement('button');
+              pDel.type = 'button';
+              pDel.textContent = '✕';
+              pDel.className = 'text-red-500 font-bold px-1.5 cursor-pointer';
+              pDel.addEventListener('click', function () {
+                child.remove();
+                renderManager();
+                notifyParentSave();
+              });
+
+              pRow.appendChild(lInp);
+              pRow.appendChild(vInp);
+              pRow.appendChild(pDel);
+              rowsWrap.appendChild(pRow);
+            }
+          });
+          box.appendChild(rowsWrap);
+
+          // Quick Add Section or Price Row inside this card
+          var addRowBar = document.createElement('div');
+          addRowBar.className = 'flex flex-wrap gap-1.5 pt-2 border-t border-dashed border-zinc-200';
+          addRowBar.innerHTML =
+            '<input type="text" placeholder="Paket baru" class="add-l flex-1 min-w-[90px] px-2 py-1 rounded border border-zinc-300" />' +
+            '<input type="text" placeholder="Harga" class="add-v w-20 px-2 py-1 rounded border border-zinc-300" />' +
+            '<button type="button" class="btn-add-p px-2.5 py-1 rounded bg-[#4a5733] text-white font-bold cursor-pointer">+ Harga</button>' +
+            '<button type="button" class="btn-add-s px-2.5 py-1 rounded bg-zinc-200 text-zinc-800 font-bold cursor-pointer">+ Section</button>';
+
+          addRowBar.querySelector('.btn-add-p').addEventListener('click', function () {
+            var l = addRowBar.querySelector('.add-l').value.trim();
+            var v = addRowBar.querySelector('.add-v').value.trim();
+            if (!l || !v) return;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'price-row';
+            btn.setAttribute('data-copy', (titleInput.value || appTitle) + ' - ' + l + ' (' + v + ')');
+            btn.innerHTML = '<span>' + escapeHtml(l) + '</span><span class="price-val"><span class="copy-hint">salin</span> ' + escapeHtml(v) + '</span>';
+            inner.appendChild(btn);
+            renderManager();
+            notifyParentSave();
+          });
+
+          addRowBar.querySelector('.btn-add-s').addEventListener('click', function () {
+            var secName = addRowBar.querySelector('.add-l').value.trim() || 'SECTION BARU';
+            var div = document.createElement('div');
+            div.className = 'section-label';
+            div.textContent = secName;
+            inner.appendChild(div);
+            renderManager();
+            notifyParentSave();
+          });
+
+          box.appendChild(addRowBar);
+          mgrAppsList.appendChild(box);
+        });
+      }
+
+      if (openMgrBtn && plModal) {
+        openMgrBtn.addEventListener('click', function () {
+          renderManager();
+          plModal.classList.remove('hidden');
+        });
+      }
+      if (closeMgrBtn && plModal) {
+        closeMgrBtn.addEventListener('click', function () {
+          plModal.classList.add('hidden');
+        });
+      }
+      if (plModal) {
+        plModal.addEventListener('click', function (e) {
+          if (e.target === plModal) plModal.classList.add('hidden');
+        });
+      }
+
+      if (mgrAddCatBtn) {
+        mgrAddCatBtn.addEventListener('click', function () {
+          var label = mgrNewCatInput.value.trim();
+          if (!label) return;
+          var slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || ('cat-' + Date.now());
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-filter', slug);
+          btn.className = 'glass-pill px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wide text-[#3d482b]';
+          btn.textContent = label;
+          if (quickAddCatBtn && quickAddCatBtn.parentNode === filterPills) {
+            filterPills.insertBefore(btn, quickAddCatBtn);
+          } else {
+            filterPills.appendChild(btn);
+          }
+          mgrNewCatInput.value = '';
+          renderManager();
+          notifyParentSave();
+        });
+      }
+
+      if (mgrAddAppBtn) {
+        mgrAddAppBtn.addEventListener('click', function () {
+          var name = mgrNewAppName.value.trim();
+          if (!name) return;
+          var cat = mgrNewAppCat.value || 'streaming';
+          var sec = mgrNewAppSec.value.trim();
+          var item = mgrNewAppItem.value.trim();
+          var price = mgrNewAppPrice.value.trim();
+
+          var art = document.createElement('article');
+          art.className = 'stamp-card';
+          art.setAttribute('data-name', name.toLowerCase());
+          art.setAttribute('data-category', cat);
+
+          var innerHtml = '<div class="stamp-inner">' +
+            '<h2 class="text-center text-[22px] font-black tracking-wide text-[#4a5733]">' + escapeHtml(name.toUpperCase()) + '</h2>' +
+            '<div class="w-10 h-[2px] mx-auto my-1.5 rounded-full bg-[#c2cea9]"></div>';
+          if (sec) innerHtml += '<div class="section-label">' + escapeHtml(sec) + '</div>';
+          if (item && price) {
+            innerHtml += '<button type="button" class="price-row" data-copy="' + escapeHtml(name + ' - ' + item + ' (' + price + ')') + '"><span>' + escapeHtml(item) + '</span><span class="price-val"><span class="copy-hint">salin</span> ' + escapeHtml(price) + '</span></button>';
+          }
+          innerHtml += '</div>';
+          art.innerHTML = innerHtml;
+          priceGrid.appendChild(art);
+
+          mgrNewAppName.value = '';
+          mgrNewAppSec.value = '';
+          mgrNewAppItem.value = '';
+          mgrNewAppPrice.value = '';
+          updateAllPillCount();
+          filterCards();
+          renderManager();
+          notifyParentSave();
+        });
+      }
+
+      // Soft Web Audio Pop Sound & Interactive Soap Bubbles
+      var audioCtx = null;
+      function playPopSound() {
+        try {
+          var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.085);
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.095);
+        } catch (err) {}
+      }
+
+      var bubbleLayer = document.getElementById('bubbleLayer');
+      var pastelColors = [
+        'rgba(255, 255, 255, 0.95)',
+        'rgba(255, 212, 226, 0.95)',
+        'rgba(194, 232, 255, 0.95)',
+        'rgba(218, 236, 198, 0.95)'
+      ];
+
+      function createPopBurst(x, y, size) {
+        var ring = document.createElement('div');
+        ring.className = 'pop-ring';
+        ring.style.left = x + 'px';
+        ring.style.top = y + 'px';
+        ring.style.width = size + 'px';
+        ring.style.height = size + 'px';
+        document.body.appendChild(ring);
+        setTimeout(function () { if (ring.parentNode) ring.parentNode.removeChild(ring); }, 420);
+
+        for (var i = 0; i < 8; i++) {
+          var p = document.createElement('div');
+          p.className = 'pop-particle';
+          var angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
+          var dist = size * (0.65 + Math.random() * 0.55);
+          var pSize = 5 + Math.random() * 6;
+          p.style.width = pSize + 'px';
+          p.style.height = pSize + 'px';
+          p.style.left = (x - pSize / 2) + 'px';
+          p.style.top = (y - pSize / 2) + 'px';
+          p.style.background = pastelColors[Math.floor(Math.random() * pastelColors.length)];
+          p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+          p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+          document.body.appendChild(p);
+          setTimeout((function (el) {
+            return function () { if (el.parentNode) el.parentNode.removeChild(el); };
+          })(p), 560);
+        }
+      }
+
+      function spawnBubble(randomStartHeight) {
+        if (!bubbleLayer) return;
+        var b = document.createElement('div');
+        b.className = 'soap-bubble';
+        var size = 34 + Math.random() * 58;
+        var left = 2 + Math.random() * 94;
+        var duration = 12 + Math.random() * 11;
+        var sway = (Math.random() > 0.5 ? 1 : -1) * (18 + Math.random() * 34);
+
+        b.style.width = size + 'px';
+        b.style.height = size + 'px';
+        b.style.left = left + 'vw';
+        b.style.setProperty('--sway', sway + 'px');
+        b.style.animationDuration = duration + 's';
+        if (randomStartHeight) b.style.animationDelay = (-Math.random() * duration) + 's';
+
+        b.addEventListener('pointerdown', function (ev) {
+          if (b.classList.contains('popping')) return;
+          ev.stopPropagation();
+          var rect = b.getBoundingClientRect();
+          b.classList.add('popping');
+          playPopSound();
+          createPopBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, size);
+          setTimeout(function () {
+            if (b.parentNode) b.parentNode.removeChild(b);
+            spawnBubble(false);
+          }, 240);
+        });
+
+        b.addEventListener('animationend', function () {
+          if (b.parentNode) {
+            b.parentNode.removeChild(b);
+            spawnBubble(false);
+          }
+        });
+
+        bubbleLayer.appendChild(b);
+      }
+
+      for (var k = 0; k < 14; k++) spawnBubble(true);
+    })();
+  </script>
+</body>
+</html>

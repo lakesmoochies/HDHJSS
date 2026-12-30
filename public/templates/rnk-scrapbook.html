@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From. RNK — Reviewer Scrapbook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { display: ['Fredoka', 'sans-serif'], body: ['Quicksand', 'sans-serif'] },
+                    colors: {
+                        skyPastel: '#cbe7f7', creamYel: '#fff4b8', creamLight: '#fff9d6', ink: '#2d2d2d',
+                        stickerPink: '#ffb6d5', stickerGreen: '#b8f2b6', stickerYellow: '#fff08a', stickerBlue: '#8fd3fe', tagBlue: '#2b6cb0'
+                    },
+                    boxShadow: { 'hard': '4px 4px 0px #2d2d2d', 'hard-sm': '2.5px 2.5px 0px #2d2d2d', 'hard-blue': '4px 4px 0px #8fd3fe' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #cbe7f7;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.85) 2.5px, transparent 2.5px), radial-gradient(rgba(255, 255, 255, 0.55) 1.5px, transparent 1.5px);
+            background-size: 38px 38px;
+            background-position: 0 0, 19px 19px;
+            color: #2d2d2d;
+            font-family: 'Quicksand', sans-serif;
+        }
+        .pastel-stripes { background: repeating-linear-gradient(90deg, #cbe7f7 0px, #cbe7f7 16px, #fff4b8 16px, #fff4b8 32px); }
+        .retro-card { background: #ffffff; border: 2px solid #2d2d2d; box-shadow: 4px 4px 0px #2d2d2d; }
+        .retro-btn { border: 2px solid #2d2d2d; box-shadow: 3px 3px 0px #2d2d2d; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+        .retro-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0px #2d2d2d; }
+        .retro-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px #2d2d2d; }
+        @keyframes floatSlow { 0%, 100% { transform: translateY(0px) rotate(var(--tw-rotate, 0deg)); } 50% { transform: translateY(-6px) rotate(var(--tw-rotate, 0deg)); } }
+        .float-sticker { animation: floatSlow 4s ease-in-out infinite; }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .pop-in { animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0 hidden sm:block">
+        <svg class="float-sticker absolute top-24 left-6 w-8 h-8 -rotate-12" viewBox="0 0 24 24" fill="#ffb6d5" stroke="#2d2d2d" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="float-sticker absolute top-28 right-8 w-9 h-9 rotate-12" style="animation-delay: 0.8s;" viewBox="0 0 24 24" fill="#fff08a" stroke="#2d2d2d" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="float-sticker absolute top-1/2 left-4 w-7 h-7 rotate-6" style="animation-delay: 1.5s;" viewBox="0 0 24 24" fill="#b8f2b6" stroke="#2d2d2d" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="float-sticker absolute top-2/3 right-6 w-8 h-8 -rotate-12" style="animation-delay: 0.4s;" viewBox="0 0 24 24" fill="#ff8ec7" stroke="#2d2d2d" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </div>
+
+    <header class="sticky top-0 z-40 bg-creamYel border-b-2 border-ink">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+            <button type="button" onclick="scrollToTop()" title="Kembali ke atas" class="w-10 h-10 rounded-full bg-white border-2 border-ink shadow-hard-sm flex items-center justify-center hover:bg-creamLight transition-all">
+                <i data-lucide="chevron-left" class="w-5 h-5 stroke-[2.5]"></i>
+            </button>
+            <div class="text-center">
+                <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-ink leading-none">From. RNK</h1>
+                <p class="text-[11px] font-bold text-slate-600 tracking-wide">⋆｡°✩ jujur, lucu &amp; terpercaya ✩°｡⋆</p>
+            </div>
+            <div class="relative">
+                <button type="button" onclick="toggleHeaderMenu()" title="Menu RNK" class="w-10 h-10 rounded-full bg-white border-2 border-ink shadow-hard-sm flex items-center justify-center hover:bg-creamLight transition-all">
+                    <i data-lucide="more-vertical" class="w-5 h-5 stroke-[2.5]"></i>
+                </button>
+                <div id="headerMenu" class="hidden absolute right-0 mt-2 w-48 retro-card rounded-2xl p-2 z-50">
+                    <a href="#form-review" onclick="toggleHeaderMenu()" class="flex items-center gap-2 px-3 py-2 text-sm font-bold rounded-xl hover:bg-creamLight">✍️ Tulis Review Baru</a>
+                    <a href="#feed-review" onclick="toggleHeaderMenu()" class="flex items-center gap-2 px-3 py-2 text-sm font-bold rounded-xl hover:bg-skyPastel/60">💌 Lihat Semua Feed</a>
+                    <button type="button" onclick="resetAllFilters(); toggleHeaderMenu();" class="w-full flex items-center gap-2 px-3 py-2 text-sm font-bold rounded-xl hover:bg-stickerPink/40 text-left">🔄 Reset Filter</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="relative z-10 flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-8">
+        <section class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+            <div class="md:col-span-5 retro-card rounded-2xl overflow-hidden flex flex-col bg-white">
+                <div class="pastel-stripes h-16 border-b-2 border-ink relative">
+                    <span class="absolute top-2.5 right-3 text-xs font-display font-bold bg-white border-2 border-ink px-2 py-0.5 rounded-full shadow-hard-sm">RNK Scrapbook</span>
+                </div>
+                <div class="p-5 flex-grow flex flex-col items-center text-center">
+                    <div class="w-full max-w-[230px] bg-white border-2 border-ink p-2 pb-5 shadow-hard -mt-12 mb-4 -rotate-1 hover:rotate-0 transition-transform duration-300">
+                        <div class="aspect-square w-full overflow-hidden border-2 border-ink bg-creamLight">
+                            <img src="https://i.pinimg.com/736x/7b/46/c7/7b46c7ca62ff285f007c1bc55c10d9c7.jpg" alt="Foto utama RNK Scrapbook" onerror="this.onerror=null; this.src='https://placehold.co/400x400/cbe7f7/2d2d2d?text=RNK+Scrapbook';" class="w-full h-full object-cover">
+                        </div>
+                        <p class="font-display font-bold text-xs text-slate-600 mt-2 tracking-wide">memories &amp; honest reviews ♡</p>
+                    </div>
+                    <h2 class="font-display font-bold text-2xl text-ink flex items-center gap-1.5">
+                        RNK Official
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#4f86c6] text-white text-[11px] border border-ink" title="Terverifikasi">✓</span>
+                    </h2>
+                    <p class="text-xs font-bold text-slate-500 mt-0.5 mb-3">“special tag : <span class="text-tagBlue">Reviewer Squad</span>”</p>
+                    <div class="w-full bg-creamLight border-2 border-ink rounded-xl px-4 py-2.5 text-sm font-semibold text-ink">
+                        “sun inside me, my ♡ heart.. on cloudy days — ceritain pengalaman jujur kamu di sini yaa!”
+                    </div>
+                </div>
+            </div>
+
+            <div class="md:col-span-7 retro-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between bg-white relative">
+                <span class="absolute -top-3.5 -right-2.5 px-3 py-1 bg-stickerYellow border-2 border-ink rounded-full text-xs font-display font-bold shadow-hard-sm rotate-3">⭐ Rating Summary</span>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-6 h-full">
+                    <div class="sm:w-44 shrink-0 bg-creamLight border-2 border-ink rounded-2xl p-4 text-center shadow-hard-sm flex flex-col items-center justify-center">
+                        <div id="avgRatingText" class="font-display font-bold text-5xl text-ink leading-none mb-1.5">0.0</div>
+                        <div id="avgStarsDisplay" class="flex items-center justify-center gap-0.5 mb-2"></div>
+                        <div class="text-xs font-bold text-slate-600">dari <span id="totalReviewsText" class="text-ink underline decoration-2 decoration-stickerPink">0</span> ulasan</div>
+                    </div>
+                    <div class="flex-grow space-y-2.5" id="ratingBarsContainer"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="form-review" class="retro-card rounded-2xl overflow-hidden">
+            <div class="bg-creamYel border-b-2 border-ink px-5 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2"><span class="text-xl">💌</span><h2 class="font-display font-bold text-lg sm:text-xl text-ink">Tulis Review Baru</h2></div>
+                <span class="text-xs font-bold bg-white border-2 border-ink px-2.5 py-0.5 rounded-full">tell me 'bout ur exp!</span>
+            </div>
+
+            <form id="reviewForm" onsubmit="handleAddReview(event)" class="p-5 sm:p-6 space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="reviewerName" class="block text-sm font-bold text-ink mb-1.5">Nama Kamu <span class="text-slate-400 font-semibold">(opsional / bisa anonim)</span></label>
+                        <input type="text" id="reviewerName" placeholder="Misal: Miaw / Anonim gemoy" class="w-full px-4 py-2.5 bg-creamLight/60 border-2 border-ink rounded-xl font-semibold text-sm placeholder:text-slate-400 focus:outline-none focus:bg-white focus:shadow-hard-sm transition-all">
+                    </div>
+                    <div>
+                        <label for="specialTag" class="block text-sm font-bold text-ink mb-1.5">Special Tag <span class="text-tagBlue text-xs">(misal: #Pelayanan, #Produk)</span></label>
+                        <input type="text" id="specialTag" placeholder="#Pelayanan #Kualitas" class="w-full px-4 py-2.5 bg-creamLight/60 border-2 border-ink rounded-xl font-semibold text-sm placeholder:text-slate-400 focus:outline-none focus:bg-white focus:shadow-hard-sm transition-all">
+                    </div>
+                </div>
+
+                <div class="bg-skyPastel/40 border-2 border-ink rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="block text-sm font-bold text-ink">Seberapa puas kamu? (Bintang 1–5)</span>
+                        <span id="ratingLabelText" class="text-xs font-bold text-tagBlue">5/5 — Keren banget! Wajib coba</span>
+                    </div>
+                    <div class="flex items-center gap-1.5" id="starPicker"></div>
+                    <input type="hidden" id="selectedRating" value="5">
+                </div>
+
+                <div>
+                    <label for="reviewComment" class="block text-sm font-bold text-ink mb-1.5">Komentar / Ulasan Kamu <span class="text-pink-600">*</span></label>
+                    <textarea id="reviewComment" rows="3" required placeholder="Ceritain first impression atau pengalaman jujur kamu di sini..." class="w-full px-4 py-3 bg-creamLight/60 border-2 border-ink rounded-xl font-semibold text-sm placeholder:text-slate-400 focus:outline-none focus:bg-white focus:shadow-hard-sm transition-all resize-none"></textarea>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                    <span class="text-xs font-bold text-slate-500">Tip: Gunakan kata-kata sopan &amp; jujur yaa~</span>
+                    <button type="submit" class="w-full sm:w-auto retro-btn bg-stickerPink hover:bg-[#ff9ec8] text-ink font-display font-bold text-base px-7 py-2.5 rounded-full flex items-center justify-center gap-2">
+                        <span>Kirim Review</span>
+                        <span class="w-6 h-6 rounded-full bg-white border-2 border-ink flex items-center justify-center text-xs">↑</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section id="feed-review" class="space-y-5">
+            <div class="retro-card rounded-2xl p-4 bg-creamLight flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0" id="filterButtons">
+                    <button type="button" data-filter="all" class="filter-btn retro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-stickerYellow text-ink">Semua</button>
+                    <button type="button" data-filter="5" class="filter-btn retro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-ink">5 ⭐</button>
+                    <button type="button" data-filter="4" class="filter-btn retro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-ink">4 ⭐</button>
+                    <button type="button" data-filter="3" class="filter-btn retro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-ink">3 ⭐</button>
+                    <button type="button" data-filter="2" class="filter-btn retro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-ink">2 ⭐</button>
+                    <button type="button" data-filter="1" class="filter-btn retro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-ink">1 ⭐</button>
+                </div>
+
+                <div class="relative w-full lg:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-ink absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[2.5]"></i>
+                    <input type="text" id="searchInput" oninput="renderFeed()" placeholder="Cari komentar atau #tag..." class="w-full pl-9 pr-4 py-2 bg-white border-2 border-ink rounded-full text-xs font-bold placeholder:text-slate-400 focus:outline-none focus:shadow-hard-sm transition-all">
+                </div>
+            </div>
+
+            <div id="reviewsFeed" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+
+            <div id="emptyState" class="hidden retro-card rounded-2xl p-10 text-center bg-white">
+                <div class="text-4xl mb-2">🥺</div>
+                <h3 class="font-display font-bold text-xl text-ink mb-1">Belum ada review yang cocok nih</h3>
+                <p class="text-sm font-semibold text-slate-500 mb-4">Coba ganti filter bintang atau tulis review pertama kamu!</p>
+                <button type="button" onclick="resetAllFilters()" class="retro-btn bg-stickerGreen px-5 py-2 rounded-full text-sm font-bold">Tampilkan Semua Review</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="relative z-10 mt-10 bg-creamYel border-t-2 border-ink py-4 px-4">
+        <div class="max-w-5xl mx-auto flex items-center justify-center gap-2 sm:gap-4 overflow-hidden">
+            <div class="flex items-center gap-1.5 sm:gap-2 text-stickerBlue text-lg sm:text-xl select-none shrink-0"><span>★</span><span>★</span><span>★</span><span class="hidden sm:inline">★</span><span class="hidden md:inline">★</span></div>
+            <p class="font-display font-bold text-xl sm:text-2xl text-ink tracking-wide shrink-0 px-2">Thankies .. ♡</p>
+            <div class="flex items-center gap-1.5 sm:gap-2 text-stickerBlue text-lg sm:text-xl select-none shrink-0"><span>★</span><span>★</span><span>★</span><span class="hidden sm:inline">★</span><span class="hidden md:inline">★</span></div>
+        </div>
+    </footer>
+
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-stickerYellow border-2 border-ink shadow-hard px-5 py-2.5 rounded-full font-display font-bold text-sm text-ink">
+        <span>✨</span><span id="toastText">Review kamu berhasil dikirim!</span>
+    </div>
+
+    <script id="rnk-config-data" type="application/json">{"allowVisitorDelete":false,"adminPin":"1234","reviews":[{"id":101,"name":"Miaw","time":"2h","rating":5,"tag":"#Pelayanan #Bestie","comment":"“tell me 'bout the first time u saw me?”\nfirst time kenal RNK, aku pikir bakal kaku & ribet gitu, tapi nyatanya gak! adminnya baik banget, fast respon, ramah, terus kreatif banget. meski kadang aku banyak nanya, tetep dilayanin dengan sabar. i lobe u RNK :3","likes":24,"liked":false},{"id":102,"name":"Arimbia","time":"5h","rating":5,"tag":"#Kualitas #Produk","comment":"Jujurly gak nyangka bakal sebagus ini hasilnya! Detailnya rapi, estetik parah, dan sesuai banget sama request aku. Fix bakal langganan terus sih di sini.","likes":18,"liked":true},{"id":103,"name":"Boba Matcha","time":"1d","rating":4,"tag":"#Pengiriman","comment":"Overall puas banget sama kualitasnya, lucu pol! Cuma kemarin pengirimannya agak telat dikit karena hujan, tapi packing aman banget dapet stiker gratis juga. Makasih ya!","likes":11,"liked":false},{"id":104,"name":"Anonim Gemoy","time":"2d","rating":5,"tag":"#Recommended","comment":"Rating 5 bintang tanpa mikir! Cocok banget buat yang suka vibes soft aesthetic. Semoga RNK makin sukses dan makin banyak inovasi keren ke depannya.","likes":9,"liked":false},{"id":105,"name":"Kopi Susu","time":"3d","rating":3,"tag":"#Saran","comment":"Udah oke dan gampang dipakai sih, cuma kalau bisa pilihan warna stiker sama temanya ditambahin lagi biar makin bervariasi. Tetap semangat yaa tim RNK!","likes":5,"liked":false}]}</script>
+    <script>
+        const STORAGE_KEY = "rnk_scrapbook_reviews_v1";
+        let selectedRating = 5;
+        let hoveredRating = 0;
+        let activeFilter = "all";
+        let isRnkAdminUnlocked = false;
+
+        function readRnkConfig() {
+            try {
+                const el = document.getElementById("rnk-config-data");
+                if (el && el.textContent.trim()) return JSON.parse(el.textContent);
+            } catch (e) {}
+            return { allowVisitorDelete: false, adminPin: "", reviews: [] };
+        }
+        let rnkConfig = readRnkConfig();
+
+        const ratingLabels = {
+            1: "1/5 — Kurang banget, semoga membaik yaa",
+            2: "2/5 — Hmm lumayan, tapi masih banyak kurangnya",
+            3: "3/5 — Oke kok, cukup memuaskan!",
+            4: "4/5 — Bagus banget! Hampir sempurna",
+            5: "5/5 — Keren banget! Wajib coba"
+        };
+
+        const defaultReviews = Array.isArray(rnkConfig.reviews) ? rnkConfig.reviews : [];
+
+        function loadReviews() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) { const parsed = JSON.parse(saved); if (Array.isArray(parsed)) return parsed; }
+            } catch (err) {}
+            return [...defaultReviews];
+        }
+
+        function saveReviews() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews)); } catch (err) {}
+        }
+
+        let reviews = loadReviews();
+
+        window.__rnkApplyConfig = function(cfg) {
+            if (!cfg || typeof cfg !== "object") return;
+            rnkConfig = cfg;
+            if (Array.isArray(cfg.reviews)) {
+                reviews = [...cfg.reviews];
+                saveReviews();
+            }
+            updateSummary();
+            renderFeed();
+            renderAdminFloatingBtn();
+        };
+
+        function renderAdminFloatingBtn() {
+            let btn = document.getElementById("rnkLiveAdminBtn");
+            if (!rnkConfig.adminPin) {
+                if (btn) btn.remove();
+                return;
+            }
+            if (!btn) {
+                btn = document.createElement("button");
+                btn.id = "rnkLiveAdminBtn";
+                btn.type = "button";
+                btn.style.cssText = "position:fixed;top:72px;right:12px;z-index:9998;background:#2d2d2d;color:#fff4b8;border:2px solid #2d2d2d;border-radius:999px;padding:6px 12px;font-family:sans-serif;font-size:11px;font-weight:700;box-shadow:3px 3px 0 rgba(0,0,0,0.2);cursor:pointer;";
+                btn.addEventListener("click", toggleLiveAdmin);
+                document.body.appendChild(btn);
+            }
+            btn.textContent = isRnkAdminUnlocked ? "🔓 Admin RNK (Aktif)" : "⚙ Admin RNK";
+        }
+
+        function openRnkPinModal() {
+            let modal = document.getElementById("rnkPinModal");
+            if (!modal) {
+                modal = document.createElement("div");
+                modal.id = "rnkPinModal";
+                modal.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;padding:16px;";
+                modal.innerHTML = `<div style="background:#fff;border:3px solid #2d2d2d;border-radius:18px;box-shadow:6px 6px 0 #2d2d2d;padding:20px;width:100%;max-width:340px;font-family:sans-serif;text-align:center;"><div style="font-weight:800;font-size:16px;margin-bottom:6px;color:#2d2d2d;">⚙ Admin RNK</div><p style="font-size:12px;color:#555;margin:0 0 12px;">Masukkan PIN Admin untuk mengaktifkan tombol hapus review:</p><input id="rnkPinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN (default: 1234)" style="width:100%;padding:9px 12px;border:2px solid #2d2d2d;border-radius:10px;font-size:14px;text-align:center;margin-bottom:10px;box-sizing:border-box;"/><div style="display:flex;gap:8px;"><button id="rnkPinCancel" type="button" style="flex:1;padding:9px;border:2px solid #2d2d2d;border-radius:10px;background:#f4f4f5;font-weight:700;cursor:pointer;">Batal</button><button id="rnkPinSubmit" type="button" style="flex:1;padding:9px;border:2px solid #2d2d2d;border-radius:10px;background:#fff08a;font-weight:800;cursor:pointer;">Buka</button></div></div>`;
+                document.body.appendChild(modal);
+                modal.addEventListener("click", (e) => { if (e.target === modal) modal.style.display = "none"; });
+                document.getElementById("rnkPinCancel").addEventListener("click", () => { modal.style.display = "none"; });
+                const submitFn = () => {
+                    const val = document.getElementById("rnkPinInput").value.trim();
+                    if (val === rnkConfig.adminPin) {
+                        isRnkAdminUnlocked = true;
+                        modal.style.display = "none";
+                        renderAdminFloatingBtn();
+                        renderFeed();
+                        showToast("Mode Admin RNK aktif! Sekarang kamu bisa hapus review.");
+                    } else {
+                        showToast("PIN Admin salah!");
+                    }
+                };
+                document.getElementById("rnkPinSubmit").addEventListener("click", submitFn);
+                document.getElementById("rnkPinInput").addEventListener("keydown", (e) => { if (e.key === "Enter") submitFn(); });
+            }
+            document.getElementById("rnkPinInput").value = "";
+            modal.style.display = "flex";
+            setTimeout(() => document.getElementById("rnkPinInput").focus(), 50);
+        }
+
+        function toggleLiveAdmin() {
+            if (isRnkAdminUnlocked) {
+                isRnkAdminUnlocked = false;
+                renderAdminFloatingBtn();
+                renderFeed();
+                showToast("Mode Admin RNK dimatikan");
+                return;
+            }
+            openRnkPinModal();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (window.lucide) lucide.createIcons();
+            renderStarPicker();
+            setupFilterButtons();
+            updateSummary();
+            renderFeed();
+            renderAdminFloatingBtn();
+        });
+
+        function renderStarPicker() {
+            const container = document.getElementById("starPicker");
+            const activeVal = hoveredRating || selectedRating;
+            document.getElementById("ratingLabelText").textContent = ratingLabels[activeVal];
+            let html = "";
+            for (let i = 1; i <= 5; i++) {
+                const filled = i <= activeVal;
+                html += `<button type="button" onmouseenter="hoverStar(${i})" onmouseleave="hoverStar(0)" onclick="setStar(${i})" class="p-0.5 focus:outline-none transition-transform hover:scale-125 active:scale-95" aria-label="Beri ${i} bintang"><svg class="w-8 h-8 sm:w-9 sm:h-9 transition-colors ${filled ? 'fill-[#ffd84d] text-[#2d2d2d]' : 'fill-white text-[#2d2d2d]'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function hoverStar(val) { hoveredRating = val; renderStarPicker(); }
+        function setStar(val) { selectedRating = val; document.getElementById("selectedRating").value = val; renderStarPicker(); }
+
+        function getStaticStars(rating, size = "w-4 h-4") {
+            let html = "";
+            for (let i = 1; i <= 5; i++) {
+                const filled = i <= rating;
+                html += `<svg class="${size} ${filled ? 'fill-[#ffd84d] text-[#2d2d2d]' : 'fill-slate-100 text-[#2d2d2d]'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+            }
+            return html;
+        }
+
+        function updateSummary() {
+            const total = reviews.length;
+            const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
+            const avg = total > 0 ? (sum / total).toFixed(1) : "0.0";
+            document.getElementById("totalReviewsText").textContent = total;
+            document.getElementById("avgRatingText").textContent = avg;
+            document.getElementById("avgStarsDisplay").innerHTML = getStaticStars(Math.round(parseFloat(avg)), "w-5 h-5");
+
+            const barColors = { 5: "bg-stickerYellow", 4: "bg-stickerGreen", 3: "bg-stickerBlue", 2: "bg-stickerPink", 1: "bg-[#ffb3a7]" };
+            let barsHtml = "";
+            for (let star = 5; star >= 1; star--) {
+                const count = reviews.filter(r => r.rating === star).length;
+                const percent = total > 0 ? Math.round((count / total) * 100) : 0;
+                barsHtml += `<div class="flex items-center gap-3 text-xs font-bold"><span class="w-10 shrink-0 text-ink">${star} ⭐</span><div class="flex-grow h-3.5 bg-slate-100 border-2 border-ink rounded-full overflow-hidden"><div class="${barColors[star]} h-full transition-all duration-500" style="width: ${percent}%;"></div></div><span class="w-8 text-right text-slate-600 shrink-0">${count}</span></div>`;
+            }
+            document.getElementById("ratingBarsContainer").innerHTML = barsHtml;
+        }
+
+        function setupFilterButtons() {
+            const btns = document.querySelectorAll(".filter-btn");
+            btns.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    btns.forEach(b => { b.classList.remove("bg-stickerYellow"); b.classList.add("bg-white"); });
+                    btn.classList.remove("bg-white");
+                    btn.classList.add("bg-stickerYellow");
+                    activeFilter = btn.dataset.filter;
+                    renderFeed();
+                });
+            });
+        }
+
+        function resetAllFilters() {
+            activeFilter = "all";
+            document.getElementById("searchInput").value = "";
+            document.querySelectorAll(".filter-btn").forEach(b => {
+                b.classList.toggle("bg-stickerYellow", b.dataset.filter === "all");
+                b.classList.toggle("bg-white", b.dataset.filter !== "all");
+            });
+            renderFeed();
+        }
+
+        function renderFeed() {
+            const query = document.getElementById("searchInput").value.toLowerCase().trim();
+            const feed = document.getElementById("reviewsFeed");
+            const emptyState = document.getElementById("emptyState");
+            const filtered = reviews.filter(r => {
+                const matchStar = activeFilter === "all" || r.rating === parseInt(activeFilter, 10);
+                const matchQuery = r.name.toLowerCase().includes(query) || r.comment.toLowerCase().includes(query) || (r.tag && r.tag.toLowerCase().includes(query));
+                return matchStar && matchQuery;
+            });
+
+            if (filtered.length === 0) { feed.innerHTML = ""; emptyState.classList.remove("hidden"); return; }
+            emptyState.classList.add("hidden");
+            feed.innerHTML = filtered.map(r => `
+                <article class="retro-card pop-in rounded-2xl p-5 flex flex-col justify-between bg-white">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="min-w-0">
+                                <h3 class="font-display font-bold text-lg text-ink leading-tight truncate">${escapeHtml(r.name)}</h3>
+                                <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 mt-0.5"><span>${escapeHtml(r.time)}</span><span>•</span><i data-lucide="globe" class="w-3 h-3"></i></div>
+                            </div>
+                            <button type="button" onclick="showToast('Komentar dari ${escapeHtml(r.name)} tersimpan di hati RNK ♡')" class="p-1 text-slate-500 hover:text-ink rounded-lg hover:bg-creamLight" title="Opsi"><i data-lucide="more-horizontal" class="w-5 h-5"></i></button>
+                        </div>
+                        <div class="inline-flex items-center gap-0.5 bg-creamLight border-2 border-ink rounded-full px-2.5 py-1 mb-3">${getStaticStars(r.rating, "w-4 h-4")}<span class="text-xs font-bold text-ink ml-1">${r.rating}.0</span></div>
+                        <p class="text-sm font-semibold text-ink leading-relaxed whitespace-pre-line mb-3">${escapeHtml(r.comment)}</p>
+                        ${r.tag ? `<p class="text-xs font-bold mb-4">“special tag : <span class="text-tagBlue hover:underline cursor-pointer" onclick="filterByTag('${escapeHtml(r.tag.split(' ')[0])}')">${escapeHtml(r.tag)}</span>”</p>` : ''}
+                    </div>
+                    <div class="pt-3 border-t-2 border-dashed border-slate-200 flex items-center justify-between">
+                        <button type="button" onclick="toggleLike(${r.id})" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border-2 border-ink text-xs font-bold transition-all active:scale-95 ${r.liked ? 'bg-stickerPink shadow-hard-sm' : 'bg-white hover:bg-creamLight'}"><span class="text-sm leading-none">${r.liked ? '♥' : '♡'}</span><span>${r.likes}</span></button>
+                        <div class="flex items-center gap-2">
+                            ${(rnkConfig.allowVisitorDelete || isRnkAdminUnlocked) ? `<button type="button" onclick="deleteReview(${r.id})" class="text-[11px] font-bold text-rose-500 hover:underline">Hapus</button>` : ''}
+                            <span class="text-[11px] font-bold text-slate-400">RNK Verified Review</span>
+                        </div>
+                    </div>
+                </article>
+            `).join("");
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function handleAddReview(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById("reviewerName").value.trim();
+            const tagInput = document.getElementById("specialTag").value.trim();
+            const commentInput = document.getElementById("reviewComment").value.trim();
+            const ratingVal = parseInt(document.getElementById("selectedRating").value, 10);
+            if (!commentInput) return;
+
+            reviews.unshift({ id: Date.now(), name: nameInput || "Anonim Gemoy", time: "Just now", rating: ratingVal, tag: tagInput || "#RNKReview", comment: commentInput, likes: 0, liked: false });
+            saveReviews();
+            updateSummary();
+            resetAllFilters();
+            document.getElementById("reviewForm").reset();
+            selectedRating = 5; hoveredRating = 0;
+            renderStarPicker();
+            showToast("Yeay! Review kamu berhasil diposting.");
+            document.getElementById("feed-review").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function toggleLike(id) {
+            const target = reviews.find(r => r.id === id);
+            if (!target) return;
+            target.liked = !target.liked;
+            target.likes += target.liked ? 1 : -1;
+            saveReviews();
+            renderFeed();
+        }
+
+        function deleteReview(id) {
+            reviews = reviews.filter(r => r.id !== id);
+            saveReviews();
+            updateSummary();
+            renderFeed();
+            showToast("Review dihapus");
+        }
+
+        function filterByTag(tagText) { document.getElementById("searchInput").value = tagText; renderFeed(); }
+        function toggleHeaderMenu() { document.getElementById("headerMenu").classList.toggle("hidden"); }
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toastText").textContent = message;
+            toast.classList.remove("hidden"); toast.classList.add("flex");
+            setTimeout(() => { toast.classList.add("hidden"); toast.classList.remove("flex"); }, 3200);
+        }
+
+        function escapeHtml(text) { const div = document.createElement("div"); div.textContent = text; return div.innerHTML; }
+    </script>
+</body>
+</html>

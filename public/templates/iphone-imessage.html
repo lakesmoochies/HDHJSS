@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>iPhone — iMessage Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+      --bubble-me: #0a84ff;
+      --bubble-me-text: #ffffff;
+      --bubble-them: #262629;
+      --bubble-them-text: #ffffff;
+      --imess-bg: #000000;
+      --imess-header-bg: rgba(22, 22, 24, 0.86);
+      --imess-border: rgba(255, 255, 255, 0.12);
+      --imess-text: #ffffff;
+      --imess-subtext: #8e8e93;
+      --imess-input-border: rgba(255, 255, 255, 0.22);
+      --imess-pap-bg: #2c2c2e;
+      --imess-pap-text: #aeaeb2;
+      --imess-reply-bg: #161618;
+      --imess-reply-text: #d1d1d6;
+      --imess-tapback-bg: #2c2c2e;
+      --wallpaper-url: url('https://i.pinimg.com/736x/5b/ab/76/5bab7614e27f3d7a9215dfbad6db46d6.jpg');
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-ios);
+      background: #0d0d10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .iphone-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 430px;
+      background: #000;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
+    @media (min-width: 520px) {
+      .iphone-shell {
+        height: 92dvh;
+        max-height: 870px;
+        border-radius: 52px;
+        border: 8px solid #1c1c1e;
+      }
+    }
+
+    .silent-switch {
+      position: absolute;
+      left: -12px;
+      top: 122px;
+      width: 6px;
+      height: 30px;
+      border-radius: 3px 0 0 3px;
+      background: #48484a;
+      cursor: pointer;
+      z-index: 950;
+      transition: background 0.2s ease, transform 0.15s ease;
+      box-shadow: inset 1px 0 2px rgba(255,255,255,0.2);
+    }
+    .silent-switch.muted {
+      background: #ff453a;
+      transform: translateX(1px);
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 34px;
+      background: #000;
+      border-radius: 999px;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 12px;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .dynamic-island::after {
+      content: "";
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2a3a5e 0%, #090d16 65%, #000 100%);
+      box-shadow: 0 0 2px rgba(255, 255, 255, 0.15);
+    }
+
+    .status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      padding: 14px 26px 0 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 850;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      pointer-events: none;
+      color: #ffffff;
+      transition: color 0.25s ease;
+    }
+
+    .home-indicator-wrap {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 880;
+      pointer-events: none;
+    }
+    .home-indicator {
+      width: 134px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      transition: background 0.25s ease;
+    }
+
+    .ios-wallpaper {
+      position: absolute;
+      inset: 0;
+      background-image: var(--wallpaper-url);
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ios-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-screen.screen-hidden {
+      opacity: 0;
+      pointer-events: none !important;
+      visibility: hidden;
+      transform: scale(1.03);
+    }
+    .ios-screen.screen-active {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+      transform: scale(1);
+    }
+
+    .lock-quick-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .lock-quick-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.36);
+    }
+
+    .keypad-btn {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.1s ease;
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+    }
+    .keypad-btn:active {
+      background: rgba(255, 255, 255, 0.52);
+      transform: scale(0.94);
+    }
+    .keypad-btn .num { font-size: 32px; font-weight: 400; line-height: 1; }
+    .keypad-btn .letters { font-size: 9px; font-weight: 600; letter-spacing: 0.16em; margin-top: 2px; opacity: 0.88; min-height: 10px; }
+
+    @keyframes passcodeShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-12px); }
+      36% { transform: translateX(12px); }
+      54% { transform: translateX(-8px); }
+      72% { transform: translateX(8px); }
+      90% { transform: translateX(-4px); }
+    }
+    .shake { animation: passcodeShake 0.42s ease; }
+
+    .app-icon-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .app-icon-wrap:active { transform: scale(0.9); }
+    .app-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+    .app-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+      letter-spacing: -0.01em;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+    .eq-bar {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 2px;
+      background: #ff8fab;
+      transition: height 0.2s ease;
+    }
+    .music-playing .eq-bar { animation: eqBounce 0.7s infinite ease-in-out; }
+    .music-playing .eq-bar:nth-child(2) { animation-delay: 0.18s; }
+    .music-playing .eq-bar:nth-child(3) { animation-delay: 0.36s; }
+    .music-playing .eq-bar:nth-child(4) { animation-delay: 0.12s; }
+
+    .imess-scroll::-webkit-scrollbar { width: 0; }
+
+    .msg-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+    .msg-row.me { justify-content: flex-end; }
+    .msg-row.them { justify-content: flex-start; }
+
+    .msg-reply-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(142, 142, 147, 0.16);
+      color: #8e8e93;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+      position: relative;
+      z-index: 10;
+    }
+    .msg-reply-btn:active {
+      transform: scale(0.88);
+      background: rgba(142, 142, 147, 0.3);
+      color: var(--imess-text);
+    }
+
+    .bubble {
+      position: relative;
+      max-width: 74%;
+      padding: 8px 13px;
+      font-size: 16px;
+      line-height: 1.32;
+      word-wrap: break-word;
+      border-radius: 19px;
+      animation: bubblePop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      cursor: pointer;
+      z-index: 2;
+      pointer-events: auto;
+    }
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translateY(8px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes unsentDissolve {
+      0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+      100% { opacity: 0; transform: scale(0.76) translateY(-4px); filter: blur(5px); }
+    }
+    .bubble.dissolving {
+      animation: unsentDissolve 0.65s ease forwards !important;
+    }
+
+    .bubble-me { background: var(--bubble-me); color: var(--bubble-me-text); }
+    .bubble-them { background: var(--bubble-them); color: var(--bubble-them-text); }
+
+    .bubble-me.has-tail { border-bottom-right-radius: 5px; }
+    .bubble-me.has-tail::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: -6px;
+      width: 12px;
+      height: 16px;
+      background: var(--bubble-me);
+      border-bottom-left-radius: 10px 10px;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .bubble-me.has-tail::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: -11px;
+      width: 11px;
+      height: 18px;
+      background: var(--imess-bg);
+      border-bottom-left-radius: 9px 14px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bubble-them.has-tail { border-bottom-left-radius: 5px; }
+    .bubble-them.has-tail::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: -6px;
+      width: 12px;
+      height: 16px;
+      background: var(--bubble-them);
+      border-bottom-right-radius: 10px 10px;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .bubble-them.has-tail::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: -11px;
+      width: 11px;
+      height: 18px;
+      background: var(--imess-bg);
+      border-bottom-right-radius: 9px 14px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .invisible-ink { position: relative; overflow: hidden; }
+    .invisible-ink .ink-text {
+      filter: blur(7px);
+      opacity: 0.25;
+      transition: filter 0.45s ease, opacity 0.45s ease;
+    }
+    .invisible-ink.revealed .ink-text { filter: blur(0px); opacity: 1; }
+    .ink-sparkle-layer {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 35%, rgba(255,255,255,0.75) 1.2px, transparent 2px),
+        radial-gradient(circle at 46% 72%, rgba(255,255,255,0.65) 1.4px, transparent 2.2px),
+        radial-gradient(circle at 75% 28%, rgba(255,255,255,0.8) 1.2px, transparent 2px),
+        radial-gradient(circle at 62% 60%, rgba(255,255,255,0.55) 1px, transparent 2px),
+        radial-gradient(circle at 88% 76%, rgba(255,255,255,0.7) 1.3px, transparent 2.2px),
+        rgba(142, 142, 147, 0.35);
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+    .invisible-ink.revealed .ink-sparkle-layer { opacity: 0; }
+
+    @keyframes iosTyping {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+    .ios-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8e8e93;
+      animation: iosTyping 1.25s infinite ease-in-out;
+    }
+    .ios-dot:nth-child(2) { animation-delay: 0.16s; }
+    .ios-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1); }
+    }
+    .vn-playing .wave-bar { animation: wavePulse 0.7s infinite ease-in-out; }
+
+    @keyframes tapbackPop {
+      0% { transform: scale(0); }
+      75% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+    .tapback-heart {
+      position: absolute;
+      top: -10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--imess-tapback-bg);
+      border: 1.5px solid var(--imess-bg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      z-index: 6;
+      pointer-events: none;
+      animation: tapbackPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .bubble-me .tapback-heart { left: -10px; }
+    .bubble-them .tapback-heart { right: -10px; }
+
+    @keyframes floatHeartUp {
+      0% { transform: translateY(20px) scale(0.6) rotate(0deg); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(-90dvh) scale(1.2) rotate(18deg); opacity: 0; }
+    }
+    .floating-heart {
+      position: absolute;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 940;
+      animation: floatHeartUp 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ft-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, background 0.2s ease;
+    }
+    .ft-btn:active { transform: scale(0.92); }
+    .ft-btn.active { background: #fff; color: #000; }
+    .ft-btn-end { background: #ff3b30 !important; color: #fff !important; }
+
+    .ios-emoji {
+      width: 1.2em;
+      height: 1.2em;
+      vertical-align: -0.2em;
+      display: inline-block;
+      object-fit: contain;
+      margin: 0 0.04em;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="iphone-shell" id="iphoneShell">
+    <button id="silentSwitchBtn" type="button" class="silent-switch" aria-label="Silent Switch" title="Silent Switch"></button>
+    <div class="dynamic-island"></div>
+
+    <div class="status-bar" id="statusBar">
+      <span id="statusTime">9:41</span>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-4 h-3" fill="currentColor" viewBox="0 0 18 12">
+          <rect x="0" y="8" width="3" height="4" rx="1"/>
+          <rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/>
+          <rect x="9" y="3" width="3" height="9" rx="1"/>
+          <rect x="13.5" y="0" width="3" height="12" rx="1"/>
+        </svg>
+        <svg class="w-4 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9zM1.5 10.1l1.4 1.4C5.3 9.3 8.5 8 12 8s6.7 1.3 9.1 3.5l1.4-1.4C19.8 7.5 16.1 6 12 6s-7.8 1.5-10.5 4.1z"/>
+        </svg>
+        <div class="flex items-center">
+          <div class="w-[22px] h-[11px] rounded-[3px] border border-current p-[1.5px] flex items-center">
+            <div class="w-[88%] h-full bg-current rounded-[1.5px]"></div>
+          </div>
+          <div class="w-[1.5px] h-[4px] bg-current rounded-r-sm ml-[1px] opacity-80"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. LOCK SCREEN -->
+    <section id="lockScreen" class="ios-screen screen-active z-40 cursor-pointer">
+      <div class="ios-wallpaper"></div>
+      <div class="absolute inset-0 bg-black/[0.28] pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col items-center pt-[74px] text-white pointer-events-none">
+        <div class="flex items-center gap-1.5 text-[15px] font-medium opacity-95 mb-0.5">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/>
+          </svg>
+          <span id="lockDate">Wednesday, 30 December</span>
+        </div>
+        <div id="lockTime" class="text-[82px] font-semibold tracking-tight leading-none drop-shadow-md">9:41</div>
+      </div>
+
+      <div id="incomingFtBanner" class="relative z-20 px-4 mt-6">
+        <div class="bg-[#1c1c1e]/[0.82] backdrop-blur-2xl rounded-[24px] p-3 border border-white/10 shadow-2xl flex items-center gap-3">
+          <img id="ftBannerAvatar" src="https://i.pinimg.com/736x/5d/ab/19/5dab19a365f622fcbcc967e341cdb5a8.jpg" alt="" class="w-11 h-11 rounded-full object-cover shrink-0 border border-white/10" />
+          <div class="flex-1 min-w-0 text-white">
+            <p class="text-[11px] font-medium text-white/60 leading-none mb-0.5">FaceTime Video</p>
+            <p id="ftBannerName" class="text-[15px] font-semibold truncate">Sayang 🤍</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="ftDeclineBtn" type="button" class="w-9 h-9 rounded-full bg-[#ff3b30] text-white flex items-center justify-center active:scale-90 transition" aria-label="Decline">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.996.996 0 010-1.41C3.28 8.75 7.42 7 12 7s8.72 1.75 11.71 4.67c.39.39.39 1.02 0 1.41l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 00-2.67-1.85.996.996 0 01-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+            </button>
+            <button id="ftAcceptBtn" type="button" class="w-9 h-9 rounded-full bg-[#30d158] text-white flex items-center justify-center active:scale-90 transition" aria-label="Accept">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-20 px-4 mt-auto mb-8">
+        <div id="lockNotif" class="bg-[#1c1c1e]/[0.78] backdrop-blur-xl rounded-[22px] p-3.5 border border-white/10 shadow-lg flex items-center gap-3 active:scale-[0.98] transition cursor-pointer">
+          <img id="lockNotifAvatar" src="https://i.pinimg.com/736x/5d/ab/19/5dab19a365f622fcbcc967e341cdb5a8.jpg" alt="" onerror="this.src='https://placehold.co/100x100/262629/ffffff?text=A'" class="w-10 h-10 rounded-full object-cover shrink-0 border border-white/10" />
+          <div class="flex-1 min-w-0 text-white">
+            <div class="flex items-center justify-between">
+              <span id="lockNotifName" class="text-[14px] font-semibold truncate">Sayang 🤍</span>
+              <span class="text-[11px] text-white/55">now</span>
+            </div>
+            <p id="lockNotifText" class="text-[13.5px] text-white/85 truncate leading-snug">eh lagi apa?</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-20 px-11 pb-11 flex items-center justify-between">
+        <button id="flashlightBtn" type="button" class="lock-quick-btn" aria-label="Flashlight">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 2h12v4l-2 3v11a2 2 0 01-2 2h-4a2 2 0 01-2-2V9L6 6V2zm6 11a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/></svg>
+        </button>
+        <button id="lockCameraBtn" type="button" class="lock-quick-btn" aria-label="Camera">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 3L7.17 5H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.17L15 3H9zm3 14a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. PASSCODE SCREEN -->
+    <section id="passcodeScreen" class="ios-screen screen-hidden z-50">
+      <div class="ios-wallpaper"></div>
+      <div class="absolute inset-0 bg-black/[0.52] backdrop-blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col items-center justify-between h-full pt-[92px] pb-11 px-8 text-white">
+        <div class="flex flex-col items-center">
+          <p class="text-[20px] font-medium tracking-tight mb-5">Enter Passcode</p>
+          <div id="passcodeDots" class="flex items-center gap-4">
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border-[1.5px] border-white transition"></span>
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border-[1.5px] border-white transition"></span>
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border-[1.5px] border-white transition"></span>
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border-[1.5px] border-white transition"></span>
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border-[1.5px] border-white transition"></span>
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border-[1.5px] border-white transition"></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-x-6 gap-y-4 my-auto">
+          <button type="button" class="keypad-btn" data-key="1"><span class="num">1</span><span class="letters"></span></button>
+          <button type="button" class="keypad-btn" data-key="2"><span class="num">2</span><span class="letters">ABC</span></button>
+          <button type="button" class="keypad-btn" data-key="3"><span class="num">3</span><span class="letters">DEF</span></button>
+          <button type="button" class="keypad-btn" data-key="4"><span class="num">4</span><span class="letters">GHI</span></button>
+          <button type="button" class="keypad-btn" data-key="5"><span class="num">5</span><span class="letters">JKL</span></button>
+          <button type="button" class="keypad-btn" data-key="6"><span class="num">6</span><span class="letters">MNO</span></button>
+          <button type="button" class="keypad-btn" data-key="7"><span class="num">7</span><span class="letters">PQRS</span></button>
+          <button type="button" class="keypad-btn" data-key="8"><span class="num">8</span><span class="letters">TUV</span></button>
+          <button type="button" class="keypad-btn" data-key="9"><span class="num">9</span><span class="letters">WXYZ</span></button>
+          <div></div>
+          <button type="button" class="keypad-btn" data-key="0"><span class="num">0</span><span class="letters"></span></button>
+          <div></div>
+        </div>
+
+        <div class="w-full flex items-center justify-between px-4 text-[16px] font-medium">
+          <button type="button" id="passcodeCancelBtn" class="opacity-90 active:opacity-60 transition">Cancel</button>
+          <button type="button" id="passcodeDeleteBtn" class="opacity-90 active:opacity-60 transition">Delete</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HOME SCREEN -->
+    <section id="homeScreen" class="ios-screen screen-hidden z-30">
+      <div class="ios-wallpaper"></div>
+      <div class="absolute inset-0 bg-black/[0.14] pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col justify-between h-full pt-[60px] pb-7 px-5">
+        <div class="space-y-6">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-[#1c1c1e]/[0.72] backdrop-blur-2xl rounded-[24px] p-3.5 border border-white/15 text-white flex flex-col justify-between h-[112px] shadow-lg">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-white/70 uppercase tracking-wide">Days Together</span>
+                <span id="widgetHeart" class="text-[13px]">🤍</span>
+              </div>
+              <div>
+                <div class="text-[28px] font-bold leading-none tracking-tight">Day <span id="daysTogetherVal">128</span></div>
+                <p class="text-[11px] text-white/60 mt-1">and still counting</p>
+              </div>
+            </div>
+
+            <div id="musicWidget" class="bg-[#1c1c1e]/[0.72] backdrop-blur-2xl rounded-[24px] p-3.5 border border-white/15 text-white flex flex-col justify-between h-[112px] shadow-lg">
+              <div class="flex items-center justify-between gap-2">
+                <img id="musicCoverImg" src="https://i.pinimg.com/736x/5d/ab/19/5dab19a365f622fcbcc967e341cdb5a8.jpg" class="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0" alt="" />
+                <div class="flex items-end gap-[2.5px] h-4" id="musicEq">
+                  <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <div class="min-w-0">
+                  <p id="musicTitleText" class="text-[12px] font-semibold truncate leading-tight">Lagu Kita</p>
+                  <p id="musicArtistText" class="text-[10px] text-white/60 truncate">Midnight Love</p>
+                </div>
+                <button id="musicPlayBtn" type="button" class="w-7 h-7 rounded-full bg-white text-black flex items-center justify-center shrink-0 active:scale-90 transition" aria-label="Play">
+                  <svg id="musicPlayIcon" class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-y-6 gap-x-3 px-1">
+            <div class="app-icon-wrap" id="openMessagesApp">
+              <div class="app-icon bg-gradient-to-b from-[#67e878] to-[#27c840]">
+                <svg class="w-9 h-9 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3C6.48 3 2 6.82 2 11.5c0 2.13.94 4.08 2.49 5.56-.16 1.24-.67 2.42-1.42 3.35-.19.24-.01.59.3.57 1.77-.1 3.36-.71 4.55-1.44 1.26.39 2.64.61 4.08.61 5.52 0 10-3.82 10-8.65S17.52 3 12 3z"/></svg>
+                <span class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[#ff3b30] text-white text-[12px] font-bold flex items-center justify-center shadow">1</span>
+              </div>
+              <span class="app-label">Messages</span>
+            </div>
+
+            <div class="app-icon-wrap" id="openFaceTimeApp">
+              <div class="app-icon bg-gradient-to-b from-[#63e674] to-[#28cd41]">
+                <svg class="w-9 h-9 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+              </div>
+              <span class="app-label">FaceTime</span>
+            </div>
+
+            <div class="app-icon-wrap" id="openPhotosApp">
+              <div class="app-icon bg-white">
+                <svg class="w-10 h-10" viewBox="0 0 40 40">
+                  <circle cx="20" cy="11" r="6" fill="#ff9f0a" opacity="0.85"/>
+                  <circle cx="27" cy="15" r="6" fill="#ffd60a" opacity="0.85"/>
+                  <circle cx="27" cy="24" r="6" fill="#30d158" opacity="0.85"/>
+                  <circle cx="20" cy="29" r="6" fill="#64d2ff" opacity="0.85"/>
+                  <circle cx="13" cy="24" r="6" fill="#0a84ff" opacity="0.85"/>
+                  <circle cx="13" cy="15" r="6" fill="#bf5af2" opacity="0.85"/>
+                </svg>
+              </div>
+              <span class="app-label">Photos</span>
+            </div>
+
+            <div class="app-icon-wrap" id="openSettingsHome">
+              <div class="app-icon bg-gradient-to-b from-[#8e8e93] to-[#636366]">
+                <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+                </svg>
+              </div>
+              <span class="app-label">Settings</span>
+            </div>
+
+            <div class="app-icon-wrap" id="lockAgainBtn">
+              <div class="app-icon bg-gradient-to-b from-[#3a3a3c] to-[#1c1c1e]">
+                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg>
+              </div>
+              <span class="app-label">Lock</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#1c1c1e]/55 backdrop-blur-2xl rounded-[32px] p-3 flex items-center justify-around shadow-xl border border-white/15">
+          <div class="app-icon bg-gradient-to-b from-[#67e878] to-[#27c840] cursor-pointer active:scale-90 transition" id="dockMessages">
+            <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3C6.48 3 2 6.82 2 11.5c0 2.13.94 4.08 2.49 5.56-.16 1.24-.67 2.42-1.42 3.35-.19.24-.01.59.3.57 1.77-.1 3.36-.71 4.55-1.44 1.26.39 2.64.61 4.08.61 5.52 0 10-3.82 10-8.65S17.52 3 12 3z"/></svg>
+          </div>
+          <div class="app-icon bg-gradient-to-b from-[#63e674] to-[#28cd41] cursor-pointer active:scale-90 transition" id="dockFaceTime">
+            <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+          </div>
+          <div class="app-icon bg-white cursor-pointer active:scale-90 transition" id="dockPhotos">
+            <svg class="w-9 h-9" viewBox="0 0 40 40">
+              <circle cx="20" cy="11" r="6" fill="#ff9f0a" opacity="0.85"/>
+              <circle cx="27" cy="15" r="6" fill="#ffd60a" opacity="0.85"/>
+              <circle cx="27" cy="24" r="6" fill="#30d158" opacity="0.85"/>
+              <circle cx="20" cy="29" r="6" fill="#64d2ff" opacity="0.85"/>
+              <circle cx="13" cy="24" r="6" fill="#0a84ff" opacity="0.85"/>
+              <circle cx="13" cy="15" r="6" fill="#bf5af2" opacity="0.85"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PHOTOS APP -->
+    <section id="photosScreen" class="ios-screen screen-hidden z-[35] bg-[#000000] text-white">
+      <header class="pt-[54px] pb-3 px-4 flex items-center justify-between border-b border-white/10 bg-[#161618]/85 backdrop-blur-xl shrink-0">
+        <button id="photosBackBtn" type="button" class="text-[#0a84ff] flex items-center text-[16px] font-medium active:opacity-60 transition">
+          <svg class="w-6 h-6 -ml-1" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Home
+        </button>
+        <h2 class="text-[16px] font-semibold">Memories</h2>
+        <div class="w-12"></div>
+      </header>
+      <main id="polaroidsContainer" class="flex-1 overflow-y-auto p-5 space-y-6 pb-10"></main>
+    </section>
+
+    <!-- 5. iMESSAGE APP -->
+    <section id="imessageScreen" class="ios-screen screen-hidden z-20" style="background: var(--imess-bg);">
+      <header id="imessHeader" class="relative z-20 pt-[48px] pb-2.5 px-3 flex items-center justify-between border-b shrink-0 backdrop-blur-xl" style="background: var(--imess-header-bg); border-color: var(--imess-border);">
+        <button id="backToHomeBtn" type="button" class="flex items-center text-[#0a84ff] active:opacity-60 transition pr-2 py-1">
+          <svg class="w-7 h-7 -ml-1.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+
+        <button id="openSettingsHeaderBtn" type="button" class="flex flex-col items-center active:opacity-70 transition">
+          <img id="imessHeaderAvatar" src="https://i.pinimg.com/736x/5d/ab/19/5dab19a365f622fcbcc967e341cdb5a8.jpg" alt="" onerror="this.src='https://placehold.co/100x100/262629/ffffff?text=A'" class="w-10 h-10 rounded-full object-cover shadow-sm" />
+          <div class="flex items-center gap-0.5 mt-0.5">
+            <span id="imessHeaderName" class="text-[12px] font-medium" style="color: var(--imess-text);">Sayang 🤍</span>
+            <svg class="w-3 h-3 opacity-55" style="color: var(--imess-text);" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </button>
+
+        <button id="headerFaceTimeBtn" type="button" class="p-2 text-[#0a84ff] active:opacity-60 transition" aria-label="FaceTime">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect x="2" y="6" width="14" height="12" rx="3"/>
+            <path stroke-linejoin="round" d="M16 10l5-3v10l-5-3v-4z"/>
+          </svg>
+        </button>
+      </header>
+
+      <main id="chatScrollArea" class="imess-scroll flex-1 overflow-y-auto px-3 pt-4 pb-3 flex flex-col">
+        <div class="text-center text-[11px] font-medium mb-4" style="color: var(--imess-subtext);">
+          iMessage<br/><span id="chatTimestamp">Today 9:41</span>
+        </div>
+        <div id="messagesList" class="flex flex-col gap-1.5"></div>
+        <div id="typingIndicator" class="hidden items-center gap-1.5 px-3.5 py-2.5 mt-1.5 rounded-[19px] self-start" style="background: var(--bubble-them);">
+          <span class="ios-dot"></span><span class="ios-dot"></span><span class="ios-dot"></span>
+        </div>
+      </main>
+
+      <div id="replyPreviewBar" class="hidden items-center justify-between gap-2 px-4 py-1.5 border-t text-[12px]" style="background: var(--imess-reply-bg); border-color: var(--imess-border); color: var(--imess-reply-text);">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-0.5 h-5 rounded-full bg-[#0a84ff] shrink-0"></span>
+          <span id="replyPreviewText" class="truncate"></span>
+        </div>
+        <button id="cancelReplyBtn" type="button" class="text-[#8e8e93] p-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <footer class="relative z-20 px-3 pt-2 pb-[28px] shrink-0 flex items-center gap-2" style="background: var(--imess-bg);">
+        <button id="papBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 opacity-60" style="background: var(--imess-pap-bg); color: var(--imess-pap-text);" aria-label="PAP">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/></svg>
+        </button>
+
+        <form id="imessForm" class="flex-1 flex items-center rounded-full border pl-3.5 pr-1.5 py-1" style="border-color: var(--imess-input-border); background: transparent;">
+          <input id="imessInput" type="text" autocomplete="off" placeholder="iMessage" class="flex-1 bg-transparent text-[16px] focus:outline-none min-w-0 placeholder:text-[#8e8e93]" style="color: var(--imess-text);" />
+          <button id="imessSendBtn" type="submit" class="w-7 h-7 rounded-full flex items-center justify-center text-white shrink-0 active:scale-90 transition ml-1.5" style="background: var(--bubble-me);" aria-label="Send">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
+          </button>
+        </form>
+      </footer>
+    </section>
+
+    <!-- 6. FACETIME VIDEO CALL SCREEN -->
+    <section id="faceTimeScreen" class="ios-screen screen-hidden z-[70] bg-black">
+      <img id="ftMainImg" src="https://i.pinimg.com/736x/17/41/d0/1741d04db7ffc47727f3e24bf4c5a289.jpg" alt="FaceTime" onerror="this.src='https://placehold.co/600x1000/2c2c2e/ffffff?text=VC'" class="w-full h-full object-cover cursor-pointer" />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/75 pointer-events-none"></div>
+
+      <div class="absolute top-[56px] left-5 right-28 z-10 text-white pointer-events-none">
+        <h2 id="ftName" class="text-[22px] font-semibold drop-shadow">Sayang 🤍</h2>
+        <p id="ftTimer" class="text-[14px] opacity-90 drop-shadow">00:00</p>
+      </div>
+
+      <div class="absolute top-[56px] right-4 z-20 w-[96px] h-[142px] rounded-2xl overflow-hidden shadow-2xl border border-white/25 bg-black">
+        <img id="ftPipImg" src="https://i.pinimg.com/736x/07/be/00/07be00915bd6e49b3b835aaede8b6556.jpg" alt="PiP" onerror="this.src='https://placehold.co/200x300/3a3a3c/ffffff?text=Me'" class="w-full h-full object-cover" />
+      </div>
+
+      <div class="absolute bottom-[126px] left-4 right-4 z-10 pointer-events-none flex justify-center">
+        <div id="ftDialogue" class="bg-black/45 backdrop-blur-md text-white text-[14.5px] font-medium px-4 py-2 rounded-2xl text-center max-w-[92%] shadow-lg">halo cantikk 🥺</div>
+      </div>
+
+      <div class="absolute bottom-[38px] left-0 right-0 z-20 flex items-center justify-center gap-5">
+        <button id="ftMuteBtn" type="button" class="ft-btn" aria-label="Mute"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.92V21h2v-3.08A7 7 0 0019 11h-2z"/></svg></button>
+        <button id="ftCamBtn" type="button" class="ft-btn" aria-label="Camera"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg></button>
+        <button id="ftFlipBtn" type="button" class="ft-btn" aria-label="Flip"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.49 9A9 9 0 005.64 5.64L4 9m16 6l-1.64 3.36A9 9 0 013.51 15"/></svg></button>
+        <button id="ftEndBtn" type="button" class="ft-btn ft-btn-end" aria-label="End Call"><svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.996.996 0 010-1.41C3.28 8.75 7.42 7 12 7s8.72 1.75 11.71 4.67c.39.39.39 1.02 0 1.41l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 00-2.67-1.85.996.996 0 01-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button>
+      </div>
+    </section>
+
+    <!-- 7. VOUCHER BUCIN MODAL -->
+    <div id="voucherModal" class="absolute inset-0 z-[920] bg-black/75 backdrop-blur-md hidden items-center justify-center p-5">
+      <div class="w-full max-w-[360px] bg-[#1c1c1e] text-white rounded-3xl p-5 border border-white/15 shadow-2xl space-y-4">
+        <div class="text-center">
+          <div class="text-[32px] leading-none mb-2" id="voucherEmoji">🎟️</div>
+          <h3 class="text-[18px] font-bold">Voucher Bucin</h3>
+          <p class="text-[12.5px] text-white/60 mt-0.5">Klaim salah satu atau semua yaa</p>
+        </div>
+        <div id="vouchersList" class="space-y-2.5"></div>
+        <button id="closeVoucherBtn" type="button" class="w-full py-2.5 rounded-2xl bg-white/10 text-white text-[14px] font-semibold active:scale-[0.98] transition">Tutup</button>
+      </div>
+    </div>
+
+    <!-- 8. PAP PICKER SHEET -->
+    <div id="papSheet" class="absolute inset-0 z-[75] bg-black/55 backdrop-blur-[2px] hidden items-end justify-center">
+      <div class="w-full max-w-[430px] bg-[#1c1c1e] rounded-t-3xl p-5 pb-8 shadow-2xl border-t border-white/10">
+        <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mb-4"></div>
+        <div id="papOptionsGrid" class="grid grid-cols-3 gap-2.5"></div>
+        <button id="closePapBtn" type="button" class="w-full mt-4 py-2.5 rounded-2xl bg-white/10 text-white text-[15px] font-semibold active:scale-[0.98] transition">Close</button>
+      </div>
+    </div>
+
+    <!-- 9. LIGHTBOX -->
+    <div id="lightbox" class="absolute inset-0 z-[950] bg-black/95 hidden items-center justify-center p-4">
+      <button id="closeLightboxBtn" type="button" class="absolute top-12 right-5 w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <img id="lightboxImg" src="" class="max-w-full max-h-[85dvh] rounded-2xl object-contain" alt="" />
+    </div>
+
+    <!-- 10. IN-APP SETTINGS SHEET -->
+    <div id="settingsModal" class="absolute inset-0 z-[900] bg-black/55 backdrop-blur-sm hidden items-end justify-center">
+      <div class="w-full max-w-[430px] bg-[#1c1c1e] text-white rounded-t-3xl p-5 pb-8 max-h-[86dvh] overflow-y-auto shadow-2xl space-y-4 border-t border-white/10">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[17px] font-bold">Settings</h3>
+          <button id="closeSettingsBtn" type="button" class="text-[#0a84ff] font-semibold text-[15px]">Done</button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[12px] font-semibold text-white/55 mb-1">Contact Name</label>
+            <input id="setName" type="text" class="w-full px-3 py-2 rounded-xl bg-[#2c2c2e] text-white text-[15px] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-white/55 mb-1">Avatar URL</label>
+            <input id="setAvatar" type="url" class="w-full px-3 py-2 rounded-xl bg-[#2c2c2e] text-white text-[13px] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-white/55 mb-1">Wallpaper URL</label>
+            <input id="setWallpaper" type="url" class="w-full px-3 py-2 rounded-xl bg-[#2c2c2e] text-white text-[13px] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-white/55 mb-1">PAP Photo URL</label>
+            <input id="setPapUrl" type="url" class="w-full px-3 py-2 rounded-xl bg-[#2c2c2e] text-white text-[13px] focus:outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[12px] font-semibold text-white/55 mb-1">Passcode</label>
+              <input id="setPasscode" type="text" maxlength="6" inputmode="numeric" class="w-full px-3 py-2 rounded-xl bg-[#2c2c2e] text-white text-[15px] tracking-widest focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-white/55 mb-1">Days Together</label>
+              <input id="setDays" type="number" min="1" class="w-full px-3 py-2 rounded-xl bg-[#2c2c2e] text-white text-[15px] focus:outline-none" />
+            </div>
+          </div>
+          <label class="flex items-center justify-between pt-1">
+            <span class="text-[13px] font-semibold text-white/85">Magic Typing</span>
+            <input id="setMagicTyping" type="checkbox" class="w-5 h-5 accent-[#0a84ff]" checked />
+          </label>
+        </div>
+        <div>
+          <label class="block text-[12px] font-semibold text-white/55 mb-2">Theme Preset</label>
+          <div class="grid grid-cols-2 gap-2" id="themePresetsGrid"></div>
+        </div>
+        <div class="space-y-2 pt-2 border-t border-white/10">
+          <div class="flex gap-2">
+            <button id="exportJsonBtn" type="button" class="flex-1 py-2 rounded-xl bg-[#2c2c2e] text-[#0a84ff] font-semibold text-[13px] active:scale-[0.98] transition">Copy Config JSON</button>
+            <button id="importJsonBtn" type="button" class="flex-1 py-2 rounded-xl bg-[#2c2c2e] text-emerald-400 font-semibold text-[13px] active:scale-[0.98] transition">Import JSON</button>
+          </div>
+          <textarea id="jsonBox" rows="2" placeholder="Paste JSON config here..." class="w-full px-3 py-2 rounded-xl bg-[#2c2c2e] text-white text-[12px] focus:outline-none"></textarea>
+        </div>
+        <button id="resetStoryBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-500/20 text-rose-400 font-semibold text-[14px] active:scale-[0.98] transition">Reset Story</button>
+      </div>
+    </div>
+
+    <div id="toast" class="absolute top-14 left-1/2 -translate-x-1/2 z-[980] bg-white/95 text-black text-[12.5px] font-semibold px-4 py-1.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+    <div class="home-indicator-wrap"><div class="home-indicator" id="homeIndicator"></div></div>
+  </div>
+
+  <audio id="bgMusicAudio" loop preload="auto"></audio>
+  <script id="imess-config-data" type="application/json">{}</script>
+
+  <script>
+    (function () {
+      const DEFAULT_CONFIG = {
+        name: 'Sayang 🤍',
+        avatar: 'https://i.pinimg.com/736x/5d/ab/19/5dab19a365f622fcbcc967e341cdb5a8.jpg',
+        wallpaper: 'https://i.pinimg.com/736x/5b/ab/76/5bab7614e27f3d7a9215dfbad6db46d6.jpg',
+        papUrl: 'https://i.pinimg.com/736x/8c/4d/fb/8c4dfbb657c061923946dd566af47ea7.jpg',
+        papPhotos: [
+          'https://i.pinimg.com/736x/8c/4d/fb/8c4dfbb657c061923946dd566af47ea7.jpg',
+          'https://i.pinimg.com/736x/07/be/00/07be00915bd6e49b3b835aaede8b6556.jpg',
+          'https://i.pinimg.com/736x/17/41/d0/1741d04db7ffc47727f3e24bf4c5a289.jpg'
+        ],
+        ftMainImg: 'https://i.pinimg.com/736x/17/41/d0/1741d04db7ffc47727f3e24bf4c5a289.jpg',
+        ftPipImg: 'https://i.pinimg.com/736x/07/be/00/07be00915bd6e49b3b835aaede8b6556.jpg',
+        ftDialogues: [
+          'halo cantikk 🥺',
+          'lucu banget sih kamu hari ini',
+          'jangan lupa senyum yaa',
+          'aku kangen banget tauu 🤍',
+          'nanti ketemu langsung yaa!'
+        ],
+        passcode: '123456',
+        daysTogether: 128,
+        magicTyping: true,
+        themeId: 'dark',
+        songTitle: 'Lagu Kita',
+        songArtist: 'Midnight Love',
+        audioUrl: '',
+        polaroids: [
+          { label: '14 Feb · Favorite PAP', caption: 'LUCU BGTTT ini foto yang paling sering aku liatin tiap malem 🤍', image: 'https://i.pinimg.com/736x/8c/4d/fb/8c4dfbb657c061923946dd566af47ea7.jpg' },
+          { label: '28 Nov · Late Night Call', caption: 'telfonan sampe ketiduran tapi tetep gamau dimatiin 🥺', image: 'https://i.pinimg.com/736x/17/41/d0/1741d04db7ffc47727f3e24bf4c5a289.jpg' },
+          { label: '03 Dec · Us', caption: 'kapan ketemu langsung lagi yaa? kangen banget 💗', image: 'https://i.pinimg.com/736x/07/be/00/07be00915bd6e49b3b835aaede8b6556.jpg' }
+        ],
+        openingMessages: [
+          'eh lagi apa?',
+          'aku bosen banget nih...'
+        ],
+        storySteps: [
+          {
+            me: 'lagi rebahan aja, knp emg?',
+            them: [
+              { type: 'text', text: 'tadi mau bilang sesuatu sih...' },
+              { type: 'unsent', preview: 'jujur aku deg-degan tiap chat sm km' },
+              { type: 'text', text: 'eh salah kirim 😭' }
+            ]
+          },
+          {
+            me: 'yaah kebaca tauu wkwk',
+            them: [
+              { type: 'text', text: 'AHAHA JANGAN DIINGET 😭' },
+              { type: 'edited', before: 'aku beneran sukka sm km eh salah typo', after: 'aku beneran kangen sm km' },
+              { type: 'text', text: 'udah ah malu banget' }
+            ]
+          },
+          {
+            me: 'ih lucuu bgt salting gitu',
+            them: [
+              { type: 'text', text: 'jujur tiap hari tuh nungguin notif dr kamu' },
+              { type: 'invisible', text: 'aku selalu kangen km tiap malem 🤍' }
+            ]
+          },
+          {
+            me: 'aku juga selalu nungguin chat km',
+            them: [
+              { type: 'text', text: 'seriusan? aku kira aku doang yg gini 🥺' },
+              { type: 'text', text: 'kadang suka overthinking takut ganggu kamu' }
+            ]
+          },
+          {
+            me: 'ga pernah ganggu sama sekali kok',
+            them: [
+              { type: 'text', text: 'makasih yaa udah selalu baik sama aku' },
+              { type: 'vn', duration: '0:09', transcript: 'suara kamu tuh bikin tenang banget tau, jadi kangen terus...' }
+            ]
+          },
+          {
+            me: 'bikin salting aja deh km 🥺',
+            them: [
+              { type: 'text', text: 'eh boleh minta satu hal ga?' },
+              { type: 'text', text: 'pengen liat muka kamu sekarang 🫣' }
+            ]
+          },
+          {
+            me: 'bisa kirim pap ga? 🤍',
+            unlockPap: true,
+            them: [
+              { type: 'text', text: 'coba kamu dulu kirim pap pake tombol + di kiri bawah yaa' }
+            ]
+          },
+          {
+            me: 'tuh udah aku kirim',
+            them: [
+              { type: 'text', text: 'AHAHAH LUCU BGTTT 😭💗' },
+              { type: 'text', text: 'nih gantian aku kirim yaa, pencet buat buka 👇' },
+              { type: 'photo', blurred: true, src: 'https://i.pinimg.com/736x/8c/4d/fb/8c4dfbb657c061923946dd566af47ea7.jpg' }
+            ]
+          },
+          {
+            me: 'cakep bgt sih km 🥺🤍',
+            them: [
+              { type: 'text', text: 'ihh bisa aja kamu bikin aku senyum-senyum sendiri' },
+              { type: 'text', text: 'inget ga waktu kita begadang ngobrolin hal random sampe subuh?' }
+            ]
+          },
+          {
+            me: 'inget banget, itu favorit aku',
+            them: [
+              { type: 'text', text: 'sama, aku paling suka waktu kita ketawa bareng gitu' },
+              { type: 'text', text: 'nanti kalau udah ketemu langsung, jangan lupa peluk yaa 🤍' }
+            ]
+          },
+          {
+            me: 'pasti! aku juga pengen ketemu',
+            them: [
+              { type: 'text', text: 'telfonan bentar yuk? pencet ikon FaceTime di kanan atas 🥹' },
+              { type: 'text', text: 'sebelum bobo denger suara kamu bentar' }
+            ]
+          },
+          {
+            me: 'yuk, aku juga kangen banget 🤍',
+            triggerLoveEnding: true,
+            them: [
+              { type: 'text', text: 'jadi kangen banget tau 🥺💗' },
+              { type: 'text', text: 'makasih udah hadir di hidup aku yaa, love u 🤍' }
+            ]
+          }
+        ],
+        vouchers: [
+          { title: 'Peluk Gratis Seharian', subtitle: 'Berlaku seumur hidup' },
+          { title: 'Jajan Apa Aja Hari Ini', subtitle: 'No debat, tinggal pilih' },
+          { title: 'Temenin Sampe Ketiduran', subtitle: 'Voice / FaceTime call' }
+        ]
+      };
+
+      const THEMES = {
+        dark: {
+          label: 'Dark Mode iOS', me: '#0a84ff', meText: '#ffffff', them: '#262629', themText: '#ffffff',
+          bg: '#000000', headerBg: 'rgba(22, 22, 24, 0.86)', border: 'rgba(255, 255, 255, 0.12)',
+          text: '#ffffff', subtext: '#8e8e93', inputBorder: 'rgba(255, 255, 255, 0.22)',
+          papBg: '#2c2c2e', papText: '#aeaeb2', replyBg: '#161618', replyText: '#d1d1d6', tapbackBg: '#2c2c2e', dark: true
+        },
+        pink: {
+          label: 'Baby Pink Dark', me: '#ff8fab', meText: '#1c1c1e', them: '#2c2428', themText: '#ffffff',
+          bg: '#0c080a', headerBg: 'rgba(24, 16, 20, 0.88)', border: 'rgba(255, 143, 171, 0.18)',
+          text: '#ffffff', subtext: '#b89aa4', inputBorder: 'rgba(255, 143, 171, 0.28)',
+          papBg: '#2c2428', papText: '#e6b8c4', replyBg: '#1a1216', replyText: '#f5d0da', tapbackBg: '#2c2428', dark: true
+        },
+        matcha: {
+          label: 'Matcha Night', me: '#749c75', meText: '#ffffff', them: '#232823', themText: '#ffffff',
+          bg: '#080b08', headerBg: 'rgba(18, 24, 18, 0.88)', border: 'rgba(116, 156, 117, 0.2)',
+          text: '#ffffff', subtext: '#8fa08f', inputBorder: 'rgba(116, 156, 117, 0.3)',
+          papBg: '#232823', papText: '#b5cbb5', replyBg: '#121812', replyText: '#d4e2d4', tapbackBg: '#232823', dark: true
+        },
+        blue: {
+          label: 'iMessage Light', me: '#007aff', meText: '#ffffff', them: '#e9e9eb', themText: '#000000',
+          bg: '#ffffff', headerBg: 'rgba(249, 249, 251, 0.88)', border: 'rgba(0, 0, 0, 0.1)',
+          text: '#000000', subtext: '#8e8e93', inputBorder: 'rgba(0, 0, 0, 0.18)',
+          papBg: '#e9e9eb', papText: '#636366', replyBg: '#f2f2f7', replyText: '#3a3a3c', tapbackBg: '#ffffff', dark: false
+        }
+      };
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      let config = deepClone(DEFAULT_CONFIG);
+      try {
+        const embeddedEl = document.getElementById('imess-config-data');
+        if (embeddedEl && embeddedEl.textContent.trim() && embeddedEl.textContent.trim() !== '{}') {
+          const parsed = JSON.parse(embeddedEl.textContent);
+          config = { ...deepClone(DEFAULT_CONFIG), ...parsed };
+        }
+      } catch (e) {}
+
+      let isMuted = false;
+      let audioCtx = null;
+      let musicInt = null;
+      let isMusicPlaying = false;
+
+      let enteredPin = '';
+      let openingPlayed = false;
+      let stepIndex = 0;
+      let magicCursor = 0;
+      let isReplying = false;
+      let activeReplyQuote = null;
+      let ftTimerInt = null;
+      let ftSeconds = 0;
+      let ftDialogIdx = 0;
+
+      const activeChatTimers = new Set();
+      function scheduleChatTimer(fn, delay) {
+        const id = setTimeout(() => {
+          activeChatTimers.delete(id);
+          fn();
+        }, delay);
+        activeChatTimers.add(id);
+        return id;
+      }
+      function clearChatTimers() {
+        activeChatTimers.forEach(id => clearTimeout(id));
+        activeChatTimers.clear();
+      }
+
+      function getAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', gainVal = 0.06) {
+        if (isMuted) return;
+        try {
+          const ctx = getAudio();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      function soundTick() { playTone(900, 0.035, 'triangle', 0.03); }
+      function soundSent() { playTone(660, 0.09, 'sine', 0.05); }
+      function soundRecv() {
+        playTone(523, 0.12, 'sine', 0.045);
+        setTimeout(() => playTone(659, 0.14, 'sine', 0.04), 70);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      const EMOJI_REGEX = /(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/gu;
+      function emojiToAppleCodepoint(emoji) {
+        return Array.from(emoji).map(ch => ch.codePointAt(0).toString(16)).filter(cp => cp !== 'fe0f').join('-');
+      }
+      function renderAppleEmojis(text) {
+        const safe = escapeHtml(text || '');
+        return safe.replace(EMOJI_REGEX, (match) => {
+          const cp = emojiToAppleCodepoint(match);
+          const url = `https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/${cp}.png`;
+          return `<img src="${url}" alt="${match}" class="ios-emoji" loading="lazy" onerror="this.replaceWith(document.createTextNode(this.alt))" />`;
+        });
+      }
+
+      const iphoneShell = document.getElementById('iphoneShell');
+      const toastEl = document.getElementById('toast');
+      const statusBar = document.getElementById('statusBar');
+      const homeIndicator = document.getElementById('homeIndicator');
+      const lockScreen = document.getElementById('lockScreen');
+      const passcodeScreen = document.getElementById('passcodeScreen');
+      const homeScreen = document.getElementById('homeScreen');
+      const photosScreen = document.getElementById('photosScreen');
+      const imessageScreen = document.getElementById('imessageScreen');
+      const faceTimeScreen = document.getElementById('faceTimeScreen');
+
+      const passcodeDots = document.getElementById('passcodeDots');
+      const imessInput = document.getElementById('imessInput');
+      const imessForm = document.getElementById('imessForm');
+      const messagesList = document.getElementById('messagesList');
+      const chatScrollArea = document.getElementById('chatScrollArea');
+      const typingIndicator = document.getElementById('typingIndicator');
+      const papBtn = document.getElementById('papBtn');
+      const papSheet = document.getElementById('papSheet');
+      const replyPreviewBar = document.getElementById('replyPreviewBar');
+      const replyPreviewText = document.getElementById('replyPreviewText');
+      const lightbox = document.getElementById('lightbox');
+      const voucherModal = document.getElementById('voucherModal');
+      const settingsModal = document.getElementById('settingsModal');
+      const bgMusicAudio = document.getElementById('bgMusicAudio');
+
+      let toastTimeout = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.opacity = '1';
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => { toastEl.style.opacity = '0'; }, 1800);
+      }
+
+      function triggerHeartRain(count = 20) {
+        const emojis = ['💗', '🤍', '💖', '💕', '🥺'];
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => {
+            const h = document.createElement('div');
+            h.className = 'floating-heart';
+            h.style.left = `${8 + Math.random() * 84}%`;
+            h.style.fontSize = `${18 + Math.random() * 18}px`;
+            h.style.animationDuration = `${2.5 + Math.random() * 1.4}s`;
+            h.innerHTML = renderAppleEmojis(emojis[Math.floor(Math.random() * emojis.length)]);
+            iphoneShell.appendChild(h);
+            setTimeout(() => h.remove(), 4000);
+          }, i * 110);
+        }
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const hour = now.getHours();
+        const hh = String(hour);
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const timeStr = `${hh}:${mm}`;
+        document.getElementById('statusTime').textContent = timeStr;
+        document.getElementById('lockTime').textContent = timeStr;
+        document.getElementById('chatTimestamp').textContent = `Today ${timeStr}`;
+
+        const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+        const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        document.getElementById('lockDate').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+
+        let greeting = 'eh lagi apa?';
+        if (hour >= 5 && hour < 11) greeting = 'morning sayang, udah bangun? ☀️';
+        else if (hour >= 11 && hour < 15) greeting = 'siang! jangan lupa makan yaa 🤍';
+        else if (hour >= 15 && hour < 19) greeting = 'sore cantik, capek ya hari ini? 🥺';
+        else greeting = 'belum tidur? kangen tau 🌙';
+        const openFirst = Array.isArray(config.openingMessages) && config.openingMessages[0] ? config.openingMessages[0] : greeting;
+        document.getElementById('lockNotifText').innerHTML = renderAppleEmojis(openFirst);
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      function renderPolaroids() {
+        const wrap = document.getElementById('polaroidsContainer');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        const items = Array.isArray(config.polaroids) && config.polaroids.length ? config.polaroids : DEFAULT_CONFIG.polaroids;
+        items.forEach((p, idx) => {
+          const card = document.createElement('div');
+          card.className = `bg-[#fefefe] text-gray-900 p-3 pb-4 rounded-xl shadow-2xl ${idx % 2 === 0 ? '-rotate-1' : 'rotate-1'}`;
+          card.innerHTML = `
+            <img src="${escapeHtml(p.image || DEFAULT_CONFIG.papUrl)}" class="w-full h-[220px] object-cover rounded-lg cursor-pointer polaroid-img" alt="" onerror="this.src='https://placehold.co/420x300/2c2c2e/ffffff?text=Photo'" />
+            <div class="mt-3 px-1">
+              <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">${escapeHtml(p.label || '')}</p>
+              <p class="text-[14px] font-medium mt-0.5 leading-snug">${renderAppleEmojis(p.caption || '')}</p>
+            </div>
+          `;
+          card.querySelector('.polaroid-img').addEventListener('click', () => {
+            document.getElementById('lightboxImg').src = p.image || DEFAULT_CONFIG.papUrl;
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+          });
+          wrap.appendChild(card);
+        });
+      }
+
+      function renderPapGrid() {
+        const grid = document.getElementById('papOptionsGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        const photos = Array.isArray(config.papPhotos) && config.papPhotos.length
+          ? config.papPhotos
+          : [config.papUrl || DEFAULT_CONFIG.papUrl, DEFAULT_CONFIG.papPhotos[1], DEFAULT_CONFIG.papPhotos[2]];
+        photos.forEach((src) => {
+          if (!src) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pap-option rounded-2xl overflow-hidden aspect-square active:scale-95 transition';
+          btn.dataset.src = src;
+          btn.innerHTML = `<img src="${escapeHtml(src)}" class="w-full h-full object-cover" alt="" />`;
+          btn.addEventListener('click', () => {
+            papSheet.classList.add('hidden');
+            papSheet.classList.remove('flex');
+            addBubble('me', { type: 'photo', src: btn.dataset.src, quote: activeReplyQuote });
+            activeReplyQuote = null;
+            replyPreviewBar.classList.add('hidden');
+            replyPreviewBar.classList.remove('flex');
+            if (!isReplying) {
+              const steps = Array.isArray(config.storySteps) && config.storySteps.length ? config.storySteps : DEFAULT_CONFIG.storySteps;
+              const currentStep = steps[stepIndex % steps.length];
+              stepIndex++;
+              triggerThemReplies(currentStep);
+            }
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderVouchers() {
+        const list = document.getElementById('vouchersList');
+        if (!list) return;
+        list.innerHTML = '';
+        const items = Array.isArray(config.vouchers) && config.vouchers.length ? config.vouchers : DEFAULT_CONFIG.vouchers;
+        items.forEach((v) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'voucher-item w-full text-left p-3 rounded-2xl bg-[#2c2c2e] border border-white/10 flex items-center justify-between active:scale-[0.98] transition';
+          btn.innerHTML = `
+            <div>
+              <p class="text-[14px] font-semibold">${renderAppleEmojis(v.title || '')}</p>
+              <p class="text-[11px] text-white/55">${renderAppleEmojis(v.subtitle || '')}</p>
+            </div>
+            <span class="voucher-badge text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#0a84ff] text-white">Klaim</span>
+          `;
+          btn.addEventListener('click', () => {
+            soundTick();
+            const badge = btn.querySelector('.voucher-badge');
+            badge.textContent = 'Diklaim ✓';
+            badge.className = 'voucher-badge text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/25 text-emerald-300';
+            triggerHeartRain(6);
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      function applyConfig() {
+        const t = THEMES[config.themeId] || THEMES.dark;
+        const root = document.documentElement.style;
+        root.setProperty('--bubble-me', t.me);
+        root.setProperty('--bubble-me-text', t.meText);
+        root.setProperty('--bubble-them', t.them);
+        root.setProperty('--bubble-them-text', t.themText);
+        root.setProperty('--imess-bg', t.bg);
+        root.setProperty('--imess-header-bg', t.headerBg);
+        root.setProperty('--imess-border', t.border);
+        root.setProperty('--imess-text', t.text);
+        root.setProperty('--imess-subtext', t.subtext);
+        root.setProperty('--imess-input-border', t.inputBorder);
+        root.setProperty('--imess-pap-bg', t.papBg);
+        root.setProperty('--imess-pap-text', t.papText);
+        root.setProperty('--imess-reply-bg', t.replyBg);
+        root.setProperty('--imess-reply-text', t.replyText);
+        root.setProperty('--imess-tapback-bg', t.tapbackBg);
+        root.setProperty('--wallpaper-url', `url('${config.wallpaper || DEFAULT_CONFIG.wallpaper}')`);
+
+        document.getElementById('imessHeaderName').innerHTML = renderAppleEmojis(config.name);
+        document.getElementById('lockNotifName').innerHTML = renderAppleEmojis(config.name);
+        document.getElementById('ftBannerName').innerHTML = renderAppleEmojis(config.name);
+        document.getElementById('ftName').innerHTML = renderAppleEmojis(config.name);
+        document.getElementById('daysTogetherVal').textContent = config.daysTogether || 128;
+        document.getElementById('widgetHeart').innerHTML = renderAppleEmojis('🤍');
+        document.getElementById('voucherEmoji').innerHTML = renderAppleEmojis('🎟️');
+        document.getElementById('musicTitleText').textContent = config.songTitle || 'Lagu Kita';
+        document.getElementById('musicArtistText').textContent = config.songArtist || 'Midnight Love';
+
+        const av = config.avatar || DEFAULT_CONFIG.avatar;
+        document.getElementById('imessHeaderAvatar').src = av;
+        document.getElementById('lockNotifAvatar').src = av;
+        document.getElementById('ftBannerAvatar').src = av;
+        document.getElementById('musicCoverImg').src = av;
+        document.getElementById('ftMainImg').src = config.ftMainImg || DEFAULT_CONFIG.ftMainImg;
+        document.getElementById('ftPipImg').src = config.ftPipImg || DEFAULT_CONFIG.ftPipImg;
+
+        if (config.audioUrl && config.audioUrl.trim()) {
+          if (bgMusicAudio.getAttribute('src') !== config.audioUrl) {
+            bgMusicAudio.src = config.audioUrl;
+          }
+        } else {
+          bgMusicAudio.pause();
+          bgMusicAudio.removeAttribute('src');
+        }
+
+        renderPolaroids();
+        renderPapGrid();
+        renderVouchers();
+        updateClock();
+      }
+
+      const silentSwitchBtn = document.getElementById('silentSwitchBtn');
+      silentSwitchBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        silentSwitchBtn.classList.toggle('muted', isMuted);
+        if (bgMusicAudio) bgMusicAudio.muted = isMuted;
+        showToast(isMuted ? 'Silent Mode On' : 'Ring Mode On');
+      });
+
+      const musicWidget = document.getElementById('musicWidget');
+      const musicPlayIcon = document.getElementById('musicPlayIcon');
+      document.getElementById('musicPlayBtn').addEventListener('click', () => {
+        isMusicPlaying = !isMusicPlaying;
+        musicWidget.classList.toggle('music-playing', isMusicPlaying);
+        clearInterval(musicInt);
+        if (isMusicPlaying) {
+          musicPlayIcon.innerHTML = '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>';
+          if (config.audioUrl && config.audioUrl.trim()) {
+            bgMusicAudio.muted = isMuted;
+            bgMusicAudio.play().catch(() => {});
+          } else {
+            const notes = [261.6, 329.6, 392.0, 493.9];
+            let n = 0;
+            musicInt = setInterval(() => {
+              if (!isMuted) playTone(notes[n % notes.length], 0.85, 'sine', 0.025);
+              n++;
+            }, 900);
+          }
+        } else {
+          musicPlayIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+          bgMusicAudio.pause();
+        }
+      });
+
+      function showScreen(target) {
+        [lockScreen, passcodeScreen, homeScreen, photosScreen, imessageScreen, faceTimeScreen].forEach(s => {
+          s.classList.remove('screen-active');
+          s.classList.add('screen-hidden');
+        });
+        target.classList.remove('screen-hidden');
+        target.classList.add('screen-active');
+
+        if (target === imessageScreen) {
+          const isDark = (THEMES[config.themeId] || THEMES.dark).dark;
+          statusBar.style.color = isDark ? '#ffffff' : '#000000';
+          homeIndicator.style.background = isDark ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)';
+          if (!openingPlayed) {
+            openingPlayed = true;
+            playOpeningMessages();
+          }
+        } else {
+          statusBar.style.color = '#ffffff';
+          homeIndicator.style.background = 'rgba(255,255,255,0.85)';
+        }
+      }
+
+      document.getElementById('ftAcceptBtn').addEventListener('click', (e) => { e.stopPropagation(); soundTick(); openFaceTime(); });
+      document.getElementById('ftDeclineBtn').addEventListener('click', (e) => { e.stopPropagation(); soundTick(); document.getElementById('incomingFtBanner').style.display = 'none'; });
+
+      lockScreen.addEventListener('click', (e) => {
+        if (e.target.closest('#flashlightBtn') || e.target.closest('#lockCameraBtn') || e.target.closest('#incomingFtBanner')) return;
+        soundTick();
+        showScreen(passcodeScreen);
+      });
+      document.getElementById('lockNotif').addEventListener('click', (e) => { e.stopPropagation(); soundTick(); showScreen(passcodeScreen); });
+      document.getElementById('flashlightBtn').addEventListener('click', (e) => {
+        e.stopPropagation(); soundTick();
+        const isOn = !!e.currentTarget.dataset.on;
+        e.currentTarget.style.background = isOn ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.9)';
+        e.currentTarget.style.color = isOn ? '#fff' : '#000';
+        e.currentTarget.dataset.on = isOn ? '' : '1';
+      });
+      document.getElementById('lockCameraBtn').addEventListener('click', (e) => { e.stopPropagation(); soundTick(); showScreen(passcodeScreen); });
+
+      function renderPinDots() {
+        passcodeDots.querySelectorAll('.pin-dot').forEach((d, idx) => {
+          d.style.background = idx < enteredPin.length ? '#ffffff' : 'transparent';
+        });
+      }
+      function handlePinKey(key) {
+        if (enteredPin.length >= 6) return;
+        soundTick();
+        enteredPin += key;
+        renderPinDots();
+        if (enteredPin.length === 6) {
+          if (enteredPin === config.passcode) {
+            setTimeout(() => { enteredPin = ''; renderPinDots(); showScreen(homeScreen); }, 140);
+          } else {
+            passcodeDots.classList.add('shake');
+            setTimeout(() => { passcodeDots.classList.remove('shake'); enteredPin = ''; renderPinDots(); }, 420);
+          }
+        }
+      }
+      document.querySelectorAll('.keypad-btn').forEach(btn => btn.addEventListener('click', () => handlePinKey(btn.dataset.key)));
+      document.getElementById('passcodeDeleteBtn').addEventListener('click', () => { soundTick(); enteredPin = enteredPin.slice(0, -1); renderPinDots(); });
+      document.getElementById('passcodeCancelBtn').addEventListener('click', () => { soundTick(); enteredPin = ''; renderPinDots(); showScreen(lockScreen); });
+
+      document.addEventListener('keydown', (e) => {
+        if (!passcodeScreen.classList.contains('screen-active')) return;
+        if (/^[0-9]$/.test(e.key)) handlePinKey(e.key);
+        else if (e.key === 'Backspace') { soundTick(); enteredPin = enteredPin.slice(0, -1); renderPinDots(); }
+        else if (e.key === 'Escape') { soundTick(); enteredPin = ''; renderPinDots(); showScreen(lockScreen); }
+      });
+
+      document.getElementById('openMessagesApp').addEventListener('click', () => showScreen(imessageScreen));
+      document.getElementById('dockMessages').addEventListener('click', () => showScreen(imessageScreen));
+      document.getElementById('backToHomeBtn').addEventListener('click', () => showScreen(homeScreen));
+      document.getElementById('lockAgainBtn').addEventListener('click', () => showScreen(lockScreen));
+      document.getElementById('openFaceTimeApp').addEventListener('click', openFaceTime);
+      document.getElementById('dockFaceTime').addEventListener('click', openFaceTime);
+      document.getElementById('headerFaceTimeBtn').addEventListener('click', openFaceTime);
+      document.getElementById('openSettingsHome').addEventListener('click', openSettings);
+      document.getElementById('openSettingsHeaderBtn').addEventListener('click', openSettings);
+      document.getElementById('openPhotosApp').addEventListener('click', () => showScreen(photosScreen));
+      document.getElementById('dockPhotos').addEventListener('click', () => showScreen(photosScreen));
+      document.getElementById('photosBackBtn').addEventListener('click', () => showScreen(homeScreen));
+
+      function openFaceTime() {
+        showScreen(faceTimeScreen);
+        ftSeconds = 0;
+        ftDialogIdx = 0;
+        const dialogues = Array.isArray(config.ftDialogues) && config.ftDialogues.length ? config.ftDialogues : DEFAULT_CONFIG.ftDialogues;
+        document.getElementById('ftMuteBtn').classList.remove('active');
+        document.getElementById('ftCamBtn').classList.remove('active');
+        document.getElementById('ftTimer').textContent = '00:00';
+        document.getElementById('ftDialogue').innerHTML = renderAppleEmojis(dialogues[0]);
+        clearInterval(ftTimerInt);
+        ftTimerInt = setInterval(() => {
+          ftSeconds++;
+          const m = String(Math.floor(ftSeconds / 60)).padStart(2, '0');
+          const s = String(ftSeconds % 60).padStart(2, '0');
+          document.getElementById('ftTimer').textContent = `${m}:${s}`;
+        }, 1000);
+      }
+      document.getElementById('ftMainImg').addEventListener('click', () => {
+        const dialogues = Array.isArray(config.ftDialogues) && config.ftDialogues.length ? config.ftDialogues : DEFAULT_CONFIG.ftDialogues;
+        ftDialogIdx = (ftDialogIdx + 1) % dialogues.length;
+        document.getElementById('ftDialogue').innerHTML = renderAppleEmojis(dialogues[ftDialogIdx]);
+      });
+      document.getElementById('ftEndBtn').addEventListener('click', () => { clearInterval(ftTimerInt); showScreen(imessageScreen); });
+      document.getElementById('ftMuteBtn').addEventListener('click', e => e.currentTarget.classList.toggle('active'));
+      document.getElementById('ftCamBtn').addEventListener('click', e => e.currentTarget.classList.toggle('active'));
+      document.getElementById('ftFlipBtn').addEventListener('click', () => {
+        const main = document.getElementById('ftMainImg');
+        const pip = document.getElementById('ftPipImg');
+        const tmp = main.src; main.src = pip.src; pip.src = tmp;
+      });
+
+      let lastReceiptEl = null;
+      function scrollChatBottom() {
+        requestAnimationFrame(() => { chatScrollArea.scrollTop = chatScrollArea.scrollHeight; });
+      }
+      function updateTails() {
+        const nodes = [...messagesList.querySelectorAll('.bubble')];
+        nodes.forEach((n, i) => {
+          const next = nodes[i + 1];
+          const sameSideNext = next && next.dataset.side === n.dataset.side;
+          n.classList.toggle('has-tail', !sameSideNext);
+        });
+      }
+
+      function attachBubbleTapHandlers(el, onSingleTap) {
+        let tapTimer = null;
+        let lastTap = 0;
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const now = Date.now();
+          if (now - lastTap < 280) {
+            clearTimeout(tapTimer);
+            lastTap = 0;
+            const existing = el.querySelector('.tapback-heart');
+            if (existing) existing.remove();
+            else {
+              const badge = document.createElement('span');
+              badge.className = 'tapback-heart';
+              badge.innerHTML = renderAppleEmojis('❤️');
+              el.appendChild(badge);
+              soundTick();
+            }
+          } else {
+            lastTap = now;
+            if (onSingleTap) {
+              tapTimer = setTimeout(() => { onSingleTap(); }, 260);
+            }
+          }
+        });
+      }
+
+      function setReplyQuote(text) {
+        activeReplyQuote = text;
+        replyPreviewText.innerHTML = renderAppleEmojis(text);
+        replyPreviewBar.classList.remove('hidden');
+        replyPreviewBar.classList.add('flex');
+        imessInput.focus();
+      }
+      document.getElementById('cancelReplyBtn').addEventListener('click', () => {
+        activeReplyQuote = null;
+        replyPreviewBar.classList.add('hidden');
+        replyPreviewBar.classList.remove('flex');
+      });
+
+      function addBubble(side, item) {
+        const row = document.createElement('div');
+        row.className = `msg-row ${side}`;
+
+        const b = document.createElement('div');
+        b.className = `bubble ${side === 'me' ? 'bubble-me' : 'bubble-them'}`;
+        b.dataset.side = side;
+
+        const replyBtn = document.createElement('button');
+        replyBtn.type = 'button';
+        replyBtn.className = 'msg-reply-btn';
+        replyBtn.setAttribute('aria-label', 'Reply');
+        replyBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2m0-7l-4-4m-11 4l4-4m-4 4l4 4"/></svg>';
+
+        const quotePreviewStr = item.text || item.preview || item.after || item.transcript || 'Photo';
+
+        if (item.quote) {
+          const q = document.createElement('div');
+          q.className = 'text-[11px] opacity-75 border-l-2 border-current/50 pl-2 mb-1 truncate';
+          q.innerHTML = renderAppleEmojis(item.quote);
+          b.appendChild(q);
+        }
+
+        if (item.type === 'photo') {
+          b.style.padding = '0';
+          b.style.overflow = 'hidden';
+          b.style.background = '#1c1c1e';
+          b.style.width = '210px';
+          b.style.minHeight = '220px';
+
+          const imgWrap = document.createElement('div');
+          imgWrap.className = 'relative w-[210px] h-[240px] bg-[#1c1c1e]';
+
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = 'PAP';
+          img.onerror = function () { this.src = 'https://placehold.co/420x480/2c2c2e/ffffff?text=PAP'; };
+          img.className = 'w-full h-full object-cover block transition-all duration-300';
+          if (item.blurred) img.style.filter = 'blur(18px) brightness(0.78)';
+          imgWrap.appendChild(img);
+
+          let pill = null;
+          if (item.blurred) {
+            pill = document.createElement('div');
+            pill.className = 'absolute inset-0 flex items-center justify-center pointer-events-none';
+            pill.innerHTML = '<span class="bg-black/60 backdrop-blur-md text-white text-[12px] font-semibold px-3 py-1 rounded-full border border-white/25">Tap to view</span>';
+            imgWrap.appendChild(pill);
+          }
+
+          b.appendChild(imgWrap);
+
+          let isBlurred = !!item.blurred;
+          attachBubbleTapHandlers(b, () => {
+            if (isBlurred) {
+              isBlurred = false;
+              img.style.filter = 'none';
+              if (pill) pill.remove();
+              soundTick();
+            } else {
+              document.getElementById('lightboxImg').src = item.src;
+              lightbox.classList.remove('hidden');
+              lightbox.classList.add('flex');
+            }
+          });
+        } else if (item.type === 'vn') {
+          b.style.minWidth = '195px';
+          b.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <button type="button" class="vn-play w-8 h-8 rounded-full bg-[#0a84ff] text-white flex items-center justify-center shrink-0 active:scale-90 transition">
+                <svg class="vn-icon w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <div class="flex items-center gap-[3px] flex-1 h-5">
+                ${Array.from({length: 12}).map((_, i) => `<span class="wave-bar w-[2.5px] rounded-full bg-[#8e8e93]" style="height:${6 + (i % 4) * 3}px"></span>`).join('')}
+              </div>
+              <span class="text-[11px] opacity-70">${escapeHtml(item.duration || '0:09')}</span>
+            </div>
+            <div class="vn-transcript hidden text-[12px] opacity-80 mt-2 pt-1.5 border-t border-white/15 italic"></div>
+          `;
+          const trEl = b.querySelector('.vn-transcript');
+          trEl.innerHTML = renderAppleEmojis(`"${item.transcript || ''}"`);
+          const playBtn = b.querySelector('.vn-play');
+          const iconEl = b.querySelector('.vn-icon');
+          playBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            soundTick();
+            const playing = b.classList.toggle('vn-playing');
+            trEl.classList.toggle('hidden');
+            iconEl.innerHTML = playing
+              ? '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>'
+              : '<path d="M8 5v14l11-7z"/>';
+            iconEl.classList.toggle('ml-0.5', !playing);
+            scrollChatBottom();
+          });
+          attachBubbleTapHandlers(b);
+        } else if (item.type === 'invisible') {
+          b.classList.add('invisible-ink');
+          b.innerHTML = `<span class="ink-text">${renderAppleEmojis(item.text)}</span><div class="ink-sparkle-layer"></div>`;
+          let revealed = false;
+          attachBubbleTapHandlers(b, () => {
+            if (!revealed) {
+              revealed = true;
+              b.classList.add('revealed');
+              triggerHeartRain(6);
+              soundRecv();
+            }
+          });
+        } else {
+          const span = document.createElement('span');
+          span.innerHTML = renderAppleEmojis(item.text);
+          b.appendChild(span);
+          attachBubbleTapHandlers(b);
+        }
+
+        replyBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          soundTick();
+          setReplyQuote(quotePreviewStr);
+        });
+
+        if (side === 'me') {
+          row.appendChild(replyBtn);
+          row.appendChild(b);
+        } else {
+          row.appendChild(b);
+          row.appendChild(replyBtn);
+        }
+
+        messagesList.appendChild(row);
+        updateTails();
+
+        if (side === 'me') {
+          soundSent();
+          if (lastReceiptEl) lastReceiptEl.remove();
+          const rc = document.createElement('div');
+          rc.className = 'text-[10.5px] font-medium text-right pr-8 -mt-0.5 mb-1';
+          rc.style.color = 'var(--imess-subtext)';
+          rc.textContent = 'Delivered';
+          messagesList.appendChild(rc);
+          lastReceiptEl = rc;
+          scheduleChatTimer(() => {
+            rc.textContent = `Read ${document.getElementById('statusTime').textContent}`;
+          }, 900);
+        } else {
+          soundRecv();
+        }
+
+        scrollChatBottom();
+        return { row, bubble: b };
+      }
+
+      function playOpeningMessages() {
+        isReplying = true;
+        const openings = Array.isArray(config.openingMessages) && config.openingMessages.length
+          ? config.openingMessages
+          : DEFAULT_CONFIG.openingMessages;
+        let idx = 0;
+        function next() {
+          if (idx >= openings.length) {
+            isReplying = false;
+            return;
+          }
+          typingIndicator.classList.remove('hidden');
+          typingIndicator.classList.add('flex');
+          scrollChatBottom();
+          scheduleChatTimer(() => {
+            typingIndicator.classList.add('hidden');
+            typingIndicator.classList.remove('flex');
+            const entry = typeof openings[idx] === 'string' ? { type: 'text', text: openings[idx] } : openings[idx];
+            addBubble('them', entry);
+            idx++;
+            scheduleChatTimer(next, 520);
+          }, 850);
+        }
+        scheduleChatTimer(next, 350);
+      }
+
+      function triggerThemReplies(step) {
+        isReplying = true;
+        const replies = step.them || [];
+        let i = 0;
+
+        function next() {
+          if (i >= replies.length) {
+            isReplying = false;
+            if (step.unlockPap) {
+              papBtn.style.opacity = '1';
+              papBtn.style.background = '#0a84ff';
+              papBtn.style.color = '#fff';
+            }
+            if (step.triggerLoveEnding) {
+              scheduleChatTimer(() => {
+                triggerHeartRain(26);
+                voucherModal.classList.remove('hidden');
+                voucherModal.classList.add('flex');
+              }, 600);
+            }
+            return;
+          }
+
+          const item = replies[i];
+          typingIndicator.classList.remove('hidden');
+          typingIndicator.classList.add('flex');
+          scrollChatBottom();
+
+          scheduleChatTimer(() => {
+            typingIndicator.classList.add('hidden');
+            typingIndicator.classList.remove('flex');
+
+            if (item.type === 'unsent') {
+              const { row, bubble } = addBubble('them', { type: 'text', text: item.preview });
+              scheduleChatTimer(() => {
+                bubble.classList.add('dissolving');
+                scheduleChatTimer(() => {
+                  const sys = document.createElement('div');
+                  sys.className = 'text-center text-[11px] italic my-1.5 w-full';
+                  sys.style.color = 'var(--imess-subtext)';
+                  sys.textContent = 'unsent a message';
+                  row.replaceWith(sys);
+                  updateTails();
+                  scrollChatBottom();
+                  i++;
+                  scheduleChatTimer(next, 550);
+                }, 650);
+              }, 3200);
+              return;
+            }
+
+            if (item.type === 'edited') {
+              const { bubble } = addBubble('them', { type: 'text', text: item.before });
+              scheduleChatTimer(() => {
+                const span = bubble.querySelector('span');
+                if (span) span.innerHTML = renderAppleEmojis(item.after);
+                const lbl = document.createElement('div');
+                lbl.className = 'text-[10.5px] font-medium pl-1.5 -mt-0.5 mb-1';
+                lbl.style.color = '#0a84ff';
+                lbl.textContent = 'Edited';
+                bubble.closest('.msg-row').after(lbl);
+                scrollChatBottom();
+                i++;
+                scheduleChatTimer(next, 600);
+              }, 3000);
+              return;
+            }
+
+            addBubble('them', item);
+            i++;
+            scheduleChatTimer(next, 620);
+          }, 1050);
+        }
+
+        scheduleChatTimer(next, 550);
+      }
+
+      imessInput.addEventListener('input', () => {
+        if (!config.magicTyping) return;
+        const steps = Array.isArray(config.storySteps) && config.storySteps.length ? config.storySteps : DEFAULT_CONFIG.storySteps;
+        const step = steps[stepIndex % steps.length];
+        const target = step.me || '';
+        const len = imessInput.value.length;
+        if (len > magicCursor) {
+          magicCursor = Math.min(target.length, magicCursor + (len - magicCursor));
+        } else if (len < magicCursor) {
+          magicCursor = Math.max(0, len);
+        }
+        imessInput.value = target.slice(0, magicCursor);
+      });
+
+      imessForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (isReplying) return;
+        const text = imessInput.value.trim();
+        if (!text) return;
+
+        addBubble('me', { type: 'text', text, quote: activeReplyQuote });
+        activeReplyQuote = null;
+        replyPreviewBar.classList.add('hidden');
+        replyPreviewBar.classList.remove('flex');
+        imessInput.value = '';
+        magicCursor = 0;
+
+        const steps = Array.isArray(config.storySteps) && config.storySteps.length ? config.storySteps : DEFAULT_CONFIG.storySteps;
+        const currentStep = steps[stepIndex % steps.length];
+        stepIndex++;
+        triggerThemReplies(currentStep);
+      });
+
+      papBtn.addEventListener('click', () => { soundTick(); papSheet.classList.remove('hidden'); papSheet.classList.add('flex'); });
+      document.getElementById('closePapBtn').addEventListener('click', () => { papSheet.classList.add('hidden'); papSheet.classList.remove('flex'); });
+      papSheet.addEventListener('click', (e) => { if (e.target === papSheet) { papSheet.classList.add('hidden'); papSheet.classList.remove('flex'); } });
+
+      document.getElementById('closeVoucherBtn').addEventListener('click', () => { voucherModal.classList.add('hidden'); voucherModal.classList.remove('flex'); });
+      voucherModal.addEventListener('click', (e) => { if (e.target === voucherModal) { voucherModal.classList.add('hidden'); voucherModal.classList.remove('flex'); } });
+
+      document.getElementById('closeLightboxBtn').addEventListener('click', () => { lightbox.classList.add('hidden'); lightbox.classList.remove('flex'); });
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) { lightbox.classList.add('hidden'); lightbox.classList.remove('flex'); } });
+
+      function openSettings() {
+        document.getElementById('setName').value = config.name;
+        document.getElementById('setAvatar').value = config.avatar;
+        document.getElementById('setWallpaper').value = config.wallpaper;
+        document.getElementById('setPapUrl').value = config.papUrl;
+        document.getElementById('setPasscode').value = config.passcode;
+        document.getElementById('setDays').value = config.daysTogether || 128;
+        document.getElementById('setMagicTyping').checked = !!config.magicTyping;
+        renderThemePresets();
+        settingsModal.classList.remove('hidden');
+        settingsModal.classList.add('flex');
+      }
+
+      function saveSettingsAndClose() {
+        config.name = document.getElementById('setName').value.trim() || DEFAULT_CONFIG.name;
+        config.avatar = document.getElementById('setAvatar').value.trim() || DEFAULT_CONFIG.avatar;
+        config.wallpaper = document.getElementById('setWallpaper').value.trim() || DEFAULT_CONFIG.wallpaper;
+        config.papUrl = document.getElementById('setPapUrl').value.trim() || DEFAULT_CONFIG.papUrl;
+        if (!Array.isArray(config.papPhotos) || !config.papPhotos.length) config.papPhotos = [...DEFAULT_CONFIG.papPhotos];
+        config.papPhotos[0] = config.papUrl;
+        const pin = document.getElementById('setPasscode').value.replace(/\D/g, '').slice(0, 6);
+        config.passcode = pin.length === 6 ? pin : config.passcode;
+        config.daysTogether = Math.max(1, parseInt(document.getElementById('setDays').value, 10) || 128);
+        config.magicTyping = document.getElementById('setMagicTyping').checked;
+        applyConfig();
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+      }
+
+      function renderThemePresets() {
+        const grid = document.getElementById('themePresetsGrid');
+        grid.innerHTML = '';
+        Object.entries(THEMES).forEach(([id, t]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-3 py-2 rounded-xl border text-left text-[12.5px] font-semibold flex items-center gap-2 transition ${config.themeId === id ? 'border-[#0a84ff] bg-[#0a84ff]/20' : 'border-white/10 bg-[#2c2c2e]'}`;
+          btn.innerHTML = `<span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${t.me}"></span><span class="truncate">${t.label}</span>`;
+          btn.addEventListener('click', () => {
+            config.themeId = id;
+            applyConfig();
+            renderThemePresets();
+            if (imessageScreen.classList.contains('screen-active')) {
+              statusBar.style.color = t.dark ? '#ffffff' : '#000000';
+              homeIndicator.style.background = t.dark ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)';
+            }
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      document.getElementById('closeSettingsBtn').addEventListener('click', saveSettingsAndClose);
+      settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) saveSettingsAndClose(); });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', async () => {
+        const jsonStr = JSON.stringify(config, null, 2);
+        const box = document.getElementById('jsonBox');
+        box.value = jsonStr;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(jsonStr);
+          else { box.select(); document.execCommand('copy'); }
+          showToast('Config JSON copied');
+        } catch (e) { showToast('Copy failed'); }
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('jsonBox').value);
+          config = { ...deepClone(DEFAULT_CONFIG), ...parsed };
+          applyConfig();
+          openSettings();
+          showToast('Config imported');
+        } catch (e) { showToast('Invalid JSON'); }
+      });
+
+      function resetStory() {
+        clearChatTimers();
+        typingIndicator.classList.add('hidden');
+        typingIndicator.classList.remove('flex');
+        messagesList.innerHTML = '';
+        lastReceiptEl = null;
+        stepIndex = 0;
+        magicCursor = 0;
+        openingPlayed = false;
+        isReplying = false;
+        activeReplyQuote = null;
+        replyPreviewBar.classList.add('hidden');
+        replyPreviewBar.classList.remove('flex');
+        papBtn.style.opacity = '0.6';
+        papBtn.style.background = 'var(--imess-pap-bg)';
+        papBtn.style.color = 'var(--imess-pap-text)';
+        document.getElementById('incomingFtBanner').style.display = '';
+        renderVouchers();
+      }
+
+      document.getElementById('resetStoryBtn').addEventListener('click', () => {
+        resetStory();
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+        showScreen(imessageScreen);
+      });
+
+      window.__imessGetConfig = () => deepClone(config);
+      window.__imessApplyConfig = (nextCfg) => {
+        if (!nextCfg || typeof nextCfg !== 'object') return;
+        config = { ...deepClone(DEFAULT_CONFIG), ...deepClone(nextCfg) };
+        applyConfig();
+        if (imessageScreen.classList.contains('screen-active')) {
+          resetStory();
+          openingPlayed = true;
+          playOpeningMessages();
+        }
+      };
+
+      applyConfig();
+    })();
+  </script>
+</body>
+</html>
