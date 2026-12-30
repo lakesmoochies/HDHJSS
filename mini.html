@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BUJAJG Mini App — Join Channel</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      background-color: #ff3e9d;
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.14) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.14) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.14) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.14) 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+      color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: #fff5fa;
+      border: 3px solid #1a1a1a;
+      border-radius: 22px;
+      box-shadow: 7px 7px 0 #1a1a1a;
+      overflow: hidden;
+      text-align: center;
+    }
+    .card-top {
+      background: #ccff00;
+      border-bottom: 3px solid #1a1a1a;
+      padding: 12px 16px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-body {
+      padding: 24px 20px;
+    }
+    .badge {
+      display: inline-block;
+      background: #ff6bb5;
+      color: #1a1a1a;
+      border: 2px solid #1a1a1a;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    p {
+      font-size: 13.5px;
+      color: #444;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 13px 16px;
+      border: 2.5px solid #1a1a1a;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #1a1a1a;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #1a1a1a;
+    }
+    .btn-join {
+      background: #2aabee;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+    .btn-verify {
+      background: #ccff00;
+      color: #1a1a1a;
+    }
+    .btn-verify:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      min-height: 18px;
+    }
+    .status.err { color: #dc2626; }
+    .status.ok { color: #15803d; }
+    .user-hello {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-top">
+      <span>BUJAJG MINI APP</span>
+      <span>★ VIP GATE</span>
+    </div>
+    <div class="card-body">
+      <div class="badge">WAJIB JOIN CHANNEL</div>
+      <h1>Join Channel Dulu Yuk!</h1>
+      <div id="userHello" class="user-hello"></div>
+      <p id="gateDesc">
+        Untuk membuat web bucin, birthday, price list, atau RNK gratis di <strong>bujajg.my.id</strong>, silakan join channel Telegram kami terlebih dahulu ya ✨
+      </p>
+
+      <a id="joinBtn" href="https://t.me/kurapzka" target="_blank" rel="noopener noreferrer" class="btn btn-join">
+        1. Join Channel <span id="chName">@kurapzka</span> ↗
+      </a>
+
+      <button id="verifyBtn" type="button" class="btn btn-verify">
+        2. Saya Sudah Join — Masuk Sekarang
+      </button>
+
+      <div id="statusMsg" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+        } catch (_) {}
+      }
+
+      const joinBtn = document.getElementById('joinBtn');
+      const verifyBtn = document.getElementById('verifyBtn');
+      const statusMsg = document.getElementById('statusMsg');
+      const chName = document.getElementById('chName');
+      const userHello = document.getElementById('userHello');
+
+      let clickedJoin = false;
+      let checking = false;
+
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const u = tg.initDataUnsafe.user;
+        userHello.textContent = `Hai, ${u.first_name || u.username || 'kamu'}! 👋`;
+      }
+
+      fetch('/api/settings')
+        .then((r) => r.json())
+        .then((data) => {
+          const s = data.settings || {};
+          const handle = s.channelHandle || '@kurapzka';
+          const url = s.channelUrl || 'https://t.me/kurapzka';
+          chName.textContent = handle;
+          joinBtn.href = url.startsWith('http') ? url : `https://t.me/${url.replace(/^@/, '')}`;
+        })
+        .catch(() => {});
+
+      async function verifyMembership(silentOnNotJoined) {
+        if (checking) return;
+        const initData = tg ? tg.initData || '' : '';
+        if (!initData) {
+          if (!silentOnNotJoined) {
+            if (!clickedJoin) {
+              statusMsg.textContent = 'Klik tombol "1. Join Channel" di atas terlebih dahulu ya!';
+              statusMsg.className = 'status err';
+              return;
+            }
+            statusMsg.textContent = 'Terima kasih! Mengalihkan ke bujajg.my.id...';
+            statusMsg.className = 'status ok';
+            sessionStorage.setItem('bujajg_mini_verified', '1');
+            setTimeout(() => { window.location.href = '/?mini=1'; }, 400);
+          }
+          return;
+        }
+
+        checking = true;
+        verifyBtn.disabled = true;
+        verifyBtn.textContent = 'Mengecek keanggotaan...';
+        if (!silentOnNotJoined) {
+          statusMsg.textContent = '';
+          statusMsg.className = 'status';
+        }
+
+        try {
+          const res = await fetch('/api/mini/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initData }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.joined) {
+            statusMsg.textContent = 'Terverifikasi! Mengalihkan ke bujajg.my.id...';
+            statusMsg.className = 'status ok';
+            sessionStorage.setItem('bujajg_mini_verified', '1');
+            setTimeout(() => { window.location.href = '/?mini=1'; }, 300);
+            return;
+          }
+          if (!silentOnNotJoined) {
+            statusMsg.textContent = data.message || 'Kamu belum join channel! Silakan klik tombol Join Channel di atas dulu ya.';
+            statusMsg.className = 'status err';
+          }
+        } catch (_) {
+          if (!silentOnNotJoined) {
+            statusMsg.textContent = 'Gagal mengecek. Coba lagi sebentar.';
+            statusMsg.className = 'status err';
+          }
+        } finally {
+          checking = false;
+          verifyBtn.disabled = false;
+          verifyBtn.textContent = '2. Saya Sudah Join — Masuk Sekarang';
+        }
+      }
+
+      joinBtn.addEventListener('click', (e) => {
+        clickedJoin = true;
+        statusMsg.textContent = '';
+        if (tg && typeof tg.openTelegramLink === 'function' && joinBtn.href.includes('t.me/')) {
+          e.preventDefault();
+          tg.openTelegramLink(joinBtn.href);
+        }
+      });
+
+      verifyBtn.addEventListener('click', () => {
+        verifyMembership(false);
+      });
+
+      // Auto-check saat Mini App dibuka di Telegram, dan auto-recheck saat user kembali dari channel
+      if (tg && tg.initData) {
+        verifyMembership(true);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && clickedJoin) {
+            verifyMembership(false);
+          }
+        });
+        window.addEventListener('focus', () => {
+          if (clickedJoin) {
+            verifyMembership(false);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

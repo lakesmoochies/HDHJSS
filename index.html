@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="y2k">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FOR MY FAV HUMAN // Duo Space</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>try{if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand();}}catch(_){}</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@600;800;900&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@600;700&family=Silkscreen:wght@400;700&family=VT323&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css?v=16" />
+</head>
+<body class="min-h-screen">
+  <!-- =====================================================================
+       HOME: TEMPLATE GALLERY & ADMIN BUTTON (Hidden on /s/:slug)
+       ===================================================================== -->
+  <section id="gallery-home" class="gallery-home">
+    <div class="home-shell">
+      <header class="home-header">
+        <div>
+          <span class="home-badge">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="#ff3e9d" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+            DUO SPACE STUDIO
+          </span>
+          <h1>Pick a cute <span class="home-script">template!</span></h1>
+          <p>Pilih template favoritmu, custom sesuka hati, lalu publish jadi link.</p>
+        </div>
+        <div class="home-header-actions">
+          <button id="open-donate-btn" type="button" class="btn-secondary">
+            Donasi QRIS
+          </button>
+          <button id="open-feedback-btn" type="button" class="btn-secondary">
+            Saran &amp; Kritik
+          </button>
+          <button id="home-my-archives-btn" type="button" class="btn-secondary">
+            My Archives (<span id="home-archives-count">0</span>)
+          </button>
+        </div>
+      </header>
+
+      <!-- VIP & Custom Web Info Banner -->
+      <div class="home-vip-banner" style="background:#fff5fa;border:2px solid #1a1a1a;border-radius:16px;padding:12px 16px;margin-bottom:20px;box-shadow:4px 4px 0 #1a1a1a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="font-size:12.5px;line-height:1.45;color:#1a1a1a;">
+          <span style="display:inline-block;background:#FDF0B2;border:1.5px solid #1a1a1a;border-radius:999px;padding:1px 9px;font-size:10.5px;font-weight:800;margin-right:6px;">FREE ACCESS &amp; VIP</span>
+          <strong>Semua template gratis dipakai!</strong> Mau hapus watermark (<strong>Rp2.000 / 1 link</strong>) atau request custom web/tema (<strong>Rp5.000–Rp20.000</strong>)?
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="home-vip-qris-btn" type="button" class="mini-btn primary" style="background:#ff3e9d;border-color:#1a1a1a;padding:7px 13px;font-weight:700;">Cara Hapus WM (2k)</button>
+          <a id="home-vip-custom-tg" href="https://t.me/bujajg" target="_blank" rel="noopener noreferrer" class="mini-btn" style="text-decoration:none;background:#ffffff;border-color:#1a1a1a;padding:7px 13px;font-weight:700;">Order Custom Web (5k–20k) ↗</a>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="home-category-pills" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;justify-content:center;"></div>
+
+      <!-- Square Preview Cards Grid (Populated dynamically from /api/templates) -->
+      <div class="home-templates-grid" id="home-templates-grid"></div>
+
+      <footer class="home-credit-bar">
+        <svg width="14" height="14" viewBox="0 0 12 12" fill="#ff3e9d" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+        <span>BY <strong>@bujajg</strong></span>
+        <span>•</span>
+        <span>Channel info &amp; update: <a id="home-channel-info-link" href="https://t.me/kurapzka" target="_blank" rel="noopener noreferrer">@kurapzka</a></span>
+        <span>•</span>
+        <span>Req tema: <a id="home-req-owner-link" href="https://t.me/bujajg" target="_blank" rel="noopener noreferrer">@bujajg</a></span>
+        <svg width="14" height="14" viewBox="0 0 12 12" fill="#7aa7ff" aria-hidden="true"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4V0z"/></svg>
+      </footer>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       CUSTOM UPLOADED TEMPLATE IFRAME VIEW
+       ===================================================================== -->
+  <iframe id="custom-template-frame" class="custom-template-frame hidden" title="Custom Template Preview"></iframe>
+
+  <!-- =====================================================================
+       Y2K LOVE PAGE VIEW (Exact User Design, Fully Customizable)
+       ===================================================================== -->
+  <div id="y2k-view" class="y2k-theme-root hidden pb-24">
+    <header class="sticky top-0 z-40 px-3 pt-3 sm:px-6">
+      <div class="max-w-6xl mx-auto y2k-card overflow-hidden">
+        <div class="bg-[#ccff00] px-3 py-2.5 sm:px-5 flex flex-wrap items-center justify-between gap-2">
+          <a href="#y2k-home" class="flex items-center gap-2 bg-white border-2 border-[#1a1a1a] rounded-full px-3 py-1 shadow-[2px_2px_0_#1a1a1a]">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 12 12" fill="#ff3e9d" aria-hidden="true">
+              <path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/>
+            </svg>
+            <span id="y2k-brand-text" class="font-pixel text-[10px] sm:text-xs font-bold tracking-tight text-[#1a1a1a]">FOR MY FAV HUMAN</span>
+          </a>
+
+          <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <a href="#y2k-home" class="y2k-pill bg-[#ff6bb5] text-[#1a1a1a] rounded-full px-2.5 py-1 font-pixel text-[9px] sm:text-[10px] font-bold">HOME</a>
+            <a href="#ten-things" class="y2k-pill bg-white text-[#1a1a1a] rounded-full px-2.5 py-1 font-pixel text-[9px] sm:text-[10px] font-bold">10 THINGS</a>
+            <a href="#playlist" class="y2k-pill bg-white text-[#1a1a1a] rounded-full px-2.5 py-1 font-pixel text-[9px] sm:text-[10px] font-bold">PLAYLIST</a>
+            <a href="#love-notes" class="y2k-pill bg-white text-[#1a1a1a] rounded-full px-2.5 py-1 font-pixel text-[9px] sm:text-[10px] font-bold">LOVE NOTES</a>
+            <a href="#guestbook" class="y2k-pill bg-white text-[#1a1a1a] rounded-full px-2.5 py-1 font-pixel text-[9px] sm:text-[10px] font-bold">GUESTBOOK</a>
+          </nav>
+
+          <div class="hidden md:flex items-center gap-2">
+            <span class="bg-[#1a1a1a] text-[#ccff00] rounded-full px-2.5 py-1 font-pixel text-[9px] flex items-center gap-1.5">
+              <svg class="w-2.5 h-2.5" viewBox="0 0 8 8" fill="#ccff00" aria-hidden="true">
+                <rect x="2" y="1" width="4" height="6"/>
+                <rect x="1" y="2" width="6" height="4"/>
+              </svg>
+              ONLINE 24/7
+            </span>
+            <span class="bg-[#ff3e9d] text-white border-2 border-[#1a1a1a] rounded-full px-2.5 py-1 font-pixel text-[9px] font-bold">
+              LOVE: 100%
+            </span>
+          </div>
+        </div>
+
+        <div class="bg-[#1a1a1a] text-[#ccff00] border-t-2 border-[#1a1a1a] py-1.5 marquee-wrapper font-pixel text-[10px]">
+          <div class="marquee-track">
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-3 h-3" viewBox="0 0 12 12" fill="#ff6bb5" aria-hidden="true"><path d="M5 0h2v3h3v2H7v3H5V5H2V3h3V0z"/></svg>
+              WELCOME TO OUR LITTLE Y2K CORNER OF THE INTERNET
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-3 h-3" viewBox="0 0 12 12" fill="#ccff00" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+              CURRENT MOOD: STILL OBSESSED WITH YOU
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-3 h-3" viewBox="0 0 12 12" fill="#ff6bb5" aria-hidden="true"><path d="M6 0l1.8 4H12L8.6 6.8 9.8 11 6 8.5 2.2 11l1.2-4.2L0 4h4.2L6 0z"/></svg>
+              STATUS: <span class="y2k-days-inline">730</span> DAYS OF SMILES &amp; MEMORIES
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-3 h-3" viewBox="0 0 12 12" fill="#ff6bb5" aria-hidden="true"><path d="M5 0h2v3h3v2H7v3H5V5H2V3h3V0z"/></svg>
+              WELCOME TO OUR LITTLE Y2K CORNER OF THE INTERNET
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-3 h-3" viewBox="0 0 12 12" fill="#ccff00" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+              CURRENT MOOD: STILL OBSESSED WITH YOU
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-3 h-3" viewBox="0 0 12 12" fill="#ff6bb5" aria-hidden="true"><path d="M6 0l1.8 4H12L8.6 6.8 9.8 11 6 8.5 2.2 11l1.2-4.2L0 4h4.2L6 0z"/></svg>
+              STATUS: <span class="y2k-days-inline">730</span> DAYS OF SMILES &amp; MEMORIES
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="y2k-home" class="max-w-6xl mx-auto px-3 sm:px-6 mt-8 space-y-10">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="nokia-body w-full max-w-[310px] p-5 relative">
+            <div class="flex justify-center gap-2 mb-3">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#1a1a1a]"></span>
+              <span class="w-4 h-2.5 rounded-full bg-[#1a1a1a]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#1a1a1a]"></span>
+            </div>
+            <div class="text-center font-pixel text-[11px] tracking-[0.25em] text-[#1a1a1a] font-bold mb-2">NOKIA</div>
+
+            <div class="nokia-screen-bezel p-2">
+              <div class="w-full aspect-[4/4.3] rounded-xl overflow-hidden bg-[#1a1a1a] border-2 border-[#1a1a1a] flex flex-col">
+                <div class="bg-[#1a1a1a] border-b border-[#333] px-2 py-1.5 flex items-center justify-between text-[8px] font-pixel text-[#ccff00] shrink-0">
+                  <span class="flex items-center gap-1">
+                    <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="#ccff00" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+                    LOVE
+                  </span>
+                  <div class="flex gap-1">
+                    <button type="button" id="tabPhotoBtn" class="px-1.5 py-0.5 rounded bg-[#ccff00] text-[#1a1a1a] font-bold cursor-pointer">PHOTO</button>
+                    <button type="button" id="tabChatBtn" class="px-1.5 py-0.5 rounded bg-[#333333] text-white cursor-pointer">CHAT</button>
+                  </div>
+                  <span>100%</span>
+                </div>
+
+                <div id="nokiaPhotoTab" class="relative flex-1 overflow-hidden bg-[#ffe0ef]">
+                  <img
+                    id="nokiaPhoto"
+                    src="https://i.pinimg.com/736x/d4/a5/81/d4a5813cb0aecaacb0b4931e96b489b8.jpg"
+                    onerror="this.src='https://placehold.co/400x430/ffe0ef/ff3e9d?text=MY+FAV+GIRL'"
+                    alt="My Favorite"
+                    class="w-full h-full object-cover contrast-105"
+                  />
+                </div>
+
+                <div id="nokiaChatTab" class="hidden flex-1 flex-col bg-[#e2ff99] text-[#1a1a1a] overflow-hidden">
+                  <div id="nokiaChatMessages" class="flex-1 overflow-y-auto p-2 space-y-1.5 text-[11px] leading-snug no-scrollbar">
+                    <div class="flex justify-start">
+                      <div class="bg-white border border-[#1a1a1a] rounded-lg rounded-tl-none px-2 py-1 max-w-[85%] shadow-[1px_1px_0_#1a1a1a]">
+                        hai sayang, lagi ngapain?
+                      </div>
+                    </div>
+                    <div class="flex justify-end">
+                      <div class="bg-[#ff3e9d] text-white border border-[#1a1a1a] rounded-lg rounded-tr-none px-2 py-1 max-w-[85%] shadow-[1px_1px_0_#1a1a1a]">
+                        lagi mikirin kamu hehe
+                      </div>
+                    </div>
+                  </div>
+                  <div id="nokiaTyping" class="hidden px-2 py-0.5 text-[9px] font-pixel text-[#e60073] bg-[#f1ffc9]">
+                    lagi ngetik...
+                  </div>
+                  <div class="flex gap-1 overflow-x-auto px-1.5 py-1 bg-[#ccff00] border-t border-[#1a1a1a] shrink-0 no-scrollbar">
+                    <button type="button" data-template="Kangen banget" class="chat-template-btn whitespace-nowrap bg-white border border-[#1a1a1a] rounded-full px-2 py-0.5 text-[9px] font-bold hover:bg-[#ff6bb5] hover:text-white transition cursor-pointer">Kangen banget</button>
+                    <button type="button" data-template="Jangan lupa makan ya" class="chat-template-btn whitespace-nowrap bg-white border border-[#1a1a1a] rounded-full px-2 py-0.5 text-[9px] font-bold hover:bg-[#ff6bb5] hover:text-white transition cursor-pointer">Jangan lupa makan ya</button>
+                    <button type="button" data-template="Hari ini capek ga?" class="chat-template-btn whitespace-nowrap bg-white border border-[#1a1a1a] rounded-full px-2 py-0.5 text-[9px] font-bold hover:bg-[#ff6bb5] hover:text-white transition cursor-pointer">Hari ini capek ga?</button>
+                    <button type="button" data-template="Love u banyak-banyak" class="chat-template-btn whitespace-nowrap bg-white border border-[#1a1a1a] rounded-full px-2 py-0.5 text-[9px] font-bold hover:bg-[#ff6bb5] hover:text-white transition cursor-pointer">Love u banyak-banyak</button>
+                  </div>
+                  <div class="flex items-center gap-1 p-1 bg-[#1a1a1a] shrink-0">
+                    <input type="text" id="nokiaChatInput" placeholder="Ketik pesan..." class="flex-1 min-w-0 bg-white text-[#1a1a1a] text-[11px] px-2 py-1 rounded border border-[#ccff00] focus:outline-none" />
+                    <button type="button" id="nokiaSendBtn" class="bg-[#ccff00] text-[#1a1a1a] font-pixel text-[8px] font-bold px-2 py-1 rounded border border-white hover:bg-[#ff3e9d] hover:text-white transition shrink-0 cursor-pointer">SEND</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between gap-2 px-1">
+              <button type="button" id="nokiaPhotoKey" class="nokia-key flex-1 h-10 rounded-full flex items-center justify-center font-pixel text-[9px] text-[#1a1a1a] font-bold">PHOTO</button>
+              <button type="button" id="nokiaOkKey" class="nokia-key w-20 h-14 rounded-[45%_45%_50%_50%] flex flex-col items-center justify-center text-[#1a1a1a]">
+                <svg class="w-4 h-4" viewBox="0 0 12 12" fill="#1a1a1a" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+                <span class="font-pixel text-[8px] font-bold">OK</span>
+              </button>
+              <button type="button" id="nokiaChatKey" class="nokia-key flex-1 h-10 rounded-full flex items-center justify-center font-pixel text-[9px] text-[#1a1a1a] font-bold">CHAT</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mt-3 px-2">
+              <button type="button" data-freq="523" class="nokia-num-key nokia-key h-7 rounded-full flex items-center justify-center font-pixel text-[9px]">1</button>
+              <button type="button" data-freq="587" class="nokia-num-key nokia-key h-7 rounded-full flex items-center justify-center font-pixel text-[9px]">2 ABC</button>
+              <button type="button" data-freq="659" class="nokia-num-key nokia-key h-7 rounded-full flex items-center justify-center font-pixel text-[9px]">3 DEF</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 text-center lg:text-left space-y-5">
+          <div class="inline-flex items-center gap-2 bg-[#ccff00] border-3 border-[#1a1a1a] rounded-full px-4 py-1.5 shadow-[4px_4px_0_#1a1a1a]" style="border-width:3px;">
+            <svg class="w-4 h-4" viewBox="0 0 12 12" fill="#ff3e9d" aria-hidden="true"><path d="M6 0l1.8 4H12L8.6 6.8 9.8 11 6 8.5 2.2 11l1.2-4.2L0 4h4.2L6 0z"/></svg>
+            <span id="y2k-dear-badge" class="font-pixel text-xs sm:text-sm font-bold text-[#1a1a1a]">DEAR MY FAVORITE</span>
+            <svg class="w-4 h-4" viewBox="0 0 12 12" fill="#ff3e9d" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+          </div>
+
+          <div class="y2k-card p-6 sm:p-8 bg-white relative">
+            <h1 class="font-black text-4xl sm:text-6xl leading-[0.95] tracking-tight text-[#1a1a1a]">
+              <span class="inline-block bg-[#ccff00] px-2.5 py-0.5 rounded-lg border-2 border-[#1a1a1a] mr-1">10</span>
+              <span class="text-[#ff3e9d]">things</span><br />
+              <span>I Love</span><br />
+              <span>about</span>
+              <span class="text-[#ff3e9d]">you</span>
+            </h1>
+            <p id="y2k-tagline" class="mt-4 text-sm sm:text-base font-medium text-[#333] max-w-md mx-auto lg:mx-0">
+              One of the 10 things I love about today is having you here in my life. Thank you for making every single moment brighter.
+            </p>
+
+            <div class="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+              <button type="button" id="openSecretNoteBtn" class="y2k-pill bg-[#ccff00] text-[#1a1a1a] rounded-xl px-5 py-3 font-pixel text-xs font-bold flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 12 12" fill="#1a1a1a" aria-hidden="true"><path d="M1 2h10v8H1V2zm1 1v1l4 2.5L10 4V3H2zm0 2v4h8V5L6 7.5 2 5z"/></svg>
+                OPEN SECRET NOTE
+              </button>
+              <a href="#ten-things" class="y2k-pill bg-[#ff6bb5] text-[#1a1a1a] rounded-xl px-5 py-3 font-pixel text-xs font-bold flex items-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 12 12" fill="#1a1a1a" aria-hidden="true"><path d="M5 0h2v3h3v2H7v3H5V5H2V3h3V0z"/></svg>
+                EXPLORE CARDS
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div id="playlist" class="y2k-card overflow-hidden">
+          <div class="window-header px-4 py-2 flex items-center justify-between">
+            <span class="font-pixel text-[10px] font-bold flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 12 12" fill="#1a1a1a" aria-hidden="true"><path d="M4 1h6v7H9V3H5v6H4V1zM2 8h3v2H2V8zm5-1h3v2H7V7z"/></svg>
+              TRACK 01: OUR PLAYLIST
+            </span>
+            <span class="w-3 h-3 rounded-sm bg-[#ff3e9d] border-2 border-[#1a1a1a]"></span>
+          </div>
+          <div class="p-5 flex flex-col sm:flex-row items-center gap-5">
+            <div id="cdDisc" class="cd-disc w-24 h-24 rounded-full flex items-center justify-center shrink-0 relative">
+              <div class="w-7 h-7 rounded-full bg-[#ff3e9d] border-2 border-[#1a1a1a]"></div>
+            </div>
+
+            <div class="flex-1 w-full space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div id="y2k-song-title" class="font-pixel text-xs font-bold text-[#1a1a1a]">OUR FAVORITE SONG.MP3</div>
+                  <div id="y2k-song-artist" class="text-xs font-medium text-[#555]">Side A &bull; Forever Repeat</div>
+                </div>
+                <div id="eqContainer" class="flex items-end gap-1 h-8">
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                </div>
+              </div>
+
+              <div class="w-full h-3.5 bg-white border-2 border-[#1a1a1a] rounded-full overflow-hidden">
+                <div id="musicProgress" class="h-full bg-[#ff3e9d] w-[30%] transition-all duration-300"></div>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <button type="button" id="playPauseBtn" class="y2k-pill bg-[#ccff00] text-[#1a1a1a] rounded-lg px-4 py-1.5 font-pixel text-[10px] font-bold flex items-center gap-1.5 cursor-pointer">
+                  <span id="playPauseLabel">PLAY</span>
+                </button>
+                <span id="musicTime" class="font-vt text-lg text-[#1a1a1a]">01:08 / 03:30</span>
+              </div>
+              <audio id="y2k-audio" preload="metadata"></audio>
+            </div>
+          </div>
+        </div>
+
+        <div id="love-notes" class="y2k-card overflow-hidden">
+          <div class="window-header px-4 py-2 flex items-center justify-between">
+            <span class="font-pixel text-[10px] font-bold flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 12 12" fill="#1a1a1a" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+              LOVE METER &amp; STATS
+            </span>
+            <span class="w-3 h-3 rounded-sm bg-[#ff3e9d] border-2 border-[#1a1a1a]"></span>
+          </div>
+          <div class="p-5 flex flex-col justify-between gap-4">
+            <div class="bg-[#1a1a1a] text-[#ccff00] rounded-xl p-4 flex items-center justify-between border-2 border-[#1a1a1a]">
+              <div>
+                <div class="font-pixel text-[9px] text-[#ff6bb5]">DAYS TOGETHER</div>
+                <div class="font-vt text-4xl leading-none mt-1"><span id="y2k-days-total">730</span> DAYS</div>
+              </div>
+              <div class="text-right">
+                <div class="font-pixel text-[9px] text-white">LOVE SENT</div>
+                <div id="loveCount" class="font-vt text-4xl leading-none mt-1 text-[#ccff00]">100</div>
+              </div>
+            </div>
+
+            <button type="button" id="sendLoveBtn" class="y2k-pill w-full bg-[#ff6bb5] text-[#1a1a1a] rounded-xl py-3 font-pixel text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 12 12" fill="#1a1a1a" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+              TAP TO SEND LOVE!
+              <svg class="w-4 h-4" viewBox="0 0 12 12" fill="#1a1a1a" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="ten-things" class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="y2k-things-heading" class="font-pixel text-lg sm:text-xl font-bold bg-[#ccff00] border-3 border-[#1a1a1a] px-4 py-2 rounded-xl shadow-[4px_4px_0_#1a1a1a] inline-flex items-center gap-2" style="border-width:3px;">
+            <svg class="w-5 h-5" viewBox="0 0 12 12" fill="#ff3e9d" aria-hidden="true"><path d="M6 0l1.8 4H12L8.6 6.8 9.8 11 6 8.5 2.2 11l1.2-4.2L0 4h4.2L6 0z"/></svg>
+            10 THINGS I LOVE ABOUT YOU
+          </h2>
+          <span class="bg-white border-2 border-[#1a1a1a] rounded-full px-3 py-1 font-pixel text-[10px] font-bold">TAP EACH CARD TO FLIP</span>
+        </div>
+
+        <div id="flipCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+      </section>
+
+      <section id="guestbook" class="y2k-card overflow-hidden">
+        <div class="window-header px-4 py-2 flex items-center justify-between">
+          <span class="font-pixel text-[10px] font-bold flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 12 12" fill="#1a1a1a" aria-hidden="true"><path d="M1 1h10v8H4l-3 2V1zm2 2v1h6V3H3zm0 2v1h4V5H3z"/></svg>
+            RETRO GUESTBOOK
+          </span>
+          <span class="font-pixel text-[9px] bg-[#1a1a1a] text-[#ccff00] px-2 py-0.5 rounded">PUBLIC BOARD</span>
+        </div>
+        <div class="p-5 sm:p-6 space-y-5">
+          <form id="guestbookForm" class="flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              id="guestbookInput"
+              maxlength="120"
+              placeholder="Write a sweet little note..."
+              class="flex-1 bg-white border-2 border-[#1a1a1a] rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#ff3e9d]"
+            />
+            <button type="submit" class="y2k-pill bg-[#ccff00] text-[#1a1a1a] rounded-xl px-6 py-2.5 font-pixel text-xs font-bold cursor-pointer">
+              POST NOTE
+            </button>
+          </form>
+
+          <div id="guestbookList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="bg-[#ffe0ef] border-2 border-[#1a1a1a] rounded-xl p-3 shadow-[3px_3px_0_#1a1a1a]">
+              <div class="font-pixel text-[9px] text-[#ff3e9d] mb-1">FROM: YOUR #1 FAN</div>
+              <p class="text-sm font-medium">You make every ordinary day feel like a movie.</p>
+            </div>
+            <div class="bg-[#e8ff99] border-2 border-[#1a1a1a] rounded-xl p-3 shadow-[3px_3px_0_#1a1a1a]">
+              <div class="font-pixel text-[9px] text-[#1a1a1a] mb-1">FROM: ME</div>
+              <p class="text-sm font-medium">Forever grateful that our paths crossed.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="secretNoteModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="y2k-card w-full max-w-md overflow-hidden">
+        <div class="window-header px-4 py-2.5 flex items-center justify-between">
+          <span class="font-pixel text-[10px] font-bold">SECRET_LETTER.TXT</span>
+          <button type="button" id="closeSecretNoteBtn" class="bg-[#ff3e9d] text-white border-2 border-[#1a1a1a] rounded px-2 py-0.5 font-pixel text-[10px] font-bold cursor-pointer">
+            X
+          </button>
+        </div>
+        <div class="p-6 bg-white space-y-4 text-center">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#ffe0ef] border-2 border-[#1a1a1a]">
+            <svg class="w-6 h-6" viewBox="0 0 12 12" fill="#ff3e9d" aria-hidden="true"><path d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg>
+          </div>
+          <h3 id="y2k-secret-title" class="font-pixel text-sm font-bold text-[#1a1a1a]">A LITTLE NOTE FOR YOU</h3>
+          <div id="y2k-secret-body" class="text-sm leading-relaxed text-[#333] space-y-2"></div>
+          <button type="button" id="closeSecretNoteFooterBtn" class="y2k-pill bg-[#ccff00] text-[#1a1a1a] rounded-xl px-5 py-2 font-pixel text-xs font-bold cursor-pointer">
+            CLOSE LETTER
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Control Pill (Hidden in Published View & Home Gallery) -->
+  <div id="floating-toolbar" class="floating-toolbar hidden">
+    <button id="back-to-home-btn" type="button" class="pill-btn" title="Back to Templates">
+      ← Templates
+    </button>
+    <button id="open-projects-btn" type="button" class="pill-btn" title="My Archives">
+      Archives <span id="projects-count-badge" class="count-badge">1</span>
+    </button>
+    <div class="toolbar-actions">
+      <button id="toggle-inline-edit-btn" type="button" class="pill-btn" title="Klik teks/foto di halaman untuk edit langsung">Edit Langsung</button>
+      <button id="toggle-preview-btn" type="button" class="pill-btn">Preview</button>
+      <button id="open-editor-btn" type="button" class="pill-btn pill-primary">Customize</button>
+    </div>
+  </div>
+
+  <!-- Quick Image Replace Modal (for Edit Langsung) -->
+  <div id="img-swap-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel" style="max-width:420px;">
+      <div class="modal-header">
+        <div>
+          <h2>Ganti Foto</h2>
+          <p class="editor-sub">Tempel link URL gambar atau upload foto dari galeri.</p>
+        </div>
+        <button id="close-img-swap-btn" type="button" class="icon-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="inp-swap-url">URL Gambar</label>
+          <input type="text" id="inp-swap-url" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label for="file-swap-img">Atau Upload dari HP / Laptop</label>
+          <input type="file" id="file-swap-img" accept="image/*" class="file-input" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="swap-crop-btn" type="button" class="btn-secondary" style="flex:1;">✂ Atur Posisi</button>
+          <button id="apply-img-swap-btn" type="button" class="btn-primary" style="flex:1.4;">Simpan Foto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exit Preview Floating Button -->
+  <button id="exit-preview-btn" type="button" class="exit-preview-btn hidden">
+    Back to Editor
+  </button>
+
+  <!-- Archives / Projects Manager Modal -->
+  <div id="projects-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2>My Archives</h2>
+          <p class="editor-sub">Manage all your drafts &amp; published links (supports 100+ archives).</p>
+        </div>
+        <button id="close-projects-btn" type="button" class="icon-close" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="projects-list-head">
+          <h3>Saved Archives (<span id="projects-total-text">0</span>)</h3>
+          <input type="text" id="search-projects-inp" placeholder="Search archives or /slug..." />
+        </div>
+        <div id="projects-list" class="projects-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Small Template Watermark Pill (Shown on Templates & Published Pages) -->
+  <div id="duo-wm-pill" class="duo-wm-pill hidden"></div>
+
+  <!-- Join Telegram Channel Gate Modal (Before Create) -->
+  <div id="join-gate-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel" style="max-width:440px;">
+      <div class="modal-header">
+        <div>
+          <h2>Join Channel Dulu ♥</h2>
+          <p class="editor-sub">Wajib subscribe channel Telegram sebelum membuat template.</p>
+        </div>
+        <button id="close-join-gate-btn" type="button" class="icon-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <p style="font-size:13.5px;color:#3f3f46;margin:0 0 16px;">
+          Klik tombol di bawah untuk join channel <strong id="join-channel-label">@kurapzka</strong>, lalu lanjutkan buat halamanmu!
+        </p>
+        <a
+          id="join-channel-link"
+          href="https://t.me/bujajg"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary full-w"
+          style="display:block;text-decoration:none;margin-bottom:10px;background:#2aabee;border-color:#2aabee;"
+        >
+          1. Join Channel Telegram ↗
+        </a>
+        <button id="confirm-join-btn" type="button" class="btn-secondary full-w" disabled>
+          2. Saya Sudah Join, Lanjut Create ♥
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Modal (Upload & Delete Templates) -->
+  <div id="admin-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2>Admin Dashboard</h2>
+          <p class="editor-sub">Upload new HTML templates or delete existing ones.</p>
+        </div>
+        <button id="close-admin-btn" type="button" class="icon-close" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Admin Lock Screen (Shown until PIN 020820 is verified) -->
+        <div id="admin-lock-screen" class="share-card" style="text-align:center;">
+          <h3>Admin Access</h3>
+          <p>Masukkan password admin untuk membuka dashboard upload &amp; kelola template.</p>
+          <div class="form-group">
+            <input type="password" id="inp-admin-pin" placeholder="Masukkan Password Admin" autocomplete="off" style="text-align:center;" />
+          </div>
+          <div id="ts-admin-widget" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 10px;background:#fff;border:1.5px solid #1a1a1a;border-radius:10px;padding:8px 12px;">
+            <span style="font-size:12.5px;font-weight:700;">🤖 Anti-Robot: <span id="adm-human-q">...</span></span>
+            <input type="text" id="adm-human-ans" inputmode="numeric" placeholder="Jawab" style="width:76px;padding:5px 8px;border:1.5px solid #1a1a1a;border-radius:8px;text-align:center;font-weight:700;" />
+            <button type="button" id="adm-human-refresh" class="mini-btn" title="Ganti soal">↻</button>
+          </div>
+          <p id="admin-lock-error" class="slug-status is-err"></p>
+          <button id="admin-unlock-btn" type="button" class="btn-primary full-w">Buka Admin</button>
+        </div>
+
+        <!-- Admin Content (Hidden until unlocked) -->
+        <div id="admin-content" class="hidden">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;padding-bottom:12px;border-bottom:1.5px solid #e4e4e7;">
+            <div id="admin-cat-tabs" style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="mini-btn primary admin-cat-btn" data-admin-tab="adm-tab-monitor">📊 Monitoring</button>
+              <button type="button" class="mini-btn admin-cat-btn" data-admin-tab="adm-tab-templates">🎨 Templates</button>
+              <button type="button" class="mini-btn admin-cat-btn" data-admin-tab="adm-tab-feedback">💬 Saran &amp; Kritik</button>
+              <button type="button" class="mini-btn admin-cat-btn" data-admin-tab="adm-tab-bot">🤖 Bot &amp; Broadcast</button>
+              <button type="button" class="mini-btn admin-cat-btn" data-admin-tab="adm-tab-settings">⚙️ Settings &amp; QRIS</button>
+            </div>
+            <button id="admin-lock-btn" type="button" class="mini-btn danger">🔒 Kunci Admin</button>
+          </div>
+
+          <div id="adm-tab-monitor" class="admin-pane">
+            <div class="projects-list-head">
+              <h3>Monitoring Create &amp; Link (<span id="admin-pages-count">0</span>)</h3>
+              <button id="admin-refresh-stats-btn" type="button" class="mini-btn">Refresh</button>
+            </div>
+            <p id="admin-creations-summary" style="font-size:12px;color:#52525b;margin:0 0 8px;"></p>
+            <div id="admin-theme-leaderboard" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+            <div id="admin-monitor-tabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+            <input type="text" id="admin-pages-search" placeholder="Cari keyword slug, nama, atau tema..." style="width:100%;padding:8px 11px;border:1.5px solid #1a1a1a;border-radius:10px;font-size:12.5px;margin-bottom:10px;background:#fff;" />
+            <div id="admin-pages-list" class="projects-list" style="margin-bottom:10px;max-height:380px;overflow-y:auto;"></div>
+            <div id="admin-pages-pagination" style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;"></div>
+          </div>
+
+          <div id="adm-tab-templates" class="admin-pane hidden">
+            <fieldset class="editor-fieldset">
+              <legend>Kategori Galeri (Bucin, Birthday, Price List, RNK, dll)</legend>
+              <div id="admin-gallery-cats-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+              <div style="display:flex;gap:8px;">
+                <input type="text" id="inp-new-gallery-cat" placeholder="Tambah kategori baru (cth: Undangan, Game)..." style="flex:1;padding:7px 10px;border:1px solid #d4d4d8;border-radius:8px;font-size:12.5px;" />
+                <button id="add-gallery-cat-btn" type="button" class="mini-btn primary">+ Tambah</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="editor-fieldset">
+              <legend>Upload New Template</legend>
+              <div class="form-row" id="grp-profile-row">
+                <div class="form-group">
+                  <label for="inp-tpl-name">Template Name</label>
+                  <input type="text" id="inp-tpl-name" placeholder="e.g. Pastel Diary" />
+                </div>
+                <div class="form-group">
+                  <label for="inp-tpl-category">Kategori</label>
+                  <select id="inp-tpl-category"></select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="inp-tpl-desc">Short Description</label>
+                <input type="text" id="inp-tpl-desc" placeholder="e.g. Cute pastel diary with photo gallery" />
+              </div>
+              <div class="form-group">
+                <label>Cover Image (URL, Upload, Drag &amp; Drop, atau Paste Ctrl+V)</label>
+                <input type="text" id="inp-tpl-cover" placeholder="https://... atau paste gambar (Ctrl+V)" />
+                <div id="tpl-cover-dropzone" tabindex="0" style="margin-top:8px;border:2px dashed #d4d4d8;border-radius:12px;padding:12px;text-align:center;background:#fafafa;cursor:pointer;transition:border-color 0.15s,background 0.15s;">
+                  <p id="tpl-cover-drop-text" style="margin:0;font-size:12px;color:#52525b;">Tarik &amp; lepas gambar di sini, klik pilih file, atau tekan <strong>Ctrl+V</strong></p>
+                  <img id="tpl-cover-preview" src="" alt="Cover preview" class="hidden" style="margin:8px auto 0;max-height:110px;border-radius:8px;border:1.5px solid #1a1a1a;object-fit:cover;" />
+                </div>
+                <input type="file" id="file-tpl-cover" accept="image/*" class="file-input hidden" />
+              </div>
+              <div class="form-group">
+                <label>Template HTML File (Upload .html or Paste Code)</label>
+                <input type="file" id="file-tpl-html" accept=".html,text/html" class="file-input" />
+                <textarea id="inp-tpl-html" rows="5" placeholder="<!DOCTYPE html>..." style="margin-top:8px;font-family:monospace;font-size:11.5px;"></textarea>
+              </div>
+              <p id="admin-status-msg" class="slug-status"></p>
+              <button id="upload-tpl-btn" type="button" class="btn-primary full-w">Upload Template</button>
+            </fieldset>
+
+            <div class="projects-list-head" style="margin-top:16px;">
+              <h3>Active Templates</h3>
+            </div>
+            <div id="admin-templates-list" class="projects-list"></div>
+          </div>
+
+          <div id="adm-tab-feedback" class="admin-pane hidden">
+            <div class="projects-list-head">
+              <h3>Saran &amp; Kritik Masuk (<span id="admin-feedback-count">0</span>)</h3>
+            </div>
+            <div id="admin-feedback-list" class="projects-list" style="max-height:420px;overflow-y:auto;"></div>
+          </div>
+
+          <div id="adm-tab-bot" class="admin-pane hidden">
+            <fieldset class="editor-fieldset">
+              <legend>Hubungkan Bot Telegram (@BotFather)</legend>
+              <div class="form-group">
+                <label for="adm-bot-token">Bot Token dari @BotFather</label>
+                <input type="password" id="adm-bot-token" placeholder="123456:ABC-DEF... (kosongkan jika sudah diset)" autocomplete="off" />
+                <p style="margin:5px 0 0;font-size:11px;color:#71717a;line-height:1.45;">
+                  1. Buat bot di <strong>@BotFather</strong> → copy Token-nya ke sini.<br/>
+                  2. Masukkan bot sebagai <strong>Admin</strong> di channel kamu (<code id="adm-bot-ch">@kurapzka</code>) agar wajib join channel jalan otomatis.<br/>
+                  3. Klik tombol di bawah untuk menyambungkan bot + Mini App sekaligus!
+                </p>
+              </div>
+              <p id="adm-bot-setup-msg" class="slug-status"></p>
+              <button id="adm-bot-setup-btn" type="button" class="btn-primary full-w">Aktifkan &amp; Sambungkan Bot</button>
+            </fieldset>
+
+            <fieldset class="editor-fieldset" style="margin-top:14px;">
+              <legend>Broadcast ke Semua User Bot (<span id="adm-bot-users-count">0</span> user)</legend>
+              <div class="form-group">
+                <label for="adm-bc-msg">Pesan Broadcast</label>
+                <textarea id="adm-bc-msg" rows="4" placeholder="Halo semua! Ada template baru nih di bujajg.my.id ✨"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="adm-bc-btn-text">Teks Tombol (Opsional)</label>
+                  <input type="text" id="adm-bc-btn-text" placeholder="Cek Sekarang ↗" />
+                </div>
+                <div class="form-group">
+                  <label for="adm-bc-btn-url">Link Tombol (Opsional)</label>
+                  <input type="text" id="adm-bc-btn-url" placeholder="https://bujajg.my.id" />
+                </div>
+              </div>
+              <p id="adm-bc-status" class="slug-status"></p>
+              <button id="adm-bc-send-btn" type="button" class="btn-primary full-w">Kirim Broadcast Sekarang</button>
+            </fieldset>
+          </div>
+
+          <div id="adm-tab-settings" class="admin-pane hidden">
+            <fieldset class="editor-fieldset">
+              <legend>Watermark, Join Channel &amp; QRIS Settings</legend>
+              <div class="form-row" id="grp-profile-row">
+                <div class="form-group">
+                  <label for="inp-set-owner">Owner Handle</label>
+                  <input type="text" id="inp-set-owner" placeholder="@bujajg" />
+                </div>
+                <div class="form-group">
+                  <label for="inp-set-channel">Channel Handle</label>
+                  <input type="text" id="inp-set-channel" placeholder="@namachannel" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="inp-set-url">Link Channel Telegram</label>
+                <input type="text" id="inp-set-url" placeholder="https://t.me/namachannel" />
+              </div>
+              <div class="form-group">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                  <input type="checkbox" id="inp-set-reqjoin" /> Wajib Join Channel sebelum Create
+                </label>
+              </div>
+              <div class="form-group">
+                <label for="inp-set-donatetext">Pesan Donasi QRIS</label>
+                <input type="text" id="inp-set-donatetext" placeholder="Makasih banyak sudah support Duo Space! Scan QRIS di bawah ini ya ✨" />
+              </div>
+              <div class="form-group">
+                <label>Gambar QRIS Donasi (URL, Upload, Drag &amp; Drop, atau Ctrl+V)</label>
+                <input type="text" id="inp-set-qris" placeholder="https://... atau upload/paste gambar QRIS" />
+                <div id="qris-dropzone" tabindex="0" style="margin-top:8px;border:2px dashed #d4d4d8;border-radius:12px;padding:10px;text-align:center;background:#fafafa;cursor:pointer;">
+                  <p style="margin:0;font-size:12px;color:#52525b;">Tarik &amp; lepas gambar QRIS, klik pilih file, atau fokus di sini lalu <strong>Ctrl+V</strong></p>
+                  <img id="qris-set-preview" src="" alt="QRIS Preview" class="hidden" style="margin:8px auto 0;max-height:140px;border-radius:8px;border:1.5px solid #1a1a1a;object-fit:contain;background:#fff;" />
+                </div>
+                <input type="file" id="file-set-qris" accept="image/*" class="file-input hidden" />
+              </div>
+              <p id="admin-settings-msg" class="slug-status"></p>
+              <button id="save-settings-btn" type="button" class="btn-secondary full-w">Simpan Settings</button>
+            </fieldset>
+
+            <fieldset class="editor-fieldset" style="margin-top:14px;">
+              <legend>Telegram Mini App (Wajib Join Channel)</legend>
+              <div class="form-group">
+                <label>Link Mini App untuk @BotFather</label>
+                <input type="text" readonly value="https://bujajg.my.id/mini" onclick="this.select()" />
+              </div>
+              <div class="form-group">
+                <label for="inp-set-bottoken">Telegram Bot Token (<span id="bot-token-status">Belum diset</span>)</label>
+                <input type="password" id="inp-set-bottoken" placeholder="Paste token dari @BotFather (kosongkan jika tidak ubah)" autocomplete="off" />
+                <p style="margin:5px 0 0;font-size:11px;color:#71717a;line-height:1.45;">
+                  1. Buat bot di <strong>@BotFather</strong> &amp; set WebApp URL ke <code>https://bujajg.my.id/mini</code>.<br/>
+                  2. Masukkan bot sebagai <strong>Admin</strong> di channel kamu agar cek join otomatis 100% akurat.<br/>
+                  3. Paste Bot Token di atas lalu klik <strong>Simpan Settings</strong>.
+                </p>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customizer Drawer -->
+  <aside id="editor-drawer" class="editor-drawer" aria-hidden="true">
+    <div class="editor-header">
+      <div>
+        <h2>Customize Page</h2>
+        <p class="editor-sub">Changes save automatically in your browser.</p>
+      </div>
+      <button id="close-editor-btn" type="button" class="icon-close" aria-label="Close">✕</button>
+    </div>
+
+    <nav class="editor-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="tab-profile">Profile</button>
+      <button type="button" class="tab-btn" data-tab="tab-content">Content</button>
+      <button type="button" class="tab-btn" data-tab="tab-share">Publish</button>
+    </nav>
+
+    <div class="editor-body">
+      <div id="tab-profile" class="tab-pane active">
+        <div class="share-card hidden" id="grp-rnk-admin-shortcut" style="margin-bottom:14px;">
+          <h3>👑 Dashboard Admin Khusus RNK</h3>
+          <p style="line-height:1.5;margin-bottom:10px;">
+            <strong>Cara pakai:</strong><br/>
+            1. Klik tombol di bawah untuk edit profil, foto, tambah/edit/<strong>hapus review</strong>.<br/>
+            2. Pengunjung biasa <strong>tidak bisa hapus review</strong> — hanya kamu yang pegang <strong>PIN Admin</strong> (default: <code>1234</code>).<br/>
+            3. Di halaman live nanti, klik tombol <strong>⚙ Admin RNK</strong> di bagian atas kanan &amp; masukkan PIN untuk hapus review.
+          </p>
+          <button id="open-rnk-admin-btn" type="button" class="btn-primary full-w">Buka Dashboard Admin RNK</button>
+        </div>
+
+        <div id="grp-lovetv-profile" class="hidden">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ltv-inp-brand">Brand Panel TV</label>
+              <input type="text" id="ltv-inp-brand" placeholder="LOVE TV-88" />
+            </div>
+            <div class="form-group">
+              <label for="ltv-inp-tag">Tag Broadcast (CH 01)</label>
+              <input type="text" id="ltv-inp-tag" placeholder="SPECIAL BROADCAST" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="ltv-inp-heading">Judul Utama TV</label>
+            <input type="text" id="ltv-inp-heading" placeholder="OUR LOVE TV" />
+          </div>
+          <div class="form-group">
+            <label for="ltv-inp-intro-img">Foto Intro CH 01 (URL, pin.it, atau Upload)</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="ltv-inp-intro-img" placeholder="https://..." style="flex:1;" />
+              <button type="button" id="ltv-crop-intro-btn" class="mini-btn" style="white-space:nowrap;">✂ Posisi</button>
+            </div>
+            <input type="file" id="ltv-file-intro-img" accept="image/*" class="file-input" />
+          </div>
+          <div class="form-group">
+            <label for="ltv-inp-subtitles">Subtitle CC Berjalan (1 baris = 1 kalimat)</label>
+            <textarea id="ltv-inp-subtitles" rows="3" placeholder="Selamat datang di siaran 8-bit buat kamu..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="ltv-inp-audio">Link Lagu MP3 atau Upload Audio (Kosong = 8-bit bawaan)</label>
+            <input type="text" id="ltv-inp-audio" placeholder="https://.../lagu.mp3" />
+            <input type="file" id="ltv-file-audio" accept="audio/*" class="file-input" />
+          </div>
+          <div class="form-group">
+            <label for="ltv-inp-hint">Teks Hint Bawah TV</label>
+            <input type="text" id="ltv-inp-hint" />
+          </div>
+        </div>
+
+        <div id="grp-imess-profile" class="hidden">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="imess-inp-name">Nama Kontak</label>
+              <input type="text" id="imess-inp-name" placeholder="Sayang 🤍" />
+            </div>
+            <div class="form-group">
+              <label for="imess-inp-passcode">Passcode (6 Angka)</label>
+              <input type="text" id="imess-inp-passcode" maxlength="6" placeholder="123456" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="imess-inp-days">Days Together</label>
+              <input type="number" id="imess-inp-days" min="1" placeholder="128" />
+            </div>
+            <div class="form-group">
+              <label for="imess-inp-theme">Tema iMessage</label>
+              <select id="imess-inp-theme">
+                <option value="dark">Dark Mode iOS</option>
+                <option value="pink">Baby Pink Dark</option>
+                <option value="matcha">Matcha Night</option>
+                <option value="blue">iMessage Light</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;background:#fafafa;border:1.5px solid #e4e4e7;border-radius:10px;padding:8px 12px;">
+            <label for="imess-inp-magic" style="margin:0;font-size:12px;">Magic Typing (Auto ketik chat)</label>
+            <input type="checkbox" id="imess-inp-magic" checked style="width:18px;height:18px;" />
+          </div>
+          <div class="form-group">
+            <label for="imess-inp-avatar">Foto Profil / Avatar (URL, pin.it, atau Upload)</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="imess-inp-avatar" placeholder="https://..." style="flex:1;" />
+              <button type="button" id="imess-crop-avatar-btn" class="mini-btn" style="white-space:nowrap;">✂ Posisi</button>
+            </div>
+            <input type="file" id="imess-file-avatar" accept="image/*" class="file-input" />
+          </div>
+          <div class="form-group">
+            <label for="imess-inp-wallpaper">Wallpaper Lock &amp; Home Screen (URL, pin.it, atau Upload)</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="imess-inp-wallpaper" placeholder="https://..." style="flex:1;" />
+              <button type="button" id="imess-crop-wallpaper-btn" class="mini-btn" style="white-space:nowrap;">✂ Posisi</button>
+            </div>
+            <input type="file" id="imess-file-wallpaper" accept="image/*" class="file-input" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="imess-inp-songtitle">Judul Lagu (Widget)</label>
+              <input type="text" id="imess-inp-songtitle" placeholder="Lagu Kita" />
+            </div>
+            <div class="form-group">
+              <label for="imess-inp-songartist">Penyanyi</label>
+              <input type="text" id="imess-inp-songartist" placeholder="Midnight Love" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="imess-inp-audio">Link Lagu MP3 atau Upload Audio (Kosong = instrumen bawaan)</label>
+            <input type="text" id="imess-inp-audio" placeholder="https://.../lagu.mp3" />
+            <input type="file" id="imess-file-audio" accept="audio/*" class="file-input" />
+          </div>
+          <div class="form-group">
+            <label for="imess-inp-ftmain">Foto FaceTime Utama (URL, pin.it, atau Upload)</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="imess-inp-ftmain" placeholder="https://..." style="flex:1;" />
+              <button type="button" id="imess-crop-ftmain-btn" class="mini-btn" style="white-space:nowrap;">✂ Posisi</button>
+            </div>
+            <input type="file" id="imess-file-ftmain" accept="image/*" class="file-input" />
+          </div>
+          <div class="form-group">
+            <label for="imess-inp-ftpip">Foto FaceTime Kotak Kecil / PiP</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="imess-inp-ftpip" placeholder="https://..." style="flex:1;" />
+              <button type="button" id="imess-crop-ftpip-btn" class="mini-btn" style="white-space:nowrap;">✂ Posisi</button>
+            </div>
+            <input type="file" id="imess-file-ftpip" accept="image/*" class="file-input" />
+          </div>
+          <div class="form-group">
+            <label>Foto PAP Picker (3 Slot)</label>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input type="text" id="imess-inp-pap1" placeholder="PAP Slot 1 URL..." style="flex:1;" />
+                  <button type="button" id="imess-crop-pap1-btn" class="mini-btn">✂ Posisi</button>
+                </div>
+                <input type="file" id="imess-file-pap1" accept="image/*" class="file-input" />
+              </div>
+              <div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input type="text" id="imess-inp-pap2" placeholder="PAP Slot 2 URL..." style="flex:1;" />
+                  <button type="button" id="imess-crop-pap2-btn" class="mini-btn">✂ Posisi</button>
+                </div>
+                <input type="file" id="imess-file-pap2" accept="image/*" class="file-input" />
+              </div>
+              <div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input type="text" id="imess-inp-pap3" placeholder="PAP Slot 3 URL..." style="flex:1;" />
+                  <button type="button" id="imess-crop-pap3-btn" class="mini-btn">✂ Posisi</button>
+                </div>
+                <input type="file" id="imess-file-pap3" accept="image/*" class="file-input" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" id="grp-photo-1">
+          <label id="lbl-photo-1">Main / Nokia / Left Photo (URL or Upload)</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" id="inp-photo-single" placeholder="https://..." style="flex:1;" />
+            <button type="button" id="btn-crop-photo-1" class="mini-btn" title="Atur posisi &amp; zoom foto">✂ Posisi</button>
+          </div>
+          <input type="file" id="file-photo-single" accept="image/*" class="file-input" />
+        </div>
+
+        <div class="form-group" id="grp-photo-2">
+          <label id="lbl-photo-2">Second Photo — for Keychain Right Heart (Optional)</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" id="inp-photo-p2" placeholder="https://..." style="flex:1;" />
+            <button type="button" id="btn-crop-photo-2" class="mini-btn" title="Atur posisi &amp; zoom foto">✂ Posisi</button>
+          </div>
+          <input type="file" id="file-photo-p2" accept="image/*" class="file-input" />
+        </div>
+
+        <div class="form-group hidden" id="grp-photo-3">
+          <label id="lbl-photo-3">Puzzle Photo 3 (Bottom-Left)</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" id="inp-photo-p3" placeholder="https://..." style="flex:1;" />
+            <button type="button" id="btn-crop-photo-3" class="mini-btn" title="Atur posisi &amp; zoom foto">✂ Posisi</button>
+          </div>
+          <input type="file" id="file-photo-p3" accept="image/*" class="file-input" />
+        </div>
+
+        <div class="form-group hidden" id="grp-photo-4">
+          <label id="lbl-photo-4">Puzzle Photo 4 (Bottom-Right)</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" id="inp-photo-p4" placeholder="https://..." style="flex:1;" />
+            <button type="button" id="btn-crop-photo-4" class="mini-btn" title="Atur posisi &amp; zoom foto">✂ Posisi</button>
+          </div>
+          <input type="file" id="file-photo-p4" accept="image/*" class="file-input" />
+        </div>
+
+        <div class="form-row" id="grp-profile-row">
+          <div class="form-group">
+            <label id="lbl-date-label" for="inp-date-label">Top Navbar Brand</label>
+            <input type="text" id="inp-date-label" placeholder="FOR MY FAV HUMAN" />
+          </div>
+          <div class="form-group">
+            <label id="lbl-p2-name" for="inp-p2-name">Dear My ... Name</label>
+            <input type="text" id="inp-p2-name" placeholder="FAVORITE" />
+          </div>
+        </div>
+
+        <div class="form-group" id="grp-start-date">
+          <label id="lbl-start-date" for="inp-start-date">Anniversary / Start Date (Days Together)</label>
+          <input type="date" id="inp-start-date" />
+        </div>
+
+        <div class="form-group" id="grp-tagline">
+          <label id="lbl-tagline" for="inp-tagline">Hero Description</label>
+          <textarea id="inp-tagline" rows="3"></textarea>
+        </div>
+
+        <div class="form-group hidden" id="grp-mine-tg">
+          <label for="inp-mine-tg">Link / Username Telegram Order</label>
+          <input type="text" id="inp-mine-tg" placeholder="https://t.me/username atau @username" />
+        </div>
+
+        <div class="form-group hidden" id="grp-pl-channel">
+          <label for="inp-pl-channel">Link / Username Channel Telegram</label>
+          <input type="text" id="inp-pl-channel" placeholder="https://t.me/channel atau @channel" />
+        </div>
+      </div>
+
+      <div id="tab-content" class="tab-pane">
+        <div id="grp-lovetv-content" class="hidden">
+          <fieldset class="editor-fieldset">
+            <legend>CH 02 — Slideshow Kenangan</legend>
+            <div id="ltv-memories-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+            <button type="button" id="ltv-add-memory-btn" class="btn-secondary full-w" style="margin-top:10px;">+ Tambah Slide Kenangan</button>
+          </fieldset>
+
+          <fieldset class="editor-fieldset">
+            <legend>CH 03 — Breaking News &amp; Ticker</legend>
+            <div class="form-group">
+              <label for="ltv-inp-news">Daftar Berita (1 baris = 1 laporan)</label>
+              <textarea id="ltv-inp-news" rows="4" placeholder="Laporan berita 1..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="ltv-inp-ticker">Teks Ticker Berjalan di Bawah</label>
+              <textarea id="ltv-inp-ticker" rows="2" placeholder="BREAKING NEWS: ..."></textarea>
+            </div>
+          </fieldset>
+
+          <fieldset class="editor-fieldset">
+            <legend>CH 04 — Love Show Quiz</legend>
+            <div class="form-group">
+              <label for="ltv-inp-showlogo">Label Acara</label>
+              <input type="text" id="ltv-inp-showlogo" placeholder="★ LOVE SHOW LIVE ★" />
+            </div>
+            <div class="form-group">
+              <label for="ltv-inp-question">Pertanyaan Quiz</label>
+              <input type="text" id="ltv-inp-question" placeholder="KAMU SAYANG AKU?" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ltv-inp-yes">Tombol YES</label>
+                <input type="text" id="ltv-inp-yes" placeholder="SAYANG!" />
+              </div>
+              <div class="form-group">
+                <label for="ltv-inp-no">Tombol NO</label>
+                <input type="text" id="ltv-inp-no" placeholder="NGGAK" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="ltv-inp-winhead">Judul Saat Klik YES</label>
+              <input type="text" id="ltv-inp-winhead" placeholder="YEEEY! MENANG!" />
+            </div>
+            <div class="form-group">
+              <label for="ltv-inp-winmsg">Pesan Saat Klik YES</label>
+              <textarea id="ltv-inp-winmsg" rows="2"></textarea>
+            </div>
+          </fieldset>
+        </div>
+
+        <div id="grp-imess-content" class="hidden">
+          <fieldset class="editor-fieldset">
+            <legend>Chat Pembuka (Opening)</legend>
+            <div class="form-group">
+              <label for="imess-inp-openings">Pesan pembuka dari dia (1 baris = 1 bubble)</label>
+              <textarea id="imess-inp-openings" rows="3" placeholder="eh lagi apa?"></textarea>
+            </div>
+          </fieldset>
+
+          <fieldset class="editor-fieldset">
+            <legend>Alur Chat Story (iMessage)</legend>
+            <p style="font-size:11px;color:#71717a;margin:0 0 8px;">Format spesial balasan: <code>[unsent] teks</code>, <code>[edit] sebelum | sesudah</code>, <code>[ink] teks rahasia</code>, <code>[vn 0:09] transkrip</code>, <code>[foto] url</code></p>
+            <div id="imess-steps-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+            <button type="button" id="imess-add-step-btn" class="btn-secondary full-w" style="margin-top:10px;">+ Tambah Step Chat</button>
+          </fieldset>
+
+          <fieldset class="editor-fieldset">
+            <legend>Photos App (Polaroid Memories)</legend>
+            <div id="imess-polaroids-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+            <button type="button" id="imess-add-polaroid-btn" class="btn-secondary full-w" style="margin-top:10px;">+ Tambah Foto Polaroid</button>
+          </fieldset>
+
+          <fieldset class="editor-fieldset">
+            <legend>Dialog FaceTime &amp; Voucher Bucin</legend>
+            <div class="form-group">
+              <label for="imess-inp-ftdialogues">Dialog FaceTime (1 baris = 1 kalimat)</label>
+              <textarea id="imess-inp-ftdialogues" rows="3"></textarea>
+            </div>
+            <div id="imess-vouchers-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <button type="button" id="imess-add-voucher-btn" class="btn-secondary full-w" style="margin-top:8px;">+ Tambah Voucher</button>
+          </fieldset>
+        </div>
+
+        <div class="share-card hidden" id="grp-pl-manager-shortcut">
+          <h3>Kelola Kategori &amp; Daftar Harga</h3>
+          <p>Tambah/edit/hapus kategori, kartu aplikasi, dan harga langsung dari editor Price List.</p>
+          <button id="open-iframe-pl-mgr-btn" type="button" class="btn-primary full-w">Buka Kelola Price List</button>
+        </div>
+
+        <fieldset class="editor-fieldset" id="fs-note">
+          <legend id="leg-note">Secret Note</legend>
+          <div class="form-group" id="grp-note-title">
+            <label for="inp-note-title">Note Title</label>
+            <input type="text" id="inp-note-title" />
+          </div>
+          <div class="form-group">
+            <label id="lbl-note-body" for="inp-note-body">Letter Content</label>
+            <textarea id="inp-note-body" rows="5"></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset class="editor-fieldset" id="fs-music">
+          <legend>Playlist Track</legend>
+          <div class="form-row" id="grp-profile-row">
+            <div class="form-group">
+              <label for="inp-music-song">Song Title</label>
+              <input type="text" id="inp-music-song" />
+            </div>
+            <div class="form-group">
+              <label for="inp-music-artist">Subtitle</label>
+              <input type="text" id="inp-music-artist" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Optional MP3/Audio URL or Upload</label>
+            <input type="text" id="inp-music-audio" placeholder="https://.../song.mp3" />
+            <input type="file" id="file-music-audio" accept="audio/*" class="file-input" />
+          </div>
+        </fieldset>
+
+        <fieldset class="editor-fieldset" id="fs-qa">
+          <legend>10 Things Flip Cards</legend>
+          <div class="form-group">
+            <label for="inp-qa-title">Section Title</label>
+            <input type="text" id="inp-qa-title" />
+          </div>
+          <div id="editor-qa-list" class="repeater-list"></div>
+          <button id="add-qa-btn" type="button" class="btn-secondary full-w">+ Add Card</button>
+        </fieldset>
+
+        <fieldset class="editor-fieldset hidden" id="fs-moods">
+          <legend>Mood Check-In</legend>
+          <div id="editor-moods-list" class="repeater-list"></div>
+        </fieldset>
+
+        <fieldset class="editor-fieldset hidden" id="fs-bucket">
+          <legend>Bucket List</legend>
+          <div id="editor-bucket-list" class="repeater-list"></div>
+          <button id="add-bucket-btn" type="button" class="btn-secondary full-w">+ Add Bucket Item</button>
+        </fieldset>
+
+        <fieldset class="editor-fieldset hidden" id="fs-coupons">
+          <legend>Love Coupons</legend>
+          <div id="editor-coupons-list" class="repeater-list"></div>
+          <button id="add-coupon-btn" type="button" class="btn-secondary full-w">+ Add Coupon</button>
+        </fieldset>
+
+        <fieldset class="editor-fieldset hidden" id="fs-quiz">
+          <legend>Mini Quiz Questions</legend>
+          <div id="editor-quiz-list" class="repeater-list"></div>
+        </fieldset>
+      </div>
+
+      <div id="tab-share" class="tab-pane">
+        <div class="share-card">
+          <h3>Publish Instant Link (Slug / Code)</h3>
+          <p>Choose a custom slug or generate a short code. Anyone can open your link right away.</p>
+          <div class="form-group">
+            <label for="inp-publish-slug">Custom Slug / Code</label>
+            <div class="slug-input-row">
+              <span class="slug-prefix">/s/</span>
+              <input type="text" id="inp-publish-slug" placeholder="julian-sora" maxlength="40" />
+              <button type="button" id="gen-slug-btn" class="btn-secondary">Random</button>
+            </div>
+            <p id="slug-status-msg" class="slug-status"></p>
+          </div>
+          <button id="publish-btn" type="button" class="btn-primary full-w">Publish &amp; Get Link</button>
+
+          <div id="published-result" class="published-result hidden">
+            <label>Your Shareable Link:</label>
+            <div class="published-link-row">
+              <input type="text" id="published-url-box" readonly />
+              <button type="button" id="copy-published-btn" class="btn-secondary">Copy</button>
+            </div>
+            <a id="open-published-link" href="#" target="_blank" class="btn-link">Open Live Page ↗</a>
+            <label style="margin-top:10px;display:block;">Link Edit (simpan untuk edit ulang):</label>
+            <div class="published-link-row">
+              <input type="text" id="edit-url-box" readonly />
+              <button type="button" id="copy-edit-url-btn" class="btn-secondary">Copy</button>
+            </div>
+            <div style="margin-top:12px;padding:12px;border-radius:12px;background:#fff5fa;border:1.5px solid #1a1a1a;box-shadow:3px 3px 0 #1a1a1a;text-align:center;">
+              <p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#1a1a1a;line-height:1.45;">
+                Yeay link kamu sudah jadi! Traktir seikhlasnya atau <strong>Hapus WM (2k/link)</strong> via QRIS, &amp; <strong>Custom Web (5k–20k)</strong> via <span id="pub-owner-handle">@bujajg</span> ✨
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
+                <button id="post-pub-donate-btn" type="button" class="mini-btn primary" style="background:#ff3e9d;border-color:#1a1a1a;">QRIS / Hapus WM (2k)</button>
+                <a id="post-pub-custom-tg" href="https://t.me/bujajg" target="_blank" rel="noopener noreferrer" class="mini-btn" style="text-decoration:none;">Custom Web (5k–20k) ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="share-card danger-zone">
+          <h3>Reset</h3>
+          <p>Restore current archive back to default sample content.</p>
+          <button id="reset-default-btn" type="button" class="btn-danger full-w">Reset to Default</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       SARAN & KRITIK MODAL
+       ===================================================================== -->
+  <div id="feedback-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="feedback-modal-title">Saran &amp; Kritik</h2>
+          <p style="margin:2px 0 0;font-size:12px;color:#71717a;">Punya ide fitur, request tema, atau nemu bug? Kirim langsung ke @bujajg.</p>
+        </div>
+        <button id="close-feedback-btn" type="button" class="icon-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row" id="grp-profile-row">
+          <div class="form-group">
+            <label for="inp-fb-name">Nama / Username (Opsional)</label>
+            <input type="text" id="inp-fb-name" maxlength="40" placeholder="Anonim / @username" />
+          </div>
+          <div class="form-group">
+            <label for="inp-fb-cat">Kategori</label>
+            <select id="inp-fb-cat">
+              <option value="Saran Fitur">Saran Fitur</option>
+              <option value="Request Tema">Request Tema</option>
+              <option value="Bug / Error">Bug / Error</option>
+              <option value="Kritik">Kritik</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="inp-fb-msg">Pesan Saran / Kritik</label>
+          <textarea id="inp-fb-msg" rows="3" maxlength="500" placeholder="Tulis saran, request tema, atau kritikmu di sini..."></textarea>
+        </div>
+        <div id="ts-feedback-widget" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 10px;background:#fff;border:1.5px solid #1a1a1a;border-radius:10px;padding:8px 12px;">
+          <span style="font-size:12.5px;font-weight:700;">🤖 Anti-Robot: <span id="fb-human-q">...</span></span>
+          <input type="text" id="fb-human-ans" inputmode="numeric" placeholder="Jawab" style="width:76px;padding:5px 8px;border:1.5px solid #1a1a1a;border-radius:8px;text-align:center;font-weight:700;" />
+          <button type="button" id="fb-human-refresh" class="mini-btn" title="Ganti soal">↻</button>
+        </div>
+        <p id="feedback-status-msg" class="slug-status"></p>
+        <button id="send-feedback-btn" type="button" class="btn-primary full-w">Kirim Masukan</button>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1.5px dashed #e4e4e7;">
+          <button id="toggle-public-fb-btn" type="button" class="mini-btn" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-radius:10px;font-weight:600;">
+            <span>Saran &amp; Kritik Pengunjung (<span id="public-fb-count">0</span>)</span>
+            <span id="public-fb-arrow">▲</span>
+          </button>
+          <div id="public-fb-wrap" style="margin-top:10px;max-height:240px;overflow-y:auto;">
+            <div id="public-fb-list" class="projects-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       DONASI QRIS MODAL
+       ===================================================================== -->
+  <div id="donate-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title">
+    <div class="modal-panel" style="max-width:420px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="donate-modal-title">Donasi QRIS</h2>
+          <p id="donate-modal-sub" style="margin:2px 0 0;font-size:12px;color:#71717a;">Support @bujajg &amp; Duo Space</p>
+        </div>
+        <button id="close-donate-btn" type="button" class="icon-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <p id="donate-modal-text" style="font-size:13px;color:#3f3f46;margin:0 0 14px;line-height:1.5;"></p>
+        <div id="donate-qris-box" class="hidden" style="background:#fafafa;border:2px solid #1a1a1a;border-radius:16px;padding:14px;box-shadow:4px 4px 0 #1a1a1a;">
+          <img id="donate-qris-img" src="" alt="QRIS Donasi" style="width:100%;max-width:280px;margin:0 auto;border-radius:10px;display:block;object-fit:contain;background:#fff;" />
+          <a id="download-qris-btn" href="#" download="qris-bujajg.png" class="btn-primary" style="display:inline-block;margin-top:12px;text-decoration:none;font-size:12px;padding:8px 16px;">Download QRIS</a>
+        </div>
+        <p id="donate-qris-empty" class="hidden" style="font-size:12.5px;color:#71717a;background:#fafafa;border:1.5px dashed #d4d4d8;border-radius:12px;padding:18px;">
+          Gambar QRIS belum di-upload oleh admin.
+        </p>
+        <div style="margin-top:14px;padding:11px 12px;border-radius:12px;background:#fff5fa;border:1.5px solid #1a1a1a;text-align:left;font-size:12px;line-height:1.5;color:#1a1a1a;">
+          <div style="font-weight:800;margin-bottom:4px;">Paket VIP &amp; Custom:</div>
+          <div>• <strong>Hapus Watermark (1 Link): Rp2.000</strong> — Scan QRIS lalu kirim bukti + link <code>/s/slug</code> ke Telegram.</div>
+          <div>• <strong>Custom Web / Tema: Rp5.000 – Rp20.000</strong> — Harga sesuai kebutuhan &amp; request.</div>
+          <a id="donate-confirm-tg" href="https://t.me/bujajg" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="display:block;text-align:center;margin-top:10px;text-decoration:none;font-size:12px;">Konfirmasi / Request via Telegram ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       DASHBOARD ADMIN KHUSUS RNK MODAL
+       ===================================================================== -->
+  <div id="rnk-admin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rnk-admin-title">
+    <div class="modal-panel" style="max-width:640px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="rnk-admin-title">Dashboard Admin RNK</h2>
+          <p style="margin:2px 0 0;font-size:12px;color:#71717a;">Kelola profil, foto, daftar review, &amp; keamanan halaman live</p>
+        </div>
+        <button id="close-rnk-admin-btn" type="button" class="icon-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" style="max-height:76vh;overflow-y:auto;">
+        <div class="drawer-tabs" style="margin:-8px -4px 14px;border-radius:10px;border:1px solid #e4e4e7;overflow:hidden;">
+          <button type="button" class="drawer-tab is-active" data-rnk-tab="profile">Profil &amp; Teks</button>
+          <button type="button" class="drawer-tab" data-rnk-tab="reviews">Kelola Review (<span id="rnk-rev-count">0</span>)</button>
+          <button type="button" class="drawer-tab" data-rnk-tab="security">Moderasi &amp; PIN</button>
+        </div>
+
+        <!-- TAB 1: PROFIL & TEKS -->
+        <div id="rnk-tab-profile" class="rnk-tab-pane">
+          <div class="form-group">
+            <label for="rnk-inp-title">Judul Utama</label>
+            <input type="text" id="rnk-inp-title" placeholder="From. RNK / Iconic RNK" />
+          </div>
+          <div class="form-group">
+            <label for="rnk-inp-subtitle">Subjudul / Tagline</label>
+            <input type="text" id="rnk-inp-subtitle" placeholder="jujur, lucu &amp; terpercaya" />
+          </div>
+          <div class="form-group" id="rnk-grp-bio">
+            <label for="rnk-inp-bio">Bio / Nama Profil / Quote</label>
+            <textarea id="rnk-inp-bio" rows="2" placeholder="Tulis bio atau quote..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="rnk-inp-photo">Foto Utama (URL atau Upload)</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="text" id="rnk-inp-photo" placeholder="https://..." style="flex:1;" />
+              <button type="button" id="rnk-crop-btn" class="mini-btn" style="white-space:nowrap;">✂ Posisi</button>
+              <label class="file-btn" style="margin:0;white-space:nowrap;">Upload<input type="file" id="rnk-file-photo" accept="image/*" hidden /></label>
+            </div>
+            <img id="rnk-photo-preview" src="" alt="Preview" style="display:none;margin-top:8px;width:84px;height:84px;object-fit:cover;border-radius:12px;border:2px solid #1a1a1a;" />
+          </div>
+        </div>
+
+        <!-- TAB 2: KELOLA REVIEW -->
+        <div id="rnk-tab-reviews" class="rnk-tab-pane hidden">
+          <div style="background:#fafafa;border:1.5px solid #e4e4e7;border-radius:14px;padding:12px;margin-bottom:14px;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:8px;" id="rnk-rev-form-title">+ Tambah Review Baru</div>
+            <input type="hidden" id="rnk-edit-rev-id" value="" />
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="rnk-rev-name">Nama Pengulas</label>
+                <input type="text" id="rnk-rev-name" placeholder="Misal: Miaw / Anonim" />
+              </div>
+              <div class="form-group">
+                <label for="rnk-rev-rating">Rating Bintang</label>
+                <select id="rnk-rev-rating">
+                  <option value="5">★★★★★ (5)</option>
+                  <option value="4">★★★★☆ (4)</option>
+                  <option value="3">★★★☆☆ (3)</option>
+                  <option value="2">★★☆☆☆ (2)</option>
+                  <option value="1">★☆☆☆☆ (1)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="rnk-rev-tag">Tag (Opsional)</label>
+                <input type="text" id="rnk-rev-tag" placeholder="#Recommended" />
+              </div>
+              <div class="form-group">
+                <label for="rnk-rev-time">Waktu</label>
+                <input type="text" id="rnk-rev-time" placeholder="2 jam lalu" value="Baru saja" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="rnk-rev-likes">Jumlah Like</label>
+                <input type="number" id="rnk-rev-likes" min="0" value="0" />
+              </div>
+              <div class="form-group" style="display:flex;align-items:flex-end;">
+                <div style="display:flex;gap:6px;width:100%;">
+                  <button id="rnk-save-rev-btn" type="button" class="btn-primary" style="flex:1;font-size:12px;padding:9px;">Tambah Review</button>
+                  <button id="rnk-cancel-rev-btn" type="button" class="btn-secondary hidden" style="font-size:12px;padding:9px;">Batal</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="rnk-rev-comment">Isi Review / Komentar</label>
+              <textarea id="rnk-rev-comment" rows="2" placeholder="Tulis ulasan jujur di sini..."></textarea>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span style="font-size:12px;font-weight:700;color:#3f3f46;">Daftar Review Saat Ini</span>
+            <button id="rnk-clear-all-rev-btn" type="button" class="mini-btn danger" style="font-size:11px;padding:4px 10px;">Hapus Semua Review</button>
+          </div>
+          <div id="rnk-reviews-admin-list" class="projects-list" style="max-height:280px;overflow-y:auto;"></div>
+        </div>
+
+        <!-- TAB 3: MODERASI & PIN -->
+        <div id="rnk-tab-security" class="rnk-tab-pane hidden">
+          <div style="background:#fff5fa;border:1.5px solid #1a1a1a;border-radius:14px;padding:12px;margin-bottom:12px;font-size:12px;line-height:1.5;color:#1a1a1a;">
+            <strong>Keamanan Review:</strong> Secara default pengunjung biasa <strong>tidak bisa menghapus</strong> review. Hanya admin dengan <strong>PIN Admin</strong> di bawah ini yang bisa menghapus review di halaman live.
+          </div>
+          <div style="background:#fafafa;border:1.5px solid #e4e4e7;border-radius:14px;padding:14px;margin-bottom:12px;">
+            <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="rnk-chk-visitor-del" style="width:16px;height:16px;" />
+              <span>Izinkan pengunjung halaman live menghapus review</span>
+            </label>
+            <p style="margin:6px 0 0 26px;font-size:11.5px;color:#71717a;">Biarkan <strong>tidak dicentang</strong> agar hanya admin yang bisa menghapus review.</p>
+          </div>
+          <div class="form-group">
+            <label for="rnk-inp-pin">PIN Admin Halaman Live</label>
+            <input type="text" id="rnk-inp-pin" maxlength="20" placeholder="Default: 1234" />
+            <p style="margin:5px 0 0;font-size:11.5px;color:#71717a;">Di bagian atas kanan halaman <code>/s/slug</code> akan muncul tombol <strong>⚙ Admin RNK</strong>. Masukkan PIN ini untuk memunculkan tombol <strong>Hapus</strong> di setiap review.</p>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid #e4e4e7;">
+          <button id="rnk-save-all-btn" type="button" class="btn-primary" style="flex:1;">Simpan &amp; Terapkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PHOTO CROP & POSITION MODAL (GESER & ZOOM FOTO)
+       ===================================================================== -->
+  <div id="photo-crop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="photo-crop-title" style="z-index:120;">
+    <div class="modal-panel" style="max-width:440px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="photo-crop-title">Atur Posisi &amp; Zoom Foto</h2>
+          <p style="margin:2px 0 0;font-size:12px;color:#71717a;">Geser foto dengan jari/mouse &amp; atur zoom biar kepala tidak kepotong ✨</p>
+        </div>
+        <button id="close-photo-crop-btn" type="button" class="icon-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="mini-btn primary crop-ratio-btn" data-ratio="1:1">1:1 Kotak</button>
+          <button type="button" class="mini-btn crop-ratio-btn" data-ratio="3:4">3:4 Potret</button>
+          <button type="button" class="mini-btn crop-ratio-btn" data-ratio="4:3">4:3 Lanskap</button>
+          <button type="button" class="mini-btn crop-ratio-btn" data-ratio="free">Asli Full</button>
+        </div>
+
+        <div style="display:flex;justify-content:center;background:#18181b;border-radius:14px;padding:10px;border:2px solid #1a1a1a;">
+          <canvas id="crop-canvas" width="320" height="320" style="max-width:100%;border-radius:8px;cursor:grab;touch-action:none;background:#27272a;"></canvas>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;margin-top:12px;">
+          <span style="font-size:12px;font-weight:700;white-space:nowrap;">Zoom</span>
+          <input type="range" id="crop-zoom-range" min="0.5" max="3" step="0.05" value="1" style="flex:1;accent-color:#ff3e9d;" />
+          <button type="button" id="crop-reset-btn" class="mini-btn" style="font-size:11px;">Reset</button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button id="crop-use-orig-btn" type="button" class="btn-secondary" style="flex:1;font-size:12px;">Pakai Asli</button>
+          <button id="crop-apply-btn" type="button" class="btn-primary" style="flex:1.4;font-size:12.5px;">Pakai Foto Ini</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js?v=72"></script>
+</body>
+</html>
