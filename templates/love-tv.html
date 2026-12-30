@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OUR LOVE TV — 8-Bit Live Broadcast</title>
+  <!-- Load Pixel-Art Google Fonts: Press Start 2P, Silkscreen, and VT323 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffeef4;
+      --bg-grid: #ffd9e7;
+      --tv-body: #ffb7cf;
+      --tv-highlight: #ffd4e3;
+      --tv-shade: #f497b6;
+      --tv-dark: #c96c8d;
+      --ink: #6e2c46;
+      --bezel: #fff5f8;
+      --screen-bg: #180b14;
+      --accent: #ff4d88;
+      --accent-dark: #b32457;
+      --soft-pink: #ffd1e3;
+      --led-on: #5dff9b;
+      --led-off: #543242;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(90deg, rgba(255, 183, 207, 0.32) 50%, transparent 50%),
+        linear-gradient(rgba(255, 183, 207, 0.32) 50%, transparent 50%);
+      background-size: 28px 28px;
+      font-family: 'Silkscreen', 'Press Start 2P', monospace;
+      padding: 20px 14px 32px;
+      overflow-x: hidden;
+      image-rendering: pixelated;
+    }
+
+    .bg-pixels {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-pixel {
+      position: absolute;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      color: #ff8cb3;
+      opacity: 0.45;
+      animation: pixelFloat 6s steps(6) infinite;
+    }
+
+    @keyframes pixelFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .scene {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 840px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ================= PIXEL RABBIT-EAR ANTENNAS ================= */
+    .antenna-wrap {
+      position: relative;
+      width: 220px;
+      height: 76px;
+      margin-bottom: -4px;
+      z-index: 1;
+    }
+
+    .antenna {
+      position: absolute;
+      bottom: 8px;
+      width: 8px;
+      height: 68px;
+      background: #fff;
+      border: 4px solid var(--ink);
+      box-shadow: 4px 0 0 rgba(110, 44, 70, 0.25);
+      transform-origin: bottom center;
+    }
+
+    .antenna.left {
+      left: 68px;
+      transform: rotate(-30deg);
+    }
+
+    .antenna.right {
+      right: 68px;
+      transform: rotate(30deg);
+    }
+
+    .antenna::after {
+      content: '';
+      position: absolute;
+      top: -16px;
+      left: -8px;
+      width: 16px;
+      height: 16px;
+      background: var(--accent);
+      border: 4px solid var(--ink);
+      box-shadow: inset 3px 3px 0 #ff99be;
+    }
+
+    .antenna-base {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      height: 20px;
+      background: var(--tv-shade);
+      border: 4px solid var(--ink);
+      border-bottom: none;
+      box-shadow: inset 0 4px 0 var(--tv-highlight);
+    }
+
+    /* ================= PIXEL CRT TV CHASSIS ================= */
+    .tv {
+      position: relative;
+      width: 100%;
+      background: var(--tv-body);
+      border: 6px solid var(--ink);
+      border-radius: 0;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1fr 168px;
+      gap: 20px;
+      box-shadow:
+        inset 6px 6px 0 var(--tv-highlight),
+        inset -6px -6px 0 var(--tv-shade),
+        0 12px 0 var(--tv-dark),
+        0 18px 0 var(--ink),
+        12px 24px 0 rgba(110, 44, 70, 0.16);
+      z-index: 2;
+    }
+
+    /* ================= BEZEL & CRT SCREEN ================= */
+    .bezel {
+      background: var(--bezel);
+      border: 5px solid var(--ink);
+      padding: 12px;
+      box-shadow:
+        inset 5px 5px 0 #ffdce8,
+        inset -5px -5px 0 #fff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 290px;
+      max-height: 410px;
+      background: var(--screen-bg);
+      border: 5px solid var(--ink);
+      overflow: hidden;
+      font-family: 'VT323', monospace;
+      color: #ffe9f2;
+      box-shadow: inset 0 0 0 4px #3c182c, inset 0 0 46px rgba(0, 0, 0, 0.85);
+    }
+
+    .screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.24) 0px,
+          rgba(0, 0, 0, 0.24) 2px,
+          rgba(255, 255, 255, 0.04) 2px,
+          rgba(255, 255, 255, 0.04) 4px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 0, 80, 0.03) 0px,
+          rgba(0, 255, 140, 0.025) 2px,
+          rgba(80, 120, 255, 0.03) 4px
+        );
+      pointer-events: none;
+      z-index: 12;
+      transition: opacity 0.15s;
+    }
+
+    .screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.11) 18%, transparent 18.2%),
+        radial-gradient(circle at center, transparent 58%, rgba(16, 4, 12, 0.65) 100%);
+      pointer-events: none;
+      z-index: 13;
+    }
+
+    .screen-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.22s steps(6), opacity 0.18s steps(4);
+      transform-origin: center center;
+    }
+
+    .screen.off .screen-inner {
+      transform: scaleY(0.01) scaleX(0.2);
+      opacity: 0;
+    }
+
+    .screen.off::before {
+      opacity: 0;
+    }
+
+    .off-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 6px;
+      background: #ffd1e3;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 14;
+    }
+
+    .screen.off .off-dot {
+      animation: offDotFade 0.5s steps(6) forwards;
+    }
+
+    @keyframes offDotFade {
+      0% { transform: translate(-50%, -50%) scale(20, 1); opacity: 1; }
+      55% { transform: translate(-50%, -50%) scale(1, 1); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+    }
+
+    .static-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.26) 0px,
+          rgba(40, 18, 32, 0.9) 4px,
+          rgba(255, 160, 200, 0.35) 8px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.12) 0px,
+          rgba(0, 0, 0, 0.5) 6px
+        );
+      opacity: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .static-overlay.active {
+      opacity: 0.92;
+      animation: staticMove 0.14s steps(3) infinite;
+    }
+
+    @keyframes staticMove {
+      0% { background-position: 0 0, 0 0; }
+      50% { background-position: 0 4px, 6px 0; }
+      100% { background-position: 0 -4px, -6px 0; }
+    }
+
+    /* ================= PIXEL OSD TOP OVERLAY ================= */
+    .osd-top {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      pointer-events: none;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1a0913;
+      border: 3px solid #ff7aa8;
+      padding: 4px 8px;
+      color: #fff;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.65);
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      background: #ff2e63;
+      animation: blinkRec 0.9s steps(2) infinite;
+    }
+
+    @keyframes blinkRec {
+      0% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .osd-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1a0913;
+      border: 3px solid #ffd1e3;
+      padding: 4px 8px;
+      color: #ffd1e3;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.65);
+    }
+
+    .osd-volume {
+      position: absolute;
+      bottom: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #180a12;
+      border: 4px solid #ff9ec2;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 11;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.75);
+      transition: opacity 0.12s steps(2);
+    }
+
+    .osd-volume.show {
+      opacity: 1;
+    }
+
+    .vol-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: #ffd1e3;
+      min-width: 36px;
+    }
+
+    .vol-bars {
+      display: flex;
+      gap: 4px;
+      align-items: flex-end;
+      height: 16px;
+    }
+
+    .vol-seg {
+      width: 8px;
+      background: #3d1d2f;
+      border: 1px solid #6e3655;
+    }
+
+    .vol-seg.active {
+      background: #ff5d96;
+      border-color: #ffd1e3;
+      box-shadow: 0 0 6px rgba(255, 93, 150, 0.75);
+    }
+
+    .vol-pct {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: #fff;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* ================= CHANNELS ================= */
+    .channel-view {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .channel-view.active {
+      display: flex;
+    }
+
+    /* CH 01: INTRO */
+    .intro-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      image-rendering: pixelated;
+      z-index: 1;
+    }
+
+    .intro-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(24, 11, 20, 0.55) 0%,
+        rgba(24, 11, 20, 0.12) 45%,
+        rgba(24, 11, 20, 0.88) 100%
+      );
+      z-index: 2;
+    }
+
+    .intro-title-block {
+      position: relative;
+      z-index: 4;
+      text-align: center;
+      margin-bottom: 38px;
+      padding: 0 16px;
+    }
+
+    .broadcast-tag {
+      display: inline-block;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: #fff;
+      border: 3px solid #fff;
+      padding: 5px 10px;
+      margin-bottom: 12px;
+      box-shadow: 4px 4px 0 #4a1529;
+    }
+
+    .intro-title-block h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(1.2rem, 3.6vw, 2rem);
+      line-height: 1.3;
+      color: #fff;
+      text-shadow: 4px 4px 0 #ff4d88, 6px 6px 0 #2e0d1d;
+    }
+
+    .cc-bar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 6;
+      background: rgba(16, 6, 12, 0.92);
+      border: 3px solid #ff9ec2;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 46px;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.7);
+    }
+
+    .cc-badge {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      background: #fff;
+      color: #1a0913;
+      padding: 4px 6px;
+      flex-shrink: 0;
+    }
+
+    .cc-text {
+      font-family: 'VT323', monospace;
+      font-size: 1.35rem;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--soft-pink);
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blinkRec 0.65s steps(2) infinite;
+    }
+
+    /* CH 02: ROMANCE TV (Slideshow) */
+    .slide-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      image-rendering: pixelated;
+      transition: opacity 0.25s steps(4);
+      z-index: 1;
+    }
+
+    .slide-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(24, 11, 20, 0.5) 0%,
+        transparent 38%,
+        rgba(24, 11, 20, 0.9) 100%
+      );
+      z-index: 2;
+    }
+
+    .lower-third {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 6;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lt-box {
+      flex: 1;
+      background: rgba(18, 8, 14, 0.92);
+      border: 3px solid #ffd1e3;
+      border-left: 6px solid #ff4d88;
+      padding: 8px 12px;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.7);
+    }
+
+    .lt-kicker {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      text-transform: uppercase;
+      color: #ff9ec2;
+      margin-bottom: 4px;
+    }
+
+    .lt-main {
+      font-family: 'VT323', monospace;
+      font-size: 1.4rem;
+      line-height: 1.1;
+      color: #fff;
+    }
+
+    .slide-controls {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tv-inline-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      padding: 9px 12px;
+      background: var(--accent);
+      color: #fff;
+      border: 3px solid #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #7a1c3f;
+      transition: transform 0.06s;
+    }
+
+    .tv-inline-btn:hover {
+      background: #ff2e73;
+    }
+
+    .tv-inline-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #7a1c3f;
+    }
+
+    /* CH 03: BREAKING NEWS */
+    .ch-news {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          #3b152b 0px,
+          #3b152b 16px,
+          #2c0e20 16px,
+          #2c0e20 32px
+        );
+      padding-bottom: 42px;
+    }
+
+    .news-center {
+      position: relative;
+      z-index: 4;
+      width: 90%;
+      max-width: 450px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .breaking-banner {
+      background: #ff2e63;
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      letter-spacing: 1px;
+      padding: 7px 14px;
+      border: 3px solid #fff;
+      box-shadow: 4px 4px 0 #59112b;
+      animation: blinkRec 1.6s steps(2) infinite;
+    }
+
+    .news-headline-card {
+      width: 100%;
+      background: #1a0913;
+      border: 4px solid #ff9ec2;
+      padding: 16px;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .news-num {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: #ff9ec2;
+      margin-bottom: 8px;
+    }
+
+    .news-headline {
+      font-family: 'VT323', monospace;
+      font-size: 1.65rem;
+      line-height: 1.15;
+      color: #fff;
+    }
+
+    .ticker-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36px;
+      background: #fff5f8;
+      color: #2b111e;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      z-index: 8;
+      border-top: 4px solid var(--accent);
+    }
+
+    .ticker-label {
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      padding: 0 10px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      border-right: 4px solid #6e2c46;
+      z-index: 2;
+    }
+
+    .ticker-track {
+      display: flex;
+      white-space: nowrap;
+      font-family: 'VT323', monospace;
+      font-size: 1.35rem;
+      animation: tickerScroll 19s linear infinite;
+    }
+
+    .ticker-track span {
+      padding-right: 42px;
+    }
+
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* CH 04: LOVE SHOW */
+    .ch-quiz {
+      background:
+        repeating-linear-gradient(
+          45deg,
+          #471933 0px,
+          #471933 16px,
+          #351125 16px,
+          #351125 32px
+        );
+    }
+
+    .quiz-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px 18px;
+      text-align: center;
+      z-index: 4;
+    }
+
+    .show-logo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: #ffe0ec;
+      background: #240c1a;
+      border: 3px solid #ff9ec2;
+      padding: 6px 12px;
+      margin-bottom: 14px;
+      box-shadow: 3px 3px 0 #000;
+    }
+
+    .quiz-question {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(0.95rem, 2.5vw, 1.35rem);
+      line-height: 1.45;
+      color: #fff;
+      text-shadow: 3px 3px 0 #ff4d88, 5px 5px 0 #1f0a15;
+      margin-bottom: 24px;
+    }
+
+    .quiz-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      min-height: 54px;
+    }
+
+    .btn-yes {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      padding: 13px 18px;
+      border: 4px solid #fff;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #7a1c3f, 0 8px 0 rgba(0, 0, 0, 0.45);
+      transition: transform 0.06s;
+      z-index: 6;
+    }
+
+    .btn-yes:hover {
+      background: #ff2e73;
+    }
+
+    .btn-yes:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #7a1c3f;
+    }
+
+    .btn-no {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      padding: 12px 16px;
+      border: 4px solid #ffb7cf;
+      background: #220c18;
+      color: #ffd1e3;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #4a1e33;
+      transition: left 0.1s steps(3), top 0.1s steps(3);
+      z-index: 7;
+    }
+
+    .btn-no.dodging {
+      position: absolute;
+    }
+
+    .celebrate-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(28, 8, 19, 0.94);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 9;
+    }
+
+    .celebrate-overlay.show {
+      display: flex;
+    }
+
+    .pixel-heart-big {
+      width: 64px;
+      height: 56px;
+      margin-bottom: 12px;
+      image-rendering: pixelated;
+      animation: beat 0.7s steps(2) infinite;
+    }
+
+    @keyframes beat {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -24px;
+      width: 24px;
+      height: 22px;
+      pointer-events: none;
+      z-index: 8;
+      image-rendering: pixelated;
+      animation: floatUp 2.2s steps(12) forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(-380px); opacity: 0; }
+    }
+
+    /* ================= RIGHT PIXEL CONTROL PANEL ================= */
+    .panel {
+      background: #ffe3ed;
+      border: 5px solid var(--ink);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: inset 4px 4px 0 #fff, inset -4px -4px 0 #f4b6cc;
+    }
+
+    .brand-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #fff5f8;
+      border: 3px solid var(--ink);
+      padding: 6px 8px;
+      box-shadow: inset 2px 2px 0 #ffdce8;
+    }
+
+    .brand-plate {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .power-led {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      background: var(--led-on);
+      border: 3px solid var(--ink);
+      box-shadow: 0 0 8px rgba(93, 255, 155, 0.85);
+    }
+
+    .power-led.off {
+      background: var(--led-off);
+      box-shadow: none;
+    }
+
+    .led-display {
+      width: 100%;
+      background: #1a0913;
+      border: 4px solid var(--ink);
+      padding: 8px 6px;
+      text-align: center;
+      font-family: 'Press Start 2P', monospace;
+      color: #ff9ec2;
+      box-shadow: inset 0 4px 0 #2e1222;
+    }
+
+    .led-label {
+      font-size: 7px;
+      opacity: 0.75;
+      margin-bottom: 4px;
+    }
+
+    .led-num {
+      font-size: 1.5rem;
+      line-height: 1;
+      text-shadow: 0 0 10px rgba(255, 110, 165, 0.85);
+    }
+
+    .led-display.off .led-num {
+      color: #4a2a39;
+      text-shadow: none;
+    }
+
+    .controls-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .hw-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .hw-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7.5px;
+      padding: 11px 4px;
+      border: 3px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow:
+        inset 2px 2px 0 #fff,
+        inset -2px -2px 0 #f4b6cc,
+        0 4px 0 var(--ink);
+      transition: transform 0.05s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .hw-btn:hover {
+      background: #fff5f8;
+    }
+
+    .hw-btn:active {
+      transform: translateY(4px);
+      box-shadow: inset 2px 2px 0 #f4b6cc, 0 0 0 var(--ink);
+    }
+
+    .hw-btn.power {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+      box-shadow:
+        inset 2px 2px 0 #ff8cb3,
+        inset -2px -2px 0 var(--accent-dark),
+        0 4px 0 var(--ink);
+    }
+
+    .hw-btn.power.is-off {
+      background: #e5ced8;
+      color: #6e4656;
+      box-shadow:
+        inset 2px 2px 0 #f2e4ea,
+        inset -2px -2px 0 #c4a4b2,
+        0 4px 0 var(--ink);
+    }
+
+    .hw-btn.sound.muted {
+      background: #edd4de;
+      color: #7d5364;
+      box-shadow:
+        inset 2px 2px 0 #fff,
+        inset -2px -2px 0 #cfa9b8,
+        0 4px 0 var(--ink);
+    }
+
+    .hw-btn.music-on {
+      background: #ff699d;
+      color: #fff;
+      box-shadow:
+        inset 2px 2px 0 #ffa8c8,
+        inset -2px -2px 0 #c93b6f,
+        0 4px 0 var(--ink),
+        0 0 14px rgba(255, 92, 147, 0.7);
+    }
+
+    .speaker {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      padding: 6px 4px 2px;
+      place-items: center;
+    }
+
+    .speaker span {
+      display: block;
+      width: 8px;
+      height: 8px;
+      background: var(--ink);
+      opacity: 0.35;
+    }
+
+    .tv-feet {
+      width: 74%;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+
+    .foot {
+      width: 54px;
+      height: 18px;
+      background: var(--ink);
+      box-shadow: inset 4px 0 0 var(--tv-dark);
+    }
+
+    .hint-bar {
+      margin-top: 14px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.78rem;
+      color: var(--ink);
+      background: #fff5f8;
+      border: 4px solid var(--ink);
+      padding: 8px 14px;
+      text-align: center;
+      box-shadow: 4px 4px 0 rgba(110, 44, 70, 0.2);
+    }
+
+    @media (max-width: 720px) {
+      .tv {
+        grid-template-columns: 1fr;
+        padding: 14px;
+        gap: 14px;
+      }
+
+      .screen {
+        aspect-ratio: 4 / 3.45;
+        min-height: 265px;
+      }
+
+      .panel {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 12px;
+      }
+
+      .brand-row {
+        width: auto;
+      }
+
+      .led-display {
+        width: 104px;
+        padding: 5px;
+      }
+
+      .led-num {
+        font-size: 1.2rem;
+      }
+
+      .controls-stack {
+        width: 100%;
+      }
+
+      .speaker {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-pixels" aria-hidden="true">
+    <span class="bg-pixel" style="top:8%; left:6%; animation-delay:0s;">♥</span>
+    <span class="bg-pixel" style="top:18%; left:88%; animation-delay:1s;">★</span>
+    <span class="bg-pixel" style="top:42%; left:4%; animation-delay:2s;">✦</span>
+    <span class="bg-pixel" style="top:65%; left:92%; animation-delay:0.5s;">♥</span>
+    <span class="bg-pixel" style="top:82%; left:10%; animation-delay:1.5s;">★</span>
+    <span class="bg-pixel" style="top:86%; left:84%; animation-delay:2.5s;">✦</span>
+  </div>
+
+  <div class="scene">
+    <div class="antenna-wrap" aria-hidden="true">
+      <div class="antenna left"></div>
+      <div class="antenna right"></div>
+      <div class="antenna-base"></div>
+    </div>
+
+    <main class="tv" role="region" aria-label="OUR LOVE TV">
+      <section class="bezel">
+        <div class="screen" id="crtScreen">
+          <div class="off-dot"></div>
+          <div class="static-overlay" id="staticOverlay"></div>
+
+          <div class="screen-inner">
+            <div class="osd-top">
+              <div class="live-pill">
+                <span class="rec-dot"></span>
+                <span id="osdLiveText">LIVE</span>
+              </div>
+              <div class="osd-right">
+                <span id="osdChLabel">CH01</span>
+                <span id="liveClock">00:00:00</span>
+              </div>
+            </div>
+
+            <div class="osd-volume" id="osdVolume" aria-hidden="true">
+              <span class="vol-label" id="volOsdLabel">VOL</span>
+              <div class="vol-bars" id="volBars"></div>
+              <span class="vol-pct" id="volPct">60%</span>
+            </div>
+
+            <!-- CH 01: INTRO -->
+            <div class="channel-view active" id="ch-1">
+              <img id="introImage" class="intro-media" alt="Intro Siaran Romantis" />
+              <video id="introVideo" class="intro-media" autoplay muted loop playsinline style="display:none;"></video>
+              <div class="intro-vignette"></div>
+              <div class="intro-title-block">
+                <div class="broadcast-tag" id="introTag">SPECIAL BROADCAST</div>
+                <h1 id="introHeading">OUR LOVE TV</h1>
+              </div>
+              <div class="cc-bar">
+                <span class="cc-badge">CC</span>
+                <div class="cc-text"><span id="ccTyped"></span><span class="cursor-blink"></span></div>
+              </div>
+            </div>
+
+            <!-- CH 02: ROMANCE TV (Slideshow) -->
+            <div class="channel-view" id="ch-2">
+              <img id="slideImage" class="slide-img" alt="Kenangan Romantis" />
+              <div class="slide-gradient"></div>
+              <div class="lower-third">
+                <div class="lt-box">
+                  <div class="lt-kicker" id="slideKicker">ROMANCE TV • EP 01</div>
+                  <div class="lt-main" id="slideCaption">Momen favorit aku bareng kamu</div>
+                </div>
+                <div class="slide-controls">
+                  <button class="tv-inline-btn" id="prevSlideBtn" title="Sebelumnya">&lt;</button>
+                  <button class="tv-inline-btn" id="nextSlideBtn" title="Berikutnya">&gt;</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CH 03: BREAKING NEWS -->
+            <div class="channel-view ch-news" id="ch-3">
+              <div class="news-center">
+                <div class="breaking-banner" id="newsBannerLabel">BREAKING NEWS</div>
+                <div class="news-headline-card">
+                  <div class="news-num" id="newsCount">LAPORAN #1</div>
+                  <div class="news-headline" id="newsHeadline">Memuat berita manis...</div>
+                </div>
+                <button class="tv-inline-btn" id="nextNewsBtn">BERITA NEXT &gt;</button>
+              </div>
+              <div class="ticker-wrap">
+                <div class="ticker-label">UPDATE</div>
+                <div class="ticker-track" id="newsTicker"></div>
+              </div>
+            </div>
+
+            <!-- CH 04: LOVE SHOW -->
+            <div class="channel-view ch-quiz" id="ch-4">
+              <div class="quiz-stage" id="quizStage">
+                <div class="show-logo" id="showLogoText">★ LOVE SHOW LIVE ★</div>
+                <div class="quiz-question" id="quizQuestion">KAMU SAYANG AKU?</div>
+                <div class="quiz-buttons">
+                  <button class="btn-yes" id="yesBtn">SAYANG!</button>
+                  <button class="btn-no" id="noBtn">NGGAK</button>
+                </div>
+              </div>
+              <div class="celebrate-overlay" id="celebrateOverlay">
+                <svg class="pixel-heart-big" viewBox="0 0 11 10" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+                  <path d="M2 0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1V0z" fill="#ff4d88"/>
+                  <rect x="2" y="2" width="1" height="2" fill="#ffd1e3"/>
+                  <rect x="3" y="1" width="1" height="1" fill="#ffd1e3"/>
+                </svg>
+                <h1 id="winHeading" style="font-family:'Press Start 2P',monospace; font-size:1.15rem; margin-bottom:10px; color:#fff; text-shadow:3px 3px 0 #ff4d88;">YEEEY! MENANG!</h1>
+                <p style="font-family:'VT323',monospace; font-size:1.45rem; color:#ffd1e3; margin-bottom:16px;" id="winMessage">
+                  Aku juga sayang banget sama kamu, selamanya!
+                </p>
+                <button class="tv-inline-btn" id="replayQuizBtn">ULANGI</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Panel Kontrol TV">
+        <div class="brand-row">
+          <div class="brand-plate" id="brandPlate">LOVE<br>TV-88</div>
+          <div class="power-led" id="powerLed" title="Status Power"></div>
+        </div>
+
+        <div class="led-display" id="ledDisplay">
+          <div class="led-label">CH</div>
+          <div class="led-num" id="ledNum">01</div>
+        </div>
+
+        <div class="controls-stack">
+          <button class="hw-btn power" id="powerBtn">POWER</button>
+          <div class="hw-row">
+            <button class="hw-btn" id="chPrevBtn">CH−</button>
+            <button class="hw-btn" id="chNextBtn">CH+</button>
+          </div>
+          <div class="hw-row">
+            <button class="hw-btn" id="volDownBtn">VOL−</button>
+            <button class="hw-btn" id="volUpBtn">VOL+</button>
+          </div>
+          <button class="hw-btn sound muted" id="soundBtn">♪ MUSIK</button>
+        </div>
+
+        <div class="speaker" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </aside>
+    </main>
+
+    <div class="tv-feet" aria-hidden="true">
+      <div class="foot"></div>
+      <div class="foot"></div>
+    </div>
+
+    <div class="hint-bar" id="hintBar">
+      TEKAN <strong>CH− / CH+</strong> GANTI SIARAN • KLIK <strong>♪ MUSIK</strong> BUAT PUTAR LAGU 8-BIT!
+    </div>
+  </div>
+
+  <audio id="bgAudio" loop preload="auto"></audio>
+
+  <script id="lovetv-config-data" type="application/json">{}</script>
+  <script>
+    const DEFAULT_INTRO_IMG = "https://i.pinimg.com/736x/2a/7f/16/2a7f16a9f15122801706a1c881a7eb98.jpg";
+
+    const DEFAULT_CONFIG_DATA = {
+      audioUrl: "",
+      defaultVolume: 0.6,
+      brandPlate: "LOVE TV-88",
+      hintText: "TEKAN CH− / CH+ GANTI SIARAN • KLIK ♪ MUSIK BUAT PUTAR LAGU 8-BIT!",
+      intro: {
+        type: "image",
+        videoUrl: "",
+        imageUrl: DEFAULT_INTRO_IMG,
+        tag: "SPECIAL BROADCAST",
+        heading: "OUR LOVE TV",
+        subtitles: [
+          "Selamat datang di siaran 8-bit buat kamu...",
+          "Channel ini cuma nayangin rasa sayangku ke kamu.",
+          "Pencet CH+ buat lihat episode berikutnya ya!"
+        ]
+      },
+      memories: [
+        {
+          kicker: "ROMANCE TV • EP 01",
+          caption: "Pertama kali ngobrol, langsung bikin hari lebih cerah.",
+          image: DEFAULT_INTRO_IMG
+        },
+        {
+          kicker: "ROMANCE TV • EP 02",
+          caption: "Ketawa bareng kamu selalu jadi obat paling ampuh.",
+          image: DEFAULT_INTRO_IMG
+        },
+        {
+          kicker: "ROMANCE TV • EP 03",
+          caption: "Semoga masih banyak episode seru kita bareng ke depannya!",
+          image: DEFAULT_INTRO_IMG
+        }
+      ],
+      news: [
+        "Senyum kamu resmi dinobatkan sebagai alasan utama aku semangat setiap hari.",
+        "Laporan cuaca hati: 100% cerah tiap kali kamu ngabarin.",
+        "Fakta terkini: Dengerin suara kamu bikin capek seharian langsung hilang.",
+        "Eksklusif: Terima kasih sudah selalu sabar dan ada buat aku!"
+      ],
+      tickerText: "BREAKING NEWS: Kamu orang paling spesial hari ini • Jangan lupa makan & minum air ya • Aku selalu bangga sama kamu • ",
+      quiz: {
+        showLogo: "★ LOVE SHOW LIVE ★",
+        question: "KAMU SAYANG AKU?",
+        yesText: "SAYANG!",
+        noText: "NGGAK",
+        winHeading: "YEEEY! MENANG!",
+        winMessage: "Aku juga sayang banget sama kamu, selamanya!"
+      }
+    };
+
+    function readStoredConfig() {
+      try {
+        const el = document.getElementById('lovetv-config-data');
+        if (el && el.textContent.trim() && el.textContent.trim() !== '{}') {
+          const parsed = JSON.parse(el.textContent);
+          return {
+            ...DEFAULT_CONFIG_DATA,
+            ...parsed,
+            intro: { ...DEFAULT_CONFIG_DATA.intro, ...(parsed.intro || {}) },
+            quiz: { ...DEFAULT_CONFIG_DATA.quiz, ...(parsed.quiz || {}) },
+            memories: Array.isArray(parsed.memories) && parsed.memories.length ? parsed.memories : DEFAULT_CONFIG_DATA.memories,
+            news: Array.isArray(parsed.news) && parsed.news.length ? parsed.news : DEFAULT_CONFIG_DATA.news,
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG_DATA));
+    }
+
+    let CONFIG = readStoredConfig();
+
+    const totalChannels = 4;
+    let currentChannel = 1;
+    let isPowerOn = true;
+    let isMuted = false;
+    let isMusicPlaying = false;
+    let hasInteracted = false;
+    let volume = CONFIG.defaultVolume ?? 0.6;
+    let slideIndex = 0;
+    let newsIndex = 0;
+    let subtitleIndex = 0;
+    let typeTimer = null;
+    let audioCtx = null;
+    let musicGain = null;
+    let melodyTimer = null;
+    let melodyStep = 0;
+    let volOsdTimer = null;
+    let heartInterval = null;
+
+    const crtScreen = document.getElementById('crtScreen');
+    const staticOverlay = document.getElementById('staticOverlay');
+    const ledDisplay = document.getElementById('ledDisplay');
+    const ledNum = document.getElementById('ledNum');
+    const powerLed = document.getElementById('powerLed');
+    const osdChLabel = document.getElementById('osdChLabel');
+    const liveClock = document.getElementById('liveClock');
+    const osdVolume = document.getElementById('osdVolume');
+    const volOsdLabel = document.getElementById('volOsdLabel');
+    const volBars = document.getElementById('volBars');
+    const volPct = document.getElementById('volPct');
+    const bgAudio = document.getElementById('bgAudio');
+    const powerBtn = document.getElementById('powerBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const volDownBtn = document.getElementById('volDownBtn');
+    const volUpBtn = document.getElementById('volUpBtn');
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const quizStage = document.getElementById('quizStage');
+    const celebrateOverlay = document.getElementById('celebrateOverlay');
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+          musicGain = audioCtx.createGain();
+          musicGain.gain.value = isMuted ? 0 : volume * 0.28;
+          musicGain.connect(audioCtx.destination);
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    const CHIPTUNE_BARS = [
+      { bass: 174.61, melody: [523.25, 659.25, 698.46, 523.25] },
+      { bass: 164.81, melody: [493.88, 587.33, 659.25, 493.88] },
+      { bass: 146.83, melody: [440.00, 523.25, 587.33, 440.00] },
+      { bass: 130.81, melody: [392.00, 493.88, 523.25, 659.25] }
+    ];
+
+    function playChipTone(freq, duration, type, peakGain, startDelay = 0) {
+      if (!audioCtx || !musicGain || isMuted) return;
+      const now = audioCtx.currentTime + startDelay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peakGain, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain).connect(musicGain);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playNextMusicStep() {
+      if (!isMusicPlaying || !isPowerOn) return;
+      const barIdx = Math.floor(melodyStep / 4) % CHIPTUNE_BARS.length;
+      const beatIdx = melodyStep % 4;
+      const bar = CHIPTUNE_BARS[barIdx];
+      if (beatIdx === 0 || beatIdx === 2) playChipTone(bar.bass, 0.45, 'triangle', 0.34);
+      const noteFreq = bar.melody[beatIdx];
+      playChipTone(noteFreq, 0.36, 'square', 0.14);
+      playChipTone(noteFreq * 2, 0.28, 'sine', 0.08, 0.02);
+      melodyStep++;
+    }
+
+    function updateMusicGain() {
+      const effectiveVol = (isMuted || !isPowerOn) ? 0 : volume;
+      if (musicGain && audioCtx) musicGain.gain.setTargetAtTime(effectiveVol * 0.28, audioCtx.currentTime, 0.03);
+      if (bgAudio) bgAudio.volume = effectiveVol;
+    }
+
+    function updateSoundButtonUI() {
+      const active = isMusicPlaying && !isMuted && isPowerOn;
+      soundBtn.classList.toggle('music-on', active);
+      soundBtn.classList.toggle('muted', !active);
+      soundBtn.textContent = active ? '♪ ON' : (isMuted ? 'MUTE' : '♪ MUSIK');
+    }
+
+    function startMusic() {
+      ensureAudio();
+      isMusicPlaying = true;
+      updateMusicGain();
+      if (CONFIG.audioUrl && CONFIG.audioUrl.trim() !== '') {
+        clearInterval(melodyTimer);
+        melodyTimer = null;
+        if (bgAudio.getAttribute('src') !== CONFIG.audioUrl) bgAudio.src = CONFIG.audioUrl;
+        bgAudio.play().catch(() => {});
+      } else {
+        if (bgAudio) bgAudio.pause();
+        if (!melodyTimer) {
+          playNextMusicStep();
+          melodyTimer = setInterval(playNextMusicStep, 480);
+        }
+      }
+      updateSoundButtonUI();
+    }
+
+    function stopMusic() {
+      isMusicPlaying = false;
+      clearInterval(melodyTimer);
+      melodyTimer = null;
+      if (bgAudio) bgAudio.pause();
+      updateSoundButtonUI();
+    }
+
+    function buildVolumeBars() {
+      volBars.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const seg = document.createElement('div');
+        seg.className = 'vol-seg';
+        seg.style.height = `${5 + i}px`;
+        volBars.appendChild(seg);
+      }
+      renderVolumeBars();
+    }
+
+    function renderVolumeBars() {
+      const activeCount = isMuted ? 0 : Math.round(volume * 10);
+      Array.from(volBars.children).forEach((seg, idx) => seg.classList.toggle('active', idx < activeCount));
+      volOsdLabel.textContent = isMuted ? 'MUTE' : 'VOL';
+      volPct.textContent = `${isMuted ? 0 : Math.round(volume * 100)}%`;
+    }
+
+    function showVolumeOSD() {
+      renderVolumeBars();
+      osdVolume.classList.add('show');
+      clearTimeout(volOsdTimer);
+      volOsdTimer = setTimeout(() => osdVolume.classList.remove('show'), 1700);
+    }
+
+    function adjustVolume(delta) {
+      volume = Math.max(0, Math.min(1, Math.round((volume + delta) * 10) / 10));
+      if (volume > 0 && isMuted) isMuted = false;
+      if (!isMusicPlaying && isPowerOn) startMusic();
+      updateMusicGain();
+      updateSoundButtonUI();
+      showVolumeOSD();
+      playClick();
+    }
+
+    function playClick() {
+      if (isMuted) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(330, audioCtx.currentTime + 0.025);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.055);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.06);
+      } catch (e) {}
+    }
+
+    function playStaticBurst(duration = 0.16) {
+      if (isMuted) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.22;
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1600;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        noise.connect(filter).connect(gain).connect(audioCtx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    function applyConfigToDOM() {
+      document.getElementById('brandPlate').innerHTML = (CONFIG.brandPlate || 'LOVE TV-88').replace(/\s+/, '<br>');
+      document.getElementById('hintBar').textContent = CONFIG.hintText || DEFAULT_CONFIG_DATA.hintText;
+      document.getElementById('introTag').textContent = CONFIG.intro.tag;
+      document.getElementById('introHeading').textContent = CONFIG.intro.heading;
+      const introImg = document.getElementById('introImage');
+      const introVid = document.getElementById('introVideo');
+
+      if (CONFIG.intro.type === 'video' && CONFIG.intro.videoUrl) {
+        introVid.src = CONFIG.intro.videoUrl;
+        introVid.style.display = 'block';
+        introImg.style.display = 'none';
+      } else {
+        introImg.src = CONFIG.intro.imageUrl || DEFAULT_INTRO_IMG;
+        introImg.style.display = 'block';
+        introVid.style.display = 'none';
+      }
+
+      if (slideIndex >= CONFIG.memories.length) slideIndex = 0;
+      if (newsIndex >= CONFIG.news.length) newsIndex = 0;
+      renderSlide();
+      renderNews();
+
+      const ticker = document.getElementById('newsTicker');
+      const repeated = `${CONFIG.tickerText} ${CONFIG.tickerText}`;
+      ticker.textContent = '';
+      const s1 = document.createElement('span');
+      s1.textContent = repeated;
+      const s2 = document.createElement('span');
+      s2.textContent = repeated;
+      ticker.appendChild(s1);
+      ticker.appendChild(s2);
+
+      document.getElementById('showLogoText').textContent = CONFIG.quiz.showLogo || '★ LOVE SHOW LIVE ★';
+      document.getElementById('quizQuestion').textContent = CONFIG.quiz.question;
+      yesBtn.textContent = CONFIG.quiz.yesText || 'SAYANG!';
+      noBtn.textContent = CONFIG.quiz.noText || 'NGGAK';
+      document.getElementById('winHeading').textContent = CONFIG.quiz.winHeading || 'YEEEY! MENANG!';
+      document.getElementById('winMessage').textContent = CONFIG.quiz.winMessage;
+
+      if (currentChannel === 1) startTypingSubtitle();
+      if (isMusicPlaying) startMusic();
+    }
+
+    window.__lovetvGetConfig = function () {
+      return JSON.parse(JSON.stringify(CONFIG));
+    };
+
+    window.__lovetvApplyConfig = function (nextCfg) {
+      if (!nextCfg || typeof nextCfg !== 'object') return;
+      CONFIG = {
+        ...DEFAULT_CONFIG_DATA,
+        ...nextCfg,
+        intro: { ...DEFAULT_CONFIG_DATA.intro, ...(nextCfg.intro || {}) },
+        quiz: { ...DEFAULT_CONFIG_DATA.quiz, ...(nextCfg.quiz || {}) },
+        memories: Array.isArray(nextCfg.memories) && nextCfg.memories.length ? nextCfg.memories : DEFAULT_CONFIG_DATA.memories,
+        news: Array.isArray(nextCfg.news) && nextCfg.news.length ? nextCfg.news : DEFAULT_CONFIG_DATA.news,
+      };
+      applyConfigToDOM();
+    };
+
+    function initContent() {
+      buildVolumeBars();
+      applyConfigToDOM();
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      liveClock.textContent = now.toTimeString().slice(0, 8);
+    }
+
+    function startTypingSubtitle() {
+      clearTimeout(typeTimer);
+      const target = document.getElementById('ccTyped');
+      const lines = CONFIG.intro.subtitles && CONFIG.intro.subtitles.length ? CONFIG.intro.subtitles : ['...'];
+      const text = lines[subtitleIndex % lines.length];
+      let i = 0;
+      target.textContent = '';
+
+      function typeStep() {
+        if (!isPowerOn || currentChannel !== 1) return;
+        if (i <= text.length) {
+          target.textContent = text.slice(0, i);
+          i++;
+          typeTimer = setTimeout(typeStep, 48);
+        } else {
+          typeTimer = setTimeout(() => {
+            subtitleIndex = (subtitleIndex + 1) % lines.length;
+            startTypingSubtitle();
+          }, 2200);
+        }
+      }
+      typeStep();
+    }
+
+    function renderSlide() {
+      const item = CONFIG.memories[slideIndex] || CONFIG.memories[0];
+      if (!item) return;
+      const img = document.getElementById('slideImage');
+      img.style.opacity = '0.25';
+      setTimeout(() => {
+        img.src = item.image;
+        document.getElementById('slideKicker').textContent = item.kicker;
+        document.getElementById('slideCaption').textContent = item.caption;
+        img.style.opacity = '1';
+      }, 100);
+    }
+
+    function syncInlineSlideText() {
+      const item = CONFIG.memories[slideIndex];
+      if (!item) return;
+      const kEl = document.getElementById('slideKicker');
+      const cEl = document.getElementById('slideCaption');
+      if (kEl) item.kicker = kEl.textContent;
+      if (cEl) item.caption = cEl.textContent;
+      const cfgEl = document.getElementById('lovetv-config-data');
+      if (cfgEl) cfgEl.textContent = JSON.stringify(CONFIG);
+    }
+
+    document.getElementById('slideKicker').addEventListener('input', syncInlineSlideText);
+    document.getElementById('slideCaption').addEventListener('input', syncInlineSlideText);
+
+    document.getElementById('prevSlideBtn').addEventListener('click', () => {
+      playClick();
+      slideIndex = (slideIndex - 1 + CONFIG.memories.length) % CONFIG.memories.length;
+      renderSlide();
+    });
+
+    document.getElementById('nextSlideBtn').addEventListener('click', () => {
+      playClick();
+      slideIndex = (slideIndex + 1) % CONFIG.memories.length;
+      renderSlide();
+    });
+
+    function renderNews() {
+      document.getElementById('newsCount').textContent = `LAPORAN #${newsIndex + 1} / ${CONFIG.news.length}`;
+      document.getElementById('newsHeadline').textContent = CONFIG.news[newsIndex] || '';
+    }
+
+    document.getElementById('nextNewsBtn').addEventListener('click', () => {
+      playClick();
+      newsIndex = (newsIndex + 1) % CONFIG.news.length;
+      renderNews();
+    });
+
+    function dodgeNoButton() {
+      const rect = quizStage.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+      const pad = 16;
+      const maxX = Math.max(pad, rect.width - btnRect.width - pad);
+      const maxY = Math.max(54, rect.height - btnRect.height - pad);
+      const randX = Math.floor(pad + Math.random() * (maxX - pad));
+      const randY = Math.floor(54 + Math.random() * (maxY - 54));
+      noBtn.classList.add('dodging');
+      noBtn.style.left = `${randX}px`;
+      noBtn.style.top = `${randY}px`;
+      playClick();
+    }
+
+    noBtn.addEventListener('mouseenter', dodgeNoButton);
+    noBtn.addEventListener('click', (e) => { e.preventDefault(); dodgeNoButton(); });
+
+    function spawnPixelHeart() {
+      const colors = ['#ff4d88', '#ff70a0', '#ffd1e3', '#ff2e63'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 11 10');
+      svg.setAttribute('shape-rendering', 'crispEdges');
+      svg.classList.add('floating-heart');
+      svg.style.left = `${Math.random() * 88 + 6}%`;
+      svg.style.animationDuration = `${1.8 + Math.random() * 1.1}s`;
+      svg.innerHTML = `<path d="M2 0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1V0z" fill="${color}"/>`;
+      document.getElementById('ch-4').appendChild(svg);
+      setTimeout(() => svg.remove(), 3100);
+    }
+
+    yesBtn.addEventListener('click', () => {
+      playClick();
+      celebrateOverlay.classList.add('show');
+      for (let i = 0; i < 12; i++) setTimeout(spawnPixelHeart, i * 110);
+      clearInterval(heartInterval);
+      heartInterval = setInterval(spawnPixelHeart, 320);
+    });
+
+    document.getElementById('replayQuizBtn').addEventListener('click', () => {
+      playClick();
+      celebrateOverlay.classList.remove('show');
+      clearInterval(heartInterval);
+      noBtn.classList.remove('dodging');
+      noBtn.style.left = '';
+      noBtn.style.top = '';
+    });
+
+    function switchChannel(nextCh) {
+      if (!isPowerOn) return;
+      currentChannel = nextCh;
+      const formatted = String(currentChannel).padStart(2, '0');
+      ledNum.textContent = formatted;
+      osdChLabel.textContent = `CH${formatted}`;
+      staticOverlay.classList.add('active');
+      playStaticBurst(0.16);
+
+      setTimeout(() => {
+        document.querySelectorAll('.channel-view').forEach(el => el.classList.remove('active'));
+        document.getElementById(`ch-${currentChannel}`).classList.add('active');
+        staticOverlay.classList.remove('active');
+        if (currentChannel === 1) startTypingSubtitle();
+        else clearTimeout(typeTimer);
+        if (currentChannel !== 4) clearInterval(heartInterval);
+      }, 150);
+    }
+
+    document.getElementById('chNextBtn').addEventListener('click', () => {
+      playClick();
+      switchChannel(currentChannel >= totalChannels ? 1 : currentChannel + 1);
+    });
+
+    document.getElementById('chPrevBtn').addEventListener('click', () => {
+      playClick();
+      switchChannel(currentChannel <= 1 ? totalChannels : currentChannel - 1);
+    });
+
+    powerBtn.addEventListener('click', () => {
+      isPowerOn = !isPowerOn;
+      playClick();
+      crtScreen.classList.toggle('off', !isPowerOn);
+      ledDisplay.classList.toggle('off', !isPowerOn);
+      powerLed.classList.toggle('off', !isPowerOn);
+      powerBtn.classList.toggle('is-off', !isPowerOn);
+      powerBtn.textContent = isPowerOn ? 'POWER' : 'NYALA';
+      if (isPowerOn) {
+        if (!hasInteracted) hasInteracted = true;
+        startMusic();
+        if (currentChannel === 1) startTypingSubtitle();
+      } else {
+        stopMusic();
+        clearTimeout(typeTimer);
+        clearInterval(heartInterval);
+      }
+      updateSoundButtonUI();
+    });
+
+    volDownBtn.addEventListener('click', () => adjustVolume(-0.1));
+    volUpBtn.addEventListener('click', () => adjustVolume(0.1));
+
+    soundBtn.addEventListener('click', () => {
+      if (!isPowerOn) return;
+      if (!isMusicPlaying) {
+        isMuted = false;
+        startMusic();
+      } else {
+        isMuted = !isMuted;
+        updateMusicGain();
+        updateSoundButtonUI();
+      }
+      showVolumeOSD();
+      if (!isMuted) playClick();
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (!hasInteracted && isPowerOn) {
+        hasInteracted = true;
+        if (!e.target.closest('#soundBtn') && !e.target.closest('#powerBtn')) startMusic();
+      }
+    }, { once: true });
+
+    initContent();
+  </script>
+</body>
+</html>

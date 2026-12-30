@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will You Be Mine? ✦</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Pacifico&family=Quicksand:wght@500;600;700&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --dot: #171717;
+      --pink: #ff8ec7;
+      --pink-soft: #ffd1e8;
+      --pink-deep: #f25ca2;
+      --yellow: #fff39a;
+      --sage: #b9d8b5;
+      --lavender: #d8c8ff;
+      --ink: #2a1d24;
+      --shadow: 0 10px 28px rgba(42, 29, 36, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Quicksand', sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(var(--dot) 3.2px, transparent 3.4px),
+        radial-gradient(var(--dot) 3.2px, transparent 3.4px);
+      background-size: 46px 46px;
+      background-position: 0 0, 23px 23px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 18px 60px;
+      overflow-x: hidden;
+      position: relative;
+    }
+    .bg-star { position: fixed; pointer-events: none; z-index: 0; animation: floaty 5s ease-in-out infinite; }
+    .bg-star.s1 { top: 8%; left: 7%; animation-delay: 0s; }
+    .bg-star.s2 { top: 15%; right: 8%; animation-delay: 1.2s; }
+    .bg-star.s3 { bottom: 14%; left: 9%; animation-delay: 0.7s; }
+    .bg-star.s4 { bottom: 10%; right: 10%; animation-delay: 1.8s; }
+    .bg-star.s5 { top: 48%; left: 4%; animation-delay: 2.3s; }
+    .bg-star.s6 { top: 46%; right: 5%; animation-delay: 1.5s; }
+    @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(8deg); } }
+    .scene { position: relative; z-index: 2; width: 100%; max-width: 680px; display: flex; flex-direction: column; align-items: center; }
+    .top-tag {
+      align-self: flex-end; margin-right: 12px; margin-bottom: -10px;
+      background: var(--yellow); color: var(--pink-deep);
+      font-family: 'VT323', monospace; font-size: 1.65rem; letter-spacing: 0.5px;
+      padding: 6px 18px; border-radius: 6px; border: 2.5px solid #2a1d24;
+      transform: rotate(6deg); box-shadow: 4px 4px 0 rgba(42, 29, 36, 0.85); z-index: 6;
+    }
+    .house-wrap { position: relative; width: 100%; max-width: 560px; padding-top: 90px; }
+    .peeking-cat { position: absolute; top: 0; left: 16px; width: 138px; z-index: 5; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.14)); animation: catBob 4s ease-in-out infinite; }
+    @keyframes catBob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
+    .house-roof { position: relative; width: 108%; margin-left: -4%; height: 120px; display: flex; align-items: flex-end; justify-content: center; z-index: 3; }
+    .house-roof::before { content: ""; position: absolute; inset: 0; background: var(--pink); clip-path: polygon(50% 0%, 100% 82%, 91% 82%, 91% 100%, 9% 100%, 9% 82%, 0% 82%); filter: drop-shadow(0 -2px 0 #2a1d24); }
+    .roof-title { position: relative; z-index: 4; text-align: center; padding-bottom: 6px; }
+    .roof-badge { display: inline-block; background: var(--yellow); color: var(--pink-deep); font-family: 'VT323', monospace; font-size: 1.25rem; padding: 2px 10px; border-radius: 4px; margin-bottom: -6px; box-shadow: 2px 2px 0 rgba(42, 29, 36, 0.25); }
+    .roof-script { font-family: 'Pacifico', cursive; font-size: clamp(2.1rem, 6vw, 3.1rem); color: var(--pink-deep); -webkit-text-stroke: 6px #ffffff; paint-order: stroke fill; filter: drop-shadow(0 4px 0 rgba(42, 29, 36, 0.18)); line-height: 1.2; }
+    .house-body { position: relative; background: var(--pink); border-radius: 0 0 28px 28px; padding: 18px 26px 32px; box-shadow: 0 14px 0 rgba(42, 29, 36, 0.12), var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    .photo-frame { position: relative; width: 100%; max-width: 390px; background: #fff; padding: 10px 10px 16px; border-radius: 14px; box-shadow: 0 8px 20px rgba(42, 29, 36, 0.16); transform: rotate(-1.2deg); }
+    .photo-frame img { width: 100%; height: 310px; object-fit: cover; border-radius: 8px; display: block; }
+    .date-stamp { position: absolute; top: 18px; left: 18px; font-family: 'VT323', monospace; font-size: 1.35rem; color: #ffffff; text-shadow: 1.5px 1.5px 0 #2a1d24; letter-spacing: 1px; }
+    .hashtag-tag { position: absolute; bottom: 24px; right: 18px; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 0.95rem; color: #fff; background: rgba(42, 29, 36, 0.72); padding: 3px 10px; border-radius: 999px; }
+    .sticker { position: absolute; z-index: 6; user-select: none; }
+    .st-bubble { top: 112px; left: -34px; background: #ffffff; border: 2.5px solid #2a1d24; border-radius: 999px; padding: 8px 16px; font-family: 'VT323', monospace; font-size: 1.4rem; box-shadow: 3px 3px 0 #2a1d24; transform: rotate(-8deg); }
+    .st-mood { top: 175px; left: -26px; display: flex; gap: 3px; background: #fff; padding: 4px 6px; border-radius: 6px; border: 2px solid #2a1d24; box-shadow: 3px 3px 0 rgba(42, 29, 36, 0.25); transform: rotate(-4deg); }
+    .st-mood span { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 0.85rem; color: #fff; border-radius: 3px; }
+    .st-cloud { bottom: 255px; left: -68px; width: 145px; background: var(--sage); color: #264024; font-weight: 700; font-size: 0.8rem; line-height: 1.25; text-align: center; padding: 14px 10px; border-radius: 18px; border: 2px solid #2a1d24; box-shadow: 4px 4px 0 rgba(42, 29, 36, 0.2); transform: rotate(-6deg); }
+    .st-adorable { bottom: 205px; left: -46px; background: #fff; border: 2px solid #2a1d24; border-radius: 6px; padding: 3px 10px; font-family: 'VT323', monospace; font-size: 1.25rem; letter-spacing: 2px; color: var(--pink-deep); box-shadow: 3px 3px 0 rgba(42, 29, 36, 0.2); transform: rotate(3deg); }
+    .st-speech-right { top: 120px; right: -30px; background: #fff; border: 2px solid #2a1d24; border-radius: 999px; padding: 6px 14px; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.82rem; color: #2a1d24; box-shadow: 3px 3px 0 rgba(42, 29, 36, 0.2); transform: rotate(7deg); }
+    .st-flower-card { top: 215px; right: -40px; width: 108px; background: #fdf9ec; border: 2px solid #2a1d24; border-radius: 8px; padding: 8px; text-align: center; box-shadow: 4px 4px 0 rgba(42, 29, 36, 0.2); transform: rotate(8deg); }
+    .st-flower-card .label { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 0.85rem; color: #7e9f63; letter-spacing: 1px; }
+    .confess-card { width: 100%; background: #fffdf9; border: 3px solid #2a1d24; border-radius: 20px; padding: 24px 22px 26px; text-align: center; box-shadow: 6px 6px 0 #2a1d24; position: relative; z-index: 4; }
+    .confess-card h2 { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: clamp(1.35rem, 3.8vw, 1.7rem); color: var(--pink-deep); margin-bottom: 10px; }
+    .confess-card p { font-size: 1rem; font-weight: 600; line-height: 1.55; color: #46323c; margin-bottom: 20px; }
+    .btn-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; min-height: 62px; position: relative; }
+    .btn-yes { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #c7ff41; color: #1e2a10; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.05rem; padding: 13px 26px; border: 3px solid #2a1d24; border-radius: 999px; cursor: pointer; box-shadow: 4px 4px 0 #2a1d24; transition: transform 0.2s ease, background 0.2s ease; }
+    .btn-yes:hover { background: #b6f527; transform: translateY(-2px); }
+    .btn-no { display: inline-flex; align-items: center; justify-content: center; background: #f2eef0; color: #46323c; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.98rem; padding: 12px 22px; border: 3px solid #2a1d24; border-radius: 999px; cursor: pointer; box-shadow: 4px 4px 0 #2a1d24; transition: transform 0.18s ease, background 0.18s ease; }
+    .celebration-card { display: none; width: 100%; background: #fffdf9; border: 3px solid #2a1d24; border-radius: 20px; padding: 28px 22px; text-align: center; box-shadow: 6px 6px 0 #2a1d24; animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes popIn { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .celebration-card h2 { font-family: 'Pacifico', cursive; font-size: 2.1rem; color: var(--pink-deep); margin-bottom: 10px; }
+    .celebration-card p { font-size: 1rem; font-weight: 600; line-height: 1.55; color: #46323c; margin-bottom: 20px; }
+    .btn-telegram { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: #2aabee; color: #ffffff; text-decoration: none; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.05rem; padding: 14px 28px; border: 3px solid #2a1d24; border-radius: 999px; box-shadow: 4px 4px 0 #2a1d24; transition: transform 0.2s ease, background 0.2s ease; margin-bottom: 14px; }
+    .btn-telegram:hover { background: #1d98d8; transform: translateY(-2px); }
+    .sub-actions { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
+    .btn-mini { background: var(--yellow); color: var(--ink); font-family: 'VT323', monospace; font-size: 1.2rem; padding: 5px 14px; border: 2px solid #2a1d24; border-radius: 8px; cursor: pointer; box-shadow: 2px 2px 0 #2a1d24; }
+    .footer-tag { margin-top: 26px; font-family: 'VT323', monospace; font-size: 1.25rem; background: #fff; padding: 3px 12px; border-radius: 999px; border: 2px solid #2a1d24; color: var(--pink-deep); }
+    #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 99; }
+    @media (max-width: 640px) {
+      .st-bubble, .st-mood, .st-cloud, .st-adorable, .st-speech-right, .st-flower-card { display: none; }
+      .top-tag { font-size: 1.35rem; margin-right: 4px; }
+      .peeking-cat { width: 108px; left: 6px; }
+      .photo-frame img { height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <svg class="bg-star s1" width="32" height="32" viewBox="0 0 24 24" fill="#ff66b2"><path d="M12 2l2.9 6.6L22 9.3l-5 4.8 1.2 6.9L12 17.7 5.8 21l1.2-6.9-5-4.8 7.1-.7z" stroke="#2a1d24" stroke-width="1.5"/></svg>
+  <svg class="bg-star s2" width="28" height="28" viewBox="0 0 24 24" fill="#fff066"><path d="M12 2l2.9 6.6L22 9.3l-5 4.8 1.2 6.9L12 17.7 5.8 21l1.2-6.9-5-4.8 7.1-.7z" stroke="#2a1d24" stroke-width="1.5"/></svg>
+  <svg class="bg-star s3" width="30" height="30" viewBox="0 0 24 24" fill="#c7b3ff"><path d="M12 2l2.9 6.6L22 9.3l-5 4.8 1.2 6.9L12 17.7 5.8 21l1.2-6.9-5-4.8 7.1-.7z" stroke="#2a1d24" stroke-width="1.5"/></svg>
+  <svg class="bg-star s4" width="34" height="34" viewBox="0 0 24 24" fill="#ff66b2"><path d="M12 2l2.9 6.6L22 9.3l-5 4.8 1.2 6.9L12 17.7 5.8 21l1.2-6.9-5-4.8 7.1-.7z" stroke="#2a1d24" stroke-width="1.5"/></svg>
+  <svg class="bg-star s5" width="22" height="22" viewBox="0 0 24 24" fill="#fff066"><path d="M12 2l2.9 6.6L22 9.3l-5 4.8 1.2 6.9L12 17.7 5.8 21l1.2-6.9-5-4.8 7.1-.7z" stroke="#2a1d24" stroke-width="1.5"/></svg>
+  <svg class="bg-star s6" width="24" height="24" viewBox="0 0 24 24" fill="#b9f5b0"><path d="M12 2l2.9 6.6L22 9.3l-5 4.8 1.2 6.9L12 17.7 5.8 21l1.2-6.9-5-4.8 7.1-.7z" stroke="#2a1d24" stroke-width="1.5"/></svg>
+
+  <main class="scene">
+    <div class="top-tag">A little question for you</div>
+    <section class="house-wrap">
+      <svg class="peeking-cat" viewBox="0 0 180 150" fill="none">
+        <path d="M40 58L28 18L68 42Z" fill="#e6d2bf" stroke="#2a1d24" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M45 50L38 28L60 42Z" fill="#f7a8c4"/>
+        <path d="M128 58L142 18L102 42Z" fill="#e6d2bf" stroke="#2a1d24" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M123 50L132 28L110 42Z" fill="#f7a8c4"/>
+        <ellipse cx="84" cy="78" rx="52" ry="44" fill="#f3e3d3" stroke="#2a1d24" stroke-width="4"/>
+        <path d="M84 35V52M70 38L74 52M98 38L94 52" stroke="#b39278" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="66" cy="76" r="14" fill="#7c9e59" stroke="#2a1d24" stroke-width="3"/>
+        <circle cx="66" cy="76" r="8" fill="#1b1417"/>
+        <circle cx="62" cy="72" r="3" fill="#ffffff"/>
+        <circle cx="104" cy="76" r="12" fill="#7c9e59" stroke="#2a1d24" stroke-width="3"/>
+        <circle cx="104" cy="76" r="7" fill="#1b1417"/>
+        <circle cx="101" cy="73" r="2.5" fill="#ffffff"/>
+        <path d="M80 91L88 91L84 96Z" fill="#e87b9c" stroke="#2a1d24" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M84 96C81 102 74 102 72 99M84 96C87 102 94 102 96 99" stroke="#2a1d24" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="66" cy="76" r="28" fill="rgba(255,255,255,0.2)" stroke="#2a1d24" stroke-width="6"/>
+        <line x1="60" y1="104" x2="54" y2="142" stroke="#2a1d24" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+
+      <div class="sticker st-bubble">...</div>
+      <div class="sticker st-mood"><span style="background:#3a77d9">M</span><span style="background:#ff66b2">o</span><span style="background:#f7c948;color:#2a1d24">o</span><span style="background:#e85d75">d</span></div>
+      <div class="sticker st-cloud">You're like a cloud—fluffy and makes me happy</div>
+      <div class="sticker st-adorable">adorable</div>
+      <div class="sticker st-speech-right">just us two</div>
+      <div class="sticker st-flower-card">
+        <div class="label">FLOWER</div>
+        <svg width="56" height="56" viewBox="0 0 64 64" style="margin:6px auto 0;display:block">
+          <circle cx="32" cy="18" r="10" fill="#ffb8d9"/><circle cx="46" cy="30" r="10" fill="#ffb8d9"/><circle cx="40" cy="46" r="10" fill="#ffb8d9"/>
+          <circle cx="24" cy="46" r="10" fill="#ffb8d9"/><circle cx="18" cy="30" r="10" fill="#ffb8d9"/><circle cx="32" cy="32" r="9" fill="#ffe66d" stroke="#2a1d24" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div class="house-roof">
+        <div class="roof-title">
+          <div class="roof-badge">it's official?</div>
+          <div class="roof-script">Will You Be Mine?</div>
+        </div>
+      </div>
+
+      <div class="house-body">
+        <div class="photo-frame">
+          <img src="https://i.pinimg.com/736x/d4/a5/81/d4a5813cb0aecaacb0b4931e96b489b8.jpg" alt="Cutie" />
+          <div class="date-stamp">29/12/2026</div>
+          <div class="hashtag-tag">#justus</div>
+        </div>
+
+        <div class="confess-card" id="confessCard">
+          <h2>Hey, my favorite person!</h2>
+          <p>I really like talking to you, laughing with you, and honestly... I think I'm falling for you. Will you be my partner?</p>
+          <div class="btn-row" id="btnRow">
+            <button type="button" class="btn-yes" id="yesBtn">
+              <svg width="18" height="18" viewBox="0 0 16 16" fill="#ff3b93"><path d="M2 5h2V3h3v2h2V3h3v2h2v4h-2v2H9v2H7v-2H4V9H2z"/></svg>
+              YES, I WILL!
+            </button>
+            <button type="button" class="btn-no" id="noBtn">NO</button>
+          </div>
+        </div>
+
+        <div class="celebration-card" id="celebrationCard">
+          <h2>YAY! It's Official!</h2>
+          <p>You just made me the happiest person today. Send me a quick text on Telegram so I know you said yes!</p>
+          <a class="btn-telegram" href="https://t.me/Bujajg?text=Yes%2C%20I%20will%20be%20yours!%20%F0%9F%92%96" target="_blank" rel="noopener noreferrer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.6c.3-1.2-.8-2.2-1.9-1.7L2.6 9.8c-1.2.5-1.1 2.2.1 2.6l4.6 1.5 1.8 5.6c.3 1 1.6 1.3 2.3.5l2.6-2.8 4.8 3.5c.9.7 2.2.2 2.4-.9l.7-15.2zM8.5 13.4l8.8-5.5c.2-.1.4.2.2.3l-7.2 6.6-.3 3.2-1.5-4.6z"/></svg>
+            REPLY ON TELEGRAM
+          </a>
+          <div class="sub-actions">
+            <button type="button" class="btn-mini" id="replayConfettiBtn">MORE CONFETTI</button>
+            <button type="button" class="btn-mini" id="resetBtn">READ AGAIN</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-tag">@Bujajg ✦ made just for you</div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+      const confessCard = document.getElementById('confessCard');
+      const celebrationCard = document.getElementById('celebrationCard');
+      const replayConfettiBtn = document.getElementById('replayConfettiBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      const noPhrases = ['Are you sure?', 'Think again!', 'Wrong button!', 'Pls click yes', 'No is not an option'];
+      let noClicks = 0, particles = [], animId = null;
+      function playChime(freq = 660, duration = 0.14) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const actx = new AudioCtx();
+          const osc = actx.createOscillator(), gain = actx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, actx.currentTime);
+          gain.gain.setValueAtTime(0.08, actx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + duration);
+          osc.connect(gain); gain.connect(actx.destination);
+          osc.start(); osc.stop(actx.currentTime + duration);
+        } catch (e) {}
+      }
+      function dodgeNo() {
+        noClicks++;
+        noBtn.textContent = noPhrases[(noClicks - 1) % noPhrases.length];
+        const randX = (Math.random() - 0.5) * 140, randY = (Math.random() - 0.5) * 60;
+        const shrink = Math.max(0.72, 1 - noClicks * 0.05);
+        noBtn.style.transform = `translate(${randX}px, ${randY}px) scale(${shrink})`;
+        yesBtn.style.transform = `scale(${Math.min(1.55, 1 + noClicks * 0.12)})`;
+        playChime(320, 0.1);
+      }
+      noBtn.addEventListener('mouseenter', dodgeNo);
+      noBtn.addEventListener('click', (e) => { e.preventDefault(); dodgeNo(); });
+      function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      function launchConfetti() {
+        const colors = ['#ff66b2', '#c7ff41', '#fff066', '#c7b3ff', '#2aabee', '#ff99cc'];
+        for (let i = 0; i < 90; i++) {
+          particles.push({
+            x: canvas.width / 2 + (Math.random() - 0.5) * 180, y: canvas.height / 2 + (Math.random() - 0.5) * 100,
+            vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 9 - 3, size: Math.random() * 8 + 6,
+            color: colors[Math.floor(Math.random() * colors.length)], rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 0.2, life: 140 + Math.random() * 60
+          });
+        }
+        if (!animId) animateConfetti();
+      }
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles = particles.filter((p) => p.life > 0);
+        particles.forEach((p) => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.rot += p.vrot; p.life--;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); ctx.restore();
+        });
+        if (particles.length > 0) animId = requestAnimationFrame(animateConfetti);
+        else animId = null;
+      }
+      yesBtn.addEventListener('click', () => {
+        playChime(587, 0.14); setTimeout(() => playChime(784, 0.22), 110);
+        confessCard.style.display = 'none'; celebrationCard.style.display = 'block'; launchConfetti();
+      });
+      replayConfettiBtn.addEventListener('click', () => { playChime(740, 0.15); launchConfetti(); });
+      resetBtn.addEventListener('click', () => {
+        noClicks = 0; noBtn.textContent = 'NO'; noBtn.style.transform = 'none'; yesBtn.style.transform = 'none';
+        celebrationCard.style.display = 'none'; confessCard.style.display = 'block';
+      });
+    });
+  </script>
+</body>
+</html>

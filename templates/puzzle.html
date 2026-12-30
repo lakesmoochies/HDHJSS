@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>You're My Missing Puzzle — Y2K Zine Scrapbook</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+    <!-- Tone.js for soft offline synth music -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+
+    <style>
+        :root {
+            --paper-bg: #f4efe8;
+            --paper-shadow: #e6dfd5;
+            --ink: #1e1b18;
+            --rose-soft: #f2b7c6;
+            --rose-deep: #d96b8f;
+            --cream-card: #fffaf4;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ebe4da;
+            background-image:
+                linear-gradient(90deg, transparent 49.6%, rgba(120, 100, 80, 0.14) 49.9%, rgba(255, 255, 255, 0.45) 50.1%, transparent 50.4%),
+                linear-gradient(180deg, transparent 49.8%, rgba(120, 100, 80, 0.08) 50%, transparent 50.2%),
+                radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.65), transparent 45%),
+                radial-gradient(circle at 82% 78%, rgba(242, 183, 198, 0.22), transparent 50%);
+            color: var(--ink);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Subtle paper grain overlay */
+        .paper-grain::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.04;
+            background-image: radial-gradient(#000 0.7px, transparent 0.7px);
+            background-size: 6px 6px;
+        }
+
+        /* Typography styles matching Y2K zine */
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .font-editorial {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-quote {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Washi Tape decoration */
+        .washi-tape {
+            background: rgba(242, 183, 198, 0.58);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(2px);
+            border-left: 2px dashed rgba(255, 255, 255, 0.6);
+            border-right: 2px dashed rgba(255, 255, 255, 0.6);
+        }
+
+        .washi-tape-blue {
+            background: rgba(169, 196, 232, 0.56);
+        }
+
+        /* Soap bubble decoration */
+        .soap-bubble {
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 220, 235, 0.22) 45%, rgba(180, 210, 255, 0.18) 70%, rgba(255, 255, 255, 0.5) 100%);
+            box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.8), 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+        }
+
+        /* Puzzle Stage */
+        .puzzle-stage {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .puzzle-piece-wrap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            touch-action: none;
+            cursor: grab;
+            transition: filter 0.2s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .puzzle-piece-wrap.dragging {
+            cursor: grabbing;
+            z-index: 40 !important;
+            filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.26));
+        }
+
+        .puzzle-piece-wrap.locked {
+            cursor: default;
+            z-index: 5 !important;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
+        }
+
+        /* Spinning CD animation */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .cd-spin {
+            animation: spinSlow 6s linear infinite;
+        }
+
+        .cd-paused {
+            animation-play-state: paused;
+        }
+
+        /* Envelope flip / open */
+        .letter-paper {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, transform 0.4s ease;
+            transform: translateY(-8px);
+        }
+
+        .letter-paper.open {
+            max-height: 600px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Star confetti canvas */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="paper-grain antialiased selection:bg-pink-200 selection:text-neutral-900">
+    <!-- Star Confetti Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Toast Notification (replaces alert) -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-neutral-900 text-white text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+        Notification
+    </div>
+
+    <main class="relative max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-20">
+        <!-- Decorative Background Soap Bubbles -->
+        <div class="soap-bubble w-14 h-14 absolute top-28 left-2 sm:left-6 pointer-events-none opacity-80"></div>
+        <div class="soap-bubble w-10 h-10 absolute top-72 right-3 sm:right-8 pointer-events-none opacity-75"></div>
+        <div class="soap-bubble w-16 h-16 absolute bottom-96 left-0 sm:left-4 pointer-events-none opacity-70"></div>
+
+        <!-- HEADER ZINE TITLE -->
+        <header class="relative text-center mb-8 sm:mb-10 pt-2">
+            <!-- Washi tape accent top -->
+            <div class="washi-tape w-28 h-6 mx-auto mb-3 -rotate-2 rounded-sm"></div>
+
+            <div class="relative inline-block">
+                <h1 id="puzzleScriptTitle" class="font-script text-6xl sm:text-7xl md:text-8xl leading-none text-pink-200 drop-shadow-[0_2px_0_#1e1b18] select-none"
+                    style="-webkit-text-stroke: 1.5px #1e1b18;">
+                    You're my
+                </h1>
+
+                <!-- Magnifying Glass SVG Sticker -->
+                <svg class="hidden sm:block absolute -left-14 md:-left-20 top-12 w-24 h-24 md:w-28 md:h-28 -rotate-12 pointer-events-none drop-shadow-md" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="52" cy="48" r="28" fill="rgba(255,255,255,0.28)" stroke="#1e1b18" stroke-width="5"/>
+                    <path d="M38 35 C42 29, 50 27, 56 29" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="72" y1="68" x2="104" y2="100" stroke="#1e1b18" stroke-width="9" stroke-linecap="round"/>
+                    <line x1="72" y1="68" x2="80" y2="76" stroke="#a3a3a3" stroke-width="6" stroke-linecap="round"/>
+                </svg>
+
+                <!-- 4-point sparkle SVG -->
+                <svg class="w-7 h-7 sm:w-9 sm:h-9 absolute -top-2 -right-8 sm:-right-12 text-pink-400 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/>
+                </svg>
+            </div>
+
+            <div class="mt-1 sm:-mt-2 flex items-center justify-center gap-2">
+                <h2 id="puzzleMainTitle" class="font-editorial text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-neutral-900"
+                    style="text-shadow: 2px 2px 0 rgba(242, 183, 198, 0.9);">
+                    MISSING PUZZLE
+                </h2>
+            </div>
+
+            <!-- Amour pill badge (no heart icon) -->
+            <div class="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neutral-900 text-neutral-100 text-xs sm:text-sm tracking-widest uppercase shadow-md">
+                <span class="w-2 h-2 rounded-full bg-pink-300"></span>
+                <span id="puzzleBadgeText">amour • vol. 01</span>
+                <span class="text-pink-200">✦</span>
+            </div>
+        </header>
+
+        <!-- CONTROLS BAR (Only Shuffle & Status) -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
+            <button id="shuffleBtn" type="button"
+                class="px-5 py-2.5 rounded-full bg-neutral-900 text-white text-sm font-semibold shadow-md hover:bg-neutral-800 active:scale-95 transition flex items-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 3 21 3 21 8"></polyline>
+                    <line x1="4" y1="20" x2="21" y2="3"></line>
+                    <polyline points="21 16 21 21 16 21"></polyline>
+                    <line x1="15" y1="15" x2="21" y2="21"></line>
+                    <line x1="4" y1="4" x2="9" y2="9"></line>
+                </svg>
+                Acak Ulang
+            </button>
+
+            <div id="statusBadge"
+                class="px-4 py-2 rounded-full bg-white/85 border border-neutral-300 text-neutral-800 text-xs sm:text-sm font-semibold shadow-sm backdrop-blur-sm">
+                Terpasang: <span id="placedCount" class="text-pink-600 font-bold">0</span> / 4
+            </div>
+        </div>
+
+        <!-- INTERACTIVE 2x2 PUZZLE BOARD -->
+        <section class="relative bg-[#fffaf4]/80 border border-neutral-300/80 rounded-3xl p-4 sm:p-7 shadow-[0_12px_36px_rgba(0,0,0,0.08)] backdrop-blur-sm">
+            <!-- Corner Washi Tapes -->
+            <div class="washi-tape w-20 h-5 absolute -top-2.5 left-6 -rotate-6 rounded-sm pointer-events-none"></div>
+            <div class="washi-tape washi-tape-blue w-20 h-5 absolute -top-2.5 right-6 rotate-6 rounded-sm pointer-events-none"></div>
+
+            <!-- Satin Ribbon SVG Sticker (top right corner) -->
+            <svg class="absolute -bottom-5 -right-2 sm:right-4 w-16 h-16 sm:w-20 sm:h-20 rotate-12 pointer-events-none drop-shadow-md z-20" viewBox="0 0 100 100" fill="none">
+                <path d="M50 48 C30 22, 8 30, 14 48 C20 62, 42 54, 50 48 Z" fill="#1e3a5f"/>
+                <path d="M50 48 C70 22, 92 30, 86 48 C80 62, 58 54, 50 48 Z" fill="#244670"/>
+                <path d="M46 52 L32 88 L42 82 L50 56 Z" fill="#1a3352"/>
+                <path d="M54 52 L68 88 L58 82 L50 56 Z" fill="#214066"/>
+                <circle cx="50" cy="48" r="8" fill="#172c47"/>
+            </svg>
+
+            <!-- Drag instruction -->
+            <p class="text-center text-xs sm:text-sm text-neutral-600 mb-4">
+                Geser (drag) ke-4 keping puzzle ke kotak putus-putus sampai terkunci rapi ✨
+            </p>
+
+            <!-- Puzzle Stage -->
+            <div id="puzzleStage" class="puzzle-stage rounded-2xl bg-[#efe8de]/70 border border-neutral-300/70 p-2 sm:p-4">
+                <!-- Target Grid Guides -->
+                <div id="targetGrid" class="absolute inset-4 sm:inset-8 grid grid-cols-2 grid-rows-2 border-2 border-dashed border-neutral-400/70 rounded-xl pointer-events-none">
+                    <div class="border-r border-b border-dashed border-neutral-400/50 flex items-center justify-center text-xs font-medium text-neutral-400/70">1</div>
+                    <div class="border-b border-dashed border-neutral-400/50 flex items-center justify-center text-xs font-medium text-neutral-400/70">2</div>
+                    <div class="border-r border-dashed border-neutral-400/50 flex items-center justify-center text-xs font-medium text-neutral-400/70">3</div>
+                    <div class="flex items-center justify-center text-xs font-medium text-neutral-400/70">4</div>
+                </div>
+
+                <!-- Dynamic Puzzle Pieces injected by JS -->
+                <div id="piecesLayer" class="absolute inset-0"></div>
+
+                <!-- Completion Overlay Banner -->
+                <div id="completeBanner" class="hidden absolute inset-0 z-30 items-center justify-center pointer-events-none">
+                    <div class="bg-neutral-900/90 text-white px-6 py-3 rounded-2xl shadow-2xl border border-pink-300/50 text-center">
+                        <p class="font-script text-3xl text-pink-200 leading-none">Complete!</p>
+                        <p class="text-xs tracking-wider uppercase mt-1 text-neutral-200">You are my missing puzzle ✦</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quote Tape Strip -->
+            <div class="mt-6 max-w-md mx-auto bg-pink-200/80 px-4 py-2.5 rounded-xl border border-pink-300/80 shadow-sm rotate-[-0.8deg]">
+                <p id="editableQuote" spellcheck="false"
+                   class="font-quote italic text-base sm:text-lg text-neutral-900 text-center outline-none leading-snug">
+                    “I will always come looking for you, Angel, and I would burn the whole world down to find you.”
+                </p>
+            </div>
+        </section>
+
+        <!-- LOWER SCRAPBOOK GRID: Mini CD Player + Secret English Letter -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+            <!-- MINI CD PLAYER (Offline Tone.js Synth) -->
+            <div class="relative bg-[#fffaf4] border border-neutral-300/90 rounded-3xl p-6 shadow-md flex flex-col justify-between">
+                <div class="washi-tape washi-tape-blue w-16 h-4 absolute -top-2 left-8 rotate-2 rounded-sm"></div>
+
+                <div class="flex items-center gap-4">
+                    <!-- Spinning Disc -->
+                    <div id="cdDisc" class="cd-spin cd-paused relative w-24 h-24 shrink-0 rounded-full border-4 border-neutral-900 shadow-lg"
+                         style="background: conic-gradient(from 0deg, #f3d5de, #d8e2dc, #cddafd, #fde2e4, #e2ece9, #f3d5de);">
+                        <div class="absolute inset-6 rounded-full bg-white/90 border border-neutral-300 flex items-center justify-center">
+                            <div class="w-4 h-4 rounded-full bg-neutral-900"></div>
+                        </div>
+                    </div>
+
+                    <div class="min-w-0">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 text-[11px] font-bold uppercase tracking-wider mb-1">
+                            Now Playing
+                        </span>
+                        <h3 id="puzzleSongTitle" class="font-editorial text-xl font-bold text-neutral-900 truncate">Soft Daydream</h3>
+                        <p id="puzzleSongSub" class="text-xs text-neutral-500">Y2K Lo-Fi Synth • Side A</p>
+                        <button id="playMusicBtn" type="button"
+                            class="mt-3 px-4 py-1.5 rounded-full bg-neutral-900 text-white text-xs font-semibold hover:bg-neutral-800 active:scale-95 transition">
+                            Play Music
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mini Track Progress -->
+                <div class="mt-5 pt-4 border-t border-dashed border-neutral-300 flex items-center justify-between text-xs text-neutral-500">
+                    <span>Tape Loop: Active</span>
+                    <span id="audioStateText">Paused</span>
+                </div>
+            </div>
+
+            <!-- SECRET FOLDED LETTER (English) -->
+            <div class="relative bg-[#fffaf4] border border-neutral-300/90 rounded-3xl p-6 shadow-md">
+                <div class="washi-tape w-16 h-4 absolute -top-2 right-8 -rotate-2 rounded-sm"></div>
+
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-neutral-900 text-pink-200 text-[11px] font-bold uppercase tracking-wider mb-1">
+                            Secret Note
+                        </span>
+                        <h3 id="puzzleLetterTitle" class="font-editorial text-xl font-bold text-neutral-900">A Letter For You</h3>
+                        <p class="text-xs text-neutral-500 mt-0.5">Tap to unfold &amp; read (editable)</p>
+                    </div>
+                    <button id="toggleLetterBtn" type="button"
+                        class="shrink-0 px-4 py-2 rounded-full bg-pink-200 hover:bg-pink-300 text-neutral-900 text-xs font-bold border border-neutral-900/20 shadow-sm active:scale-95 transition">
+                        Open Letter
+                    </button>
+                </div>
+
+                <div id="letterPaper" class="letter-paper mt-4">
+                    <div class="bg-[#fdf8f0] border border-neutral-300 rounded-2xl p-4 sm:p-5 shadow-inner">
+                        <div id="puzzleLetterBody" spellcheck="false"
+                             class="font-quote text-base sm:text-lg leading-relaxed text-neutral-800 outline-none space-y-3">
+                            <p class="font-semibold">Dearest,</p>
+                            <p>
+                                Out of all the scattered pieces in this loud and busy world, somehow mine always seem to find their way right back to you.
+                            </p>
+                            <p>
+                                Thank you for being my quiet place, my favorite laugh, and the softest part of every single day. No matter how far apart the days might feel, I am always glad it's you.
+                            </p>
+                            <p class="italic text-right pt-1">
+                                Always yours, ✦
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="mt-10 text-center text-xs text-neutral-500">
+            Made as a little Y2K scrapbook zine • Drag, snap &amp; enjoy
+        </footer>
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================
+            // 1. HELPER: Toast Notification (No alert/confirm)
+            // =========================================================
+            const toastEl = document.getElementById('toast');
+            let toastTimer = null;
+
+            function showToast(message) {
+                if (!toastEl) return;
+                toastEl.textContent = message;
+                toastEl.classList.remove('opacity-0', 'pointer-events-none');
+                toastEl.classList.add('opacity-100');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.classList.remove('opacity-100');
+                    toastEl.classList.add('opacity-0', 'pointer-events-none');
+                }, 2600);
+            }
+
+            // =========================================================
+            // 2. HELPER: Star Confetti (No hearts!)
+            // =========================================================
+            const confettiCanvas = document.getElementById('confettiCanvas');
+            const cCtx = confettiCanvas.getContext('2d');
+            let confettiParticles = [];
+            let confettiAnimId = null;
+
+            function resizeConfettiCanvas() {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeConfettiCanvas);
+            resizeConfettiCanvas();
+
+            function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius, color, rotation) {
+                let rot = Math.PI / 2 * 3;
+                const step = Math.PI / spikes;
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(rotation);
+                ctx.beginPath();
+                ctx.moveTo(0, -outerRadius);
+                for (let i = 0; i < spikes; i++) {
+                    ctx.lineTo(Math.cos(rot) * outerRadius, Math.sin(rot) * outerRadius);
+                    rot += step;
+                    ctx.lineTo(Math.cos(rot) * innerRadius, Math.sin(rot) * innerRadius);
+                    rot += step;
+                }
+                ctx.lineTo(0, -outerRadius);
+                ctx.closePath();
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function fireStarConfetti() {
+                const colors = ['#f2b7c6', '#ffd166', '#90caf9', '#a5d6a7', '#d96b8f', '#1e1b18'];
+                for (let i = 0; i < 65; i++) {
+                    confettiParticles.push({
+                        x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 180,
+                        y: window.innerHeight * 0.38,
+                        vx: (Math.random() - 0.5) * 12,
+                        vy: (Math.random() - 1.2) * 11,
+                        size: 5 + Math.random() * 7,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        rotation: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 0.25,
+                        life: 1
+                    });
+                }
+                if (!confettiAnimId) animateConfetti();
+            }
+
+            function animateConfetti() {
+                cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                confettiParticles = confettiParticles.filter(p => p.life > 0.02);
+                confettiParticles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.24;
+                    p.rotation += p.vRot;
+                    p.life -= 0.012;
+                    cCtx.globalAlpha = Math.max(0, p.life);
+                    drawStar(cCtx, p.x, p.y, 4, p.size, p.size * 0.42, p.color, p.rotation);
+                });
+                cCtx.globalAlpha = 1;
+
+                if (confettiParticles.length > 0) {
+                    confettiAnimId = requestAnimationFrame(animateConfetti);
+                } else {
+                    confettiAnimId = null;
+                }
+            }
+
+            // =========================================================
+            // 3. PUZZLE 2x2 INTERACTIVE (Drag & Drop + Touch Snap)
+            // =========================================================
+            const puzzleStage = document.getElementById('puzzleStage');
+            const targetGrid = document.getElementById('targetGrid');
+            const piecesLayer = document.getElementById('piecesLayer');
+            const placedCountEl = document.getElementById('placedCount');
+            const completeBanner = document.getElementById('completeBanner');
+            const shuffleBtn = document.getElementById('shuffleBtn');
+
+            let customPhotos = [
+                'https://i.pinimg.com/736x/17/41/d0/1741d04db7ffc47727f3e24bf4c5a289.jpg',
+                'https://i.pinimg.com/736x/e4/52/39/e4523918e3af72556ebbb750f56cd20e.jpg',
+                'https://i.pinimg.com/736x/82/69/8b/82698bb683126bf5a24961dff06e60ad.jpg',
+                'https://i.pinimg.com/736x/6b/3d/a5/6b3da5de747be85fa60ed8ec0b898277.jpg'
+            ];
+
+            if (puzzleStage && puzzleStage.dataset.photos) {
+                try {
+                    const parsed = JSON.parse(puzzleStage.dataset.photos);
+                    if (Array.isArray(parsed) && parsed.length === 4) {
+                        customPhotos = parsed;
+                    }
+                } catch (_) {}
+            }
+
+            const pieceFilters = [
+                'grayscale(100%) contrast(1.08)',
+                'sepia(25%) hue-rotate(305deg) saturate(1.35) contrast(1.04)',
+                'sepia(35%) hue-rotate(290deg) saturate(1.6) brightness(0.96)',
+                'sepia(30%) hue-rotate(195deg) saturate(1.5) contrast(1.05)'
+            ];
+
+            const pieceLabels = ['01', '02', '03', '04'];
+            let piecesState = [];
+            let activeDrag = null;
+            let zCounter = 10;
+
+            function getBoardMetrics() {
+                const stageRect = puzzleStage.getBoundingClientRect();
+                const gridRect = targetGrid.getBoundingClientRect();
+                const offsetX = gridRect.left - stageRect.left;
+                const offsetY = gridRect.top - stageRect.top;
+                const cellSize = gridRect.width / 2;
+                return {
+                    stageW: stageRect.width,
+                    stageH: stageRect.height,
+                    offsetX,
+                    offsetY,
+                    cellSize
+                };
+            }
+
+            // Build jigsaw-like rounded path for each of the 4 pieces
+            function buildPieceClipPath(idx, size, pad) {
+                const tab = size * 0.16;
+                const x0 = pad;
+                const y0 = pad;
+                const x1 = pad + size;
+                const y1 = pad + size;
+                const midX = pad + size / 2;
+                const midY = pad + size / 2;
+
+                if (idx === 0) {
+                    return `M ${x0} ${y0} L ${x1} ${y0} L ${x1} ${midY - tab * 0.7} C ${x1 + tab * 1.15} ${midY - tab * 0.9}, ${x1 + tab * 1.15} ${midY + tab * 0.9}, ${x1} ${midY + tab * 0.7} L ${x1} ${y1} L ${midX + tab * 0.7} ${y1} C ${midX + tab * 0.9} ${y1 + tab * 1.15}, ${midX - tab * 0.9} ${y1 + tab * 1.15}, ${midX - tab * 0.7} ${y1} L ${x0} ${y1} Z`;
+                }
+                if (idx === 1) {
+                    return `M ${x0} ${y0} L ${x1} ${y0} L ${x1} ${y1} L ${midX + tab * 0.7} ${y1} C ${midX + tab * 0.9} ${y1 + tab * 1.15}, ${midX - tab * 0.9} ${y1 + tab * 1.15}, ${midX - tab * 0.7} ${y1} L ${x0} ${y1} L ${x0} ${midY + tab * 0.7} C ${x0 + tab * 1.05} ${midY + tab * 0.9}, ${x0 + tab * 1.05} ${midY - tab * 0.9}, ${x0} ${midY - tab * 0.7} Z`;
+                }
+                if (idx === 2) {
+                    return `M ${x0} ${y0} L ${midX - tab * 0.7} ${y0} C ${midX - tab * 0.9} ${y0 + tab * 1.05}, ${midX + tab * 0.9} ${y0 + tab * 1.05}, ${midX + tab * 0.7} ${y0} L ${x1} ${y0} L ${x1} ${midY - tab * 0.7} C ${x1 + tab * 1.15} ${midY - tab * 0.9}, ${x1 + tab * 1.15} ${midY + tab * 0.9}, ${x1} ${midY + tab * 0.7} L ${x1} ${y1} L ${x0} ${y1} Z`;
+                }
+                return `M ${x0} ${y0} L ${midX - tab * 0.7} ${y0} C ${midX - tab * 0.9} ${y0 + tab * 1.05}, ${midX + tab * 0.9} ${y0 + tab * 1.05}, ${midX + tab * 0.7} ${y0} L ${x1} ${y0} L ${x1} ${y1} L ${x0} ${y1} L ${x0} ${midY + tab * 0.7} C ${x0 + tab * 1.05} ${midY + tab * 0.9}, ${x0 + tab * 1.05} ${midY - tab * 0.9}, ${x0} ${midY - tab * 0.7} Z`;
+            }
+
+            function renderPuzzle() {
+                piecesLayer.innerHTML = '';
+                completeBanner.classList.add('hidden');
+                completeBanner.classList.remove('flex');
+
+                const { stageW, stageH, offsetX, offsetY, cellSize } = getBoardMetrics();
+                const pad = cellSize * 0.22;
+                const fullBox = cellSize + pad * 2;
+
+                piecesState = [0, 1, 2, 3].map((idx) => {
+                    const col = idx % 2;
+                    const row = Math.floor(idx / 2);
+                    const targetX = offsetX + col * cellSize - pad;
+                    const targetY = offsetY + row * cellSize - pad;
+
+                    const scatterX = Math.max(-pad * 0.4, Math.min(stageW - fullBox + pad * 0.4, Math.random() * (stageW - fullBox)));
+                    const scatterY = Math.max(-pad * 0.4, Math.min(stageH - fullBox + pad * 0.4, Math.random() * (stageH - fullBox)));
+
+                    return {
+                        idx,
+                        targetX,
+                        targetY,
+                        x: scatterX,
+                        y: scatterY,
+                        locked: false,
+                        rot: (Math.random() - 0.5) * 16,
+                        el: null
+                    };
+                });
+
+                piecesState.forEach((p) => {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'puzzle-piece-wrap';
+                    wrap.style.width = `${fullBox}px`;
+                    wrap.style.height = `${fullBox}px`;
+                    wrap.style.zIndex = String(++zCounter);
+                    wrap.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rot}deg)`;
+
+                    const clipId = `puzzle-clip-${p.idx}`;
+                    const pathD = buildPieceClipPath(p.idx, cellSize, pad);
+
+                    wrap.innerHTML = `
+                        <svg width="${fullBox}" height="${fullBox}" viewBox="0 0 ${fullBox} ${fullBox}" class="overflow-visible">
+                            <defs>
+                                <clipPath id="${clipId}">
+                                    <path d="${pathD}"></path>
+                                </clipPath>
+                            </defs>
+                            <g clip-path="url(#${clipId})">
+                                <rect x="0" y="0" width="${fullBox}" height="${fullBox}" fill="#d8cfc4"></rect>
+                                <image data-puzzle-idx="${p.idx}" href="${customPhotos[p.idx]}"
+                                       x="0" y="0" width="${fullBox}" height="${fullBox}"
+                                       preserveAspectRatio="xMidYMid slice"
+                                       style="filter: ${pieceFilters[p.idx]};"></image>
+                            </g>
+                            <path d="${pathD}" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2.2"></path>
+                            <text x="${pad + 14}" y="${pad + 22}" fill="rgba(255,255,255,0.9)" font-size="11" font-weight="700" font-family="Inter, sans-serif" style="text-shadow: 0 1px 3px rgba(0,0,0,0.7);">${pieceLabels[p.idx]}</text>
+                        </svg>
+                    `;
+
+                    wrap.addEventListener('pointerdown', (e) => onPointerDown(e, p));
+                    p.el = wrap;
+                    piecesLayer.appendChild(wrap);
+                });
+
+                updateProgress();
+            }
+
+            function onPointerDown(e, piece) {
+                if (piece.locked) return;
+                if (e.target && e.target.tagName && e.target.tagName.toLowerCase() === 'image' && e.target.hasAttribute('data-inline-img')) {
+                    return;
+                }
+                e.preventDefault();
+                piece.el.setPointerCapture(e.pointerId);
+                piece.el.classList.add('dragging');
+                piece.el.style.zIndex = String(++zCounter);
+
+                const stageRect = puzzleStage.getBoundingClientRect();
+                activeDrag = {
+                    piece,
+                    pointerId: e.pointerId,
+                    startX: e.clientX - stageRect.left - piece.x,
+                    startY: e.clientY - stageRect.top - piece.y
+                };
+            }
+
+            window.addEventListener('pointermove', (e) => {
+                if (!activeDrag) return;
+                const stageRect = puzzleStage.getBoundingClientRect();
+                const p = activeDrag.piece;
+                p.x = e.clientX - stageRect.left - activeDrag.startX;
+                p.y = e.clientY - stageRect.top - activeDrag.startY;
+                p.el.style.transform = `translate(${p.x}px, ${p.y}px) rotate(0deg) scale(1.03)`;
+            });
+
+            window.addEventListener('pointerup', (e) => {
+                if (!activeDrag) return;
+                const p = activeDrag.piece;
+                p.el.classList.remove('dragging');
+
+                const { cellSize } = getBoardMetrics();
+                const snapThreshold = Math.max(36, cellSize * 0.28);
+                const dist = Math.hypot(p.x - p.targetX, p.y - p.targetY);
+
+                if (dist <= snapThreshold) {
+                    p.x = p.targetX;
+                    p.y = p.targetY;
+                    p.rot = 0;
+                    p.locked = true;
+                    p.el.classList.add('locked');
+                    p.el.style.transform = `translate(${p.x}px, ${p.y}px) rotate(0deg)`;
+                    updateProgress();
+                    playSnapTone();
+                } else {
+                    p.el.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rot}deg)`;
+                }
+
+                activeDrag = null;
+            });
+
+            function updateProgress() {
+                const locked = piecesState.filter(p => p.locked).length;
+                placedCountEl.textContent = String(locked);
+                if (locked === 4) {
+                    completeBanner.classList.remove('hidden');
+                    completeBanner.classList.add('flex');
+                    fireStarConfetti();
+                    showToast('Puzzle complete! You are my missing puzzle ✦');
+                }
+            }
+
+            shuffleBtn.addEventListener('click', () => {
+                renderPuzzle();
+                showToast('Puzzle diacak ulang!');
+            });
+
+            let resizeTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(renderPuzzle, 180);
+            });
+
+            // =========================================================
+            // 4. SECRET LETTER TOGGLE
+            // =========================================================
+            const toggleLetterBtn = document.getElementById('toggleLetterBtn');
+            const letterPaper = document.getElementById('letterPaper');
+
+            toggleLetterBtn.addEventListener('click', () => {
+                const isOpen = letterPaper.classList.toggle('open');
+                toggleLetterBtn.textContent = isOpen ? 'Close Letter' : 'Open Letter';
+            });
+
+            // =========================================================
+            // 5. MINI CD PLAYER (Soft Offline Tone.js Synth)
+            // =========================================================
+            const playMusicBtn = document.getElementById('playMusicBtn');
+            const cdDisc = document.getElementById('cdDisc');
+            const audioStateText = document.getElementById('audioStateText');
+
+            let isPlaying = false;
+            let synth = null;
+            let loop = null;
+
+            function playSnapTone() {
+                try {
+                    if (typeof Tone === 'undefined') return;
+                    const clickSynth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.01, decay: 0.12, sustain: 0, release: 0.1 }
+                    }).toDestination();
+                    clickSynth.volume.value = -12;
+                    clickSynth.triggerAttackRelease('E5', '16n');
+                } catch (_) {}
+            }
+
+            playMusicBtn.addEventListener('click', async () => {
+                try {
+                    if (typeof Tone === 'undefined') {
+                        showToast('Audio library unavailable');
+                        return;
+                    }
+                    await Tone.start();
+
+                    if (!synth) {
+                        synth = new Tone.PolySynth(Tone.Synth, {
+                            oscillator: { type: 'triangle' },
+                            envelope: { attack: 0.25, decay: 0.4, sustain: 0.35, release: 1.6 }
+                        }).toDestination();
+                        synth.volume.value = -16;
+
+                        const chords = [
+                            ['C4', 'E4', 'G4', 'B4'],
+                            ['A3', 'C4', 'E4', 'G4'],
+                            ['F3', 'A3', 'C4', 'E4'],
+                            ['G3', 'B3', 'D4', 'F4']
+                        ];
+                        let step = 0;
+                        loop = new Tone.Loop((time) => {
+                            synth.triggerAttackRelease(chords[step % chords.length], '2n', time);
+                            step++;
+                        }, '1n');
+                    }
+
+                    if (!isPlaying) {
+                        Tone.Transport.bpm.value = 68;
+                        loop.start(0);
+                        Tone.Transport.start();
+                        isPlaying = true;
+                        playMusicBtn.textContent = 'Pause Music';
+                        audioStateText.textContent = 'Playing';
+                        cdDisc.classList.remove('cd-paused');
+                    } else {
+                        Tone.Transport.pause();
+                        isPlaying = false;
+                        playMusicBtn.textContent = 'Play Music';
+                        audioStateText.textContent = 'Paused';
+                        cdDisc.classList.add('cd-paused');
+                    }
+                } catch (err) {
+                    showToast('Tap again to enable audio');
+                }
+            });
+
+            // Expose Duo Space Customization Hook
+            window.__SET_PUZZLE_PHOTOS__ = function (photos) {
+                if (!Array.isArray(photos)) return;
+                let changed = false;
+                for (let i = 0; i < 4; i++) {
+                    if (photos[i] && photos[i] !== customPhotos[i]) {
+                        customPhotos[i] = photos[i];
+                        changed = true;
+                    }
+                }
+                if (changed && puzzleStage) {
+                    puzzleStage.dataset.photos = JSON.stringify(customPhotos);
+                    piecesLayer.querySelectorAll('image[data-puzzle-idx]').forEach((imgEl) => {
+                        const idx = Number(imgEl.getAttribute('data-puzzle-idx'));
+                        if (customPhotos[idx]) imgEl.setAttribute('href', customPhotos[idx]);
+                    });
+                }
+            };
+
+            window.addEventListener('load', () => {
+                renderPuzzle();
+            });
+        })();
+    </script>
+</body>
+</html>
